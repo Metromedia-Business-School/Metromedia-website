@@ -34,17 +34,9 @@ export const Footer = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
             {/* Logo & Description */}
             <div>
-              <Link to="/" className="flex items-center gap-3 mb-4">
-                <img src={logo} alt="MMBS" className="h-12 w-12" />
-                <div>
-                  <div className="text-xs text-muted-foreground uppercase tracking-wider">
-                    Metromedia
-                  </div>
-                  <div className="font-heading text-lg font-bold">
-                    Business School
-                  </div>
-                </div>
-              </Link>
+                <Link to="/" className="flex items-center mb-4">
+                  <img src={logo} alt="Metromedia Business School" className="h-10 sm:h-12 md:h-14 lg:h-20 w-auto object-contain" />
+                </Link>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 Become a better business leader by closing skill gaps, growing
                 your talents, and leading for real business impact.

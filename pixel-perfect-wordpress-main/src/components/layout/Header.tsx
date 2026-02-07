@@ -34,20 +34,12 @@ export const Header = () => {
         <div className="container">
           <div className="flex items-center justify-between h-20">
             {/* Logo */}
-            <Link to="/" className="flex items-center gap-3">
+            <Link to="/" className="flex items-center">
               <img
                 src={logo}
                 alt="Metromedia Business School"
-                className="h-14 w-14 object-contain"
+                className="h-10 sm:h-12 md:h-14 lg:h-16 w-auto object-contain"
               />
-              <div className="hidden sm:block">
-                <div className="text-xs text-muted-foreground uppercase tracking-wider">
-                  Metromedia
-                </div>
-                <div className="font-heading text-lg font-bold text-foreground leading-tight">
-                  Business School
-                </div>
-              </div>
             </Link>
 
             {/* Desktop Navigation */}
