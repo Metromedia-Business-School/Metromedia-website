@@ -1,0 +1,173 @@
+import { Link } from "react-router-dom";
+import { Phone, Mail, MapPin, Facebook, Twitter, Instagram, Linkedin } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import logo from "@/assets/images/logo.png";
+import ctaBg from "@/assets/images/cta-bg.jpg";
+
+export const Footer = () => {
+  return (
+    <>
+      {/* CTA Section */}
+      <section
+        className="relative py-20 bg-cover bg-center"
+        style={{ backgroundImage: `url(${ctaBg})` }}
+      >
+        <div className="absolute inset-0 gradient-dark opacity-90" />
+        <div className="container relative z-10 text-center">
+          <h2 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">
+            Capacity Building
+          </h2>
+          <p className="font-heading text-2xl md:text-3xl lg:text-4xl text-primary mb-8">
+            for Business Growth
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button className="btn-primary">Get Started</Button>
+            <Button className="btn-outline-white">Explore Our Programmes</Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Footer */}
+      <footer className="bg-background border-t border-border py-16">
+        <div className="container">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+            {/* Logo & Description */}
+            <div>
+              <Link to="/" className="flex items-center gap-3 mb-4">
+                <img src={logo} alt="MMBS" className="h-12 w-12" />
+                <div>
+                  <div className="text-xs text-muted-foreground uppercase tracking-wider">
+                    Metromedia
+                  </div>
+                  <div className="font-heading text-lg font-bold">
+                    Business School
+                  </div>
+                </div>
+              </Link>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Become a better business leader by closing skill gaps, growing
+                your talents, and leading for real business impact.
+              </p>
+              <div className="flex gap-3 mt-6">
+                <a
+                  href="#"
+                  className="w-10 h-10 rounded-full bg-muted flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors"
+                >
+                  <Facebook className="h-4 w-4" />
+                </a>
+                <a
+                  href="#"
+                  className="w-10 h-10 rounded-full bg-muted flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors"
+                >
+                  <Twitter className="h-4 w-4" />
+                </a>
+                <a
+                  href="#"
+                  className="w-10 h-10 rounded-full bg-muted flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors"
+                >
+                  <Instagram className="h-4 w-4" />
+                </a>
+                <a
+                  href="#"
+                  className="w-10 h-10 rounded-full bg-muted flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors"
+                >
+                  <Linkedin className="h-4 w-4" />
+                </a>
+              </div>
+            </div>
+
+            {/* Company Links */}
+            <div>
+              <h4 className="font-heading font-semibold text-lg mb-4">
+                Company
+              </h4>
+              <ul className="space-y-3">
+                {["Home", "About MMBS", "Programmes", "News", "Contact Us"].map(
+                  (item) => (
+                    <li key={item}>
+                      <Link
+                        to={`/${item === "Home" ? "" : item.toLowerCase().replace(" ", "-")}`}
+                        className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                      >
+                        {item}
+                      </Link>
+                    </li>
+                  )
+                )}
+              </ul>
+            </div>
+
+            {/* Contact Info */}
+            <div>
+              <h4 className="font-heading font-semibold text-lg mb-4">
+                Contact
+              </h4>
+              <ul className="space-y-3">
+                <li className="flex items-start gap-3">
+                  <Phone className="h-4 w-4 text-primary mt-1" />
+                  <span className="text-sm text-muted-foreground">
+                    +234 748 0480
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Mail className="h-4 w-4 text-primary mt-1" />
+                  <span className="text-sm text-muted-foreground">
+                    metromediabusinessschool@gmail.com
+                  </span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <MapPin className="h-4 w-4 text-primary mt-1" />
+                  <span className="text-sm text-muted-foreground">
+                    2nd Floor, Right Wing, Emmanuel Plaza, 23b Fatai Atere Way,
+                    Matori, Mushin, Lagos, Nigeria.
+                  </span>
+                </li>
+              </ul>
+            </div>
+
+            {/* Newsletter */}
+            <div>
+              <h4 className="font-heading font-semibold text-lg mb-4">
+                Stay up to date on our latest news
+              </h4>
+              <p className="text-sm text-muted-foreground mb-4">
+                Register for our newsletter and enjoy a discount on our
+                programmes.
+              </p>
+              <div className="flex gap-2">
+                <Input
+                  type="email"
+                  placeholder="Email address"
+                  className="bg-muted"
+                />
+                <Button className="btn-primary shrink-0">Subscribe</Button>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Bar */}
+          <div className="mt-12 pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
+            <div className="flex gap-6 text-sm text-muted-foreground">
+              <Link to="#" className="hover:text-foreground">
+                Legal Notice
+              </Link>
+              <Link to="#" className="hover:text-foreground">
+                Terms of Use
+              </Link>
+              <Link to="#" className="hover:text-foreground">
+                Privacy
+              </Link>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Copyright © 2025. All Right Reserved{" "}
+              <Link to="/" className="text-primary hover:underline">
+                Metromedia Business School
+              </Link>
+            </p>
+          </div>
+        </div>
+      </footer>
+    </>
+  );
+};
