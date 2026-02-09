@@ -8,6 +8,7 @@ import { useState } from "react";
 
 export const Footer = () => {
   const [showMap, setShowMap] = useState(false);
+  const [footerButtonHover, setFooterButtonHover] = useState(false);
   return (
     <>
       {/* CTA Section */}
@@ -24,7 +25,18 @@ export const Footer = () => {
           </h2>
           <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
             <Button className="btn-primary">Get Started</Button>
-            <Button style={{ backgroundColor: "#1B073B", color: "white" }} className="hover:opacity-90 font-medium px-6 py-3 rounded-sm transition-all duration-300" onClick={() => window.location.href = '/programmes'}>Explore Our Programmes</Button>
+            <Button
+              style={{
+                backgroundColor: footerButtonHover ? "white" : "#1B073B",
+                color: footerButtonHover ? "#1B073B" : "white"
+              }}
+              className="font-medium px-6 py-3 rounded-sm transition-all duration-300"
+              onClick={() => window.location.href = '/programmes'}
+              onMouseEnter={() => setFooterButtonHover(true)}
+              onMouseLeave={() => setFooterButtonHover(false)}
+            >
+              Explore Our Programmes
+            </Button>
           </div>
         </div>
       </section>

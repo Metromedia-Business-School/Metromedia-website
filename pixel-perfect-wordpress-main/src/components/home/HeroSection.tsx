@@ -1,16 +1,15 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import heroBg from "@/assets/images/hero-bg.jpg";
+import { useState } from "react";
 
 export const HeroSection = () => {
+  const [heroButtonHover, setHeroButtonHover] = useState(false);
   return (
     <section
       className="relative min-h-[600px] lg:min-h-[700px] flex items-center bg-cover bg-center"
       style={{ backgroundImage: `url(${heroBg})` }}
     >
-      {/* Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-r from-secondary/90 via-secondary/70 to-transparent" />
-
       {/* Content */}
       <div className="container relative z-10">
         <div className="max-w-2xl">
@@ -39,7 +38,16 @@ export const HeroSection = () => {
             className="flex flex-col sm:flex-row gap-4"
           >
             <Button className="btn-primary">Get Started</Button>
-            <Button style={{ backgroundColor: "#1B073B", color: "white" }} className="hover:opacity-90 font-medium px-6 py-3 rounded-sm transition-all duration-300" onClick={() => window.location.href = '/programmes'}>
+            <Button
+              style={{
+                backgroundColor: heroButtonHover ? "white" : "#1B073B",
+                color: heroButtonHover ? "#1B073B" : "white"
+              }}
+              className="font-medium px-6 py-3 rounded-sm transition-all duration-300"
+              onClick={() => window.location.href = '/programmes'}
+              onMouseEnter={() => setHeroButtonHover(true)}
+              onMouseLeave={() => setHeroButtonHover(false)}
+            >
               Explore Our Programmes
             </Button>
           </motion.div>
