@@ -14,6 +14,7 @@ const navLinks = [
 
 export const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [headerButtonHover, setHeaderButtonHover] = useState(false);
   const location = useLocation();
 
   const isActive = (href: string) => location.pathname === href;
@@ -62,7 +63,17 @@ export const Header = () => {
 
             {/* CTA Button */}
             <div className="hidden lg:block">
-              <Button className="btn-primary">Get Started</Button>
+              <Button
+                style={{
+                  backgroundColor: headerButtonHover ? "white" : "#1B073B",
+                  color: headerButtonHover ? "#1B073B" : "white"
+                }}
+                className="font-medium px-6 py-2 rounded-sm transition-all duration-300"
+                onMouseEnter={() => setHeaderButtonHover(true)}
+                onMouseLeave={() => setHeaderButtonHover(false)}
+              >
+                Get Started
+              </Button>
             </div>
 
             {/* Mobile Menu Button */}

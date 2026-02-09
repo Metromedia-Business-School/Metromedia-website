@@ -119,8 +119,8 @@ export const Footer = () => {
                 <li className="flex items-start gap-3">
                   <Mail className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                   <span className="text-sm text-muted-foreground block">
-                    <a href="mailto:metromediabusinessschool24@gmail.com" className="hover:text-primary transition-colors block break-all">
-                      metromediabusinessschool24@gmail.com
+                    <a href="mailto:metromediabusinessschool24@gmail.com" className="hover:text-primary transition-colors block">
+                      metromediabusinessschool<br />24@gmail.com
                     </a>
                   </span>
                 </li>
