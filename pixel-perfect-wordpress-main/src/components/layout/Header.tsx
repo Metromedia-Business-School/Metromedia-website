@@ -30,7 +30,7 @@ export const Header = () => {
       </div>
 
       {/* Main Header */}
-      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border">
+      <header className="sticky top-0 z-50 bg-white border-b border-border">
         <div className="container">
           <div className="flex items-center justify-between h-20">
             {/* Logo */}
