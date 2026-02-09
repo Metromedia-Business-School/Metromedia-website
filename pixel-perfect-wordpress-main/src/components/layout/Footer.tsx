@@ -4,8 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import logo from "@/assets/images/logo.png";
 import ctaBg from "@/assets/images/cta-bg.jpg";
+import { useState } from "react";
 
 export const Footer = () => {
+  const [showMap, setShowMap] = useState(false);
   return (
     <>
       {/* CTA Section */}
@@ -110,12 +112,32 @@ export const Footer = () => {
                     </a>
                   </span>
                 </li>
-                <li className="flex items-start gap-3">
+                <li 
+                  className="flex items-start gap-3 relative group cursor-pointer"
+                  onMouseEnter={() => setShowMap(true)}
+                  onMouseLeave={() => setShowMap(false)}
+                >
                   <MapPin className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                   <span className="text-sm text-muted-foreground">
                     2nd Floor, Right Wing, Emmanuel Plaza, 23b Fatai Atere Way,
                     Matori, Mushin, Lagos, Nigeria.
                   </span>
+                  
+                  {/* Map Popup */}
+                  {showMap && (
+                    <div className="absolute bottom-full left-0 mb-2 z-50 bg-white rounded-lg shadow-lg border border-border overflow-hidden w-80">
+                      <iframe
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3963.7516933146443!2d3.3935289!3d6.6307891!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x103b9d9e8e8e8e8d%3A0x8e8e8e8e8e8e8e8e!2sMetromedia%20Business%20School!5e0!3m2!1sen!2sng!4v1234567890"
+                        width="100%"
+                        height="250"
+                        style={{ border: 0 }}
+                        allowFullScreen=""
+                        loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade"
+                        title="Metromedia Business School Location"
+                      />
+                    </div>
+                  )}
                 </li>
               </ul>
             </div>
