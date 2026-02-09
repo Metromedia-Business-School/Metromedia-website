@@ -62,7 +62,7 @@ export const ProgrammesOverview = () => {
           <span className="section-badge mb-4">Overview of our programs</span>
           <h2 className="section-heading mt-4">
             We offer targeted learning solutions
-            <span className="block font-heading text-xl md:text-2xl text-primary mt-2">
+            <span className="block mt-2">
               for every stage of professional growth
             </span>
           </h2>

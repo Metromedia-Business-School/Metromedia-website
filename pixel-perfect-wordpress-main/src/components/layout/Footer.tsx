@@ -22,7 +22,7 @@ export const Footer = () => {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button className="btn-primary">Get Started</Button>
-            <Button className="btn-outline-white">Explore Our Programmes</Button>
+            <Button style={{ backgroundColor: "#1B073B", color: "white" }} className="hover:opacity-90 font-medium px-6 py-3 rounded-sm transition-all duration-300">Explore Our Programmes</Button>
           </div>
         </div>
       </section>
@@ -103,13 +103,15 @@ export const Footer = () => {
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Mail className="h-4 w-4 text-primary mt-1" />
-                  <span className="text-sm text-muted-foreground">
-                    metromediabusinessschool24@gmail.com
-                  </span>
+                  <Mail className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
+                  <div className="text-sm text-muted-foreground">
+                    <a href="mailto:metromediabusinessschool24@gmail.com" className="hover:text-primary transition-colors">
+                      metromediabusinessschool24@gmail.com
+                    </a>
+                  </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <MapPin className="h-4 w-4 text-primary mt-1" />
+                  <MapPin className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                   <span className="text-sm text-muted-foreground">
                     2nd Floor, Right Wing, Emmanuel Plaza, 23b Fatai Atere Way,
                     Matori, Mushin, Lagos, Nigeria.
