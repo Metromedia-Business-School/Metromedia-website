@@ -18,13 +18,13 @@ export const Footer = () => {
         <div className="container relative z-10 text-center">
           <h2 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">
             Capacity Building
+            <span className="block text-white">
+              for Business Growth
+            </span>
           </h2>
-          <p className="font-heading text-2xl md:text-3xl lg:text-4xl text-primary mb-8">
-            for Business Growth
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
             <Button className="btn-primary">Get Started</Button>
-            <Button style={{ backgroundColor: "#1B073B", color: "white" }} className="hover:opacity-90 font-medium px-6 py-3 rounded-sm transition-all duration-300">Explore Our Programmes</Button>
+            <Button style={{ backgroundColor: "#1B073B", color: "white" }} className="hover:opacity-90 font-medium px-6 py-3 rounded-sm transition-all duration-300" onClick={() => window.location.href = '/programmes'}>Explore Our Programmes</Button>
           </div>
         </div>
       </section>

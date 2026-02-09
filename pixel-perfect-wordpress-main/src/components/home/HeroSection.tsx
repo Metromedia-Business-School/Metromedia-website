@@ -39,7 +39,7 @@ export const HeroSection = () => {
             className="flex flex-col sm:flex-row gap-4"
           >
             <Button className="btn-primary">Get Started</Button>
-            <Button className="btn-secondary">
+            <Button style={{ backgroundColor: "#1B073B", color: "white" }} className="hover:opacity-90 font-medium px-6 py-3 rounded-sm transition-all duration-300" onClick={() => window.location.href = '/programmes'}>
               Explore Our Programmes
             </Button>
           </motion.div>
