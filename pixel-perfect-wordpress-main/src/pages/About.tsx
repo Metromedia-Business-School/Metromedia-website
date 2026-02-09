@@ -53,30 +53,31 @@ const About = () => {
       </section>
 
       {/* About MMBS Section */}
-      <section className="py-16 bg-background">
-        <div className="container">
-          <div className="grid lg:grid-cols-2 gap-12 items-start mb-12">
-            <div className="text-justify">
-              <p className="text-muted-foreground leading-relaxed mb-4">
-                Metromedia Business School is the learning and development arm of Metromedia 
-                Management Services Limited. Founded on over a decade of consulting experience, 
-                Metromedia Management Services began operations in 2010 and transitioned into a 
-                limited liability company in 2024, establishing the business school to deepen its 
-                impact on workforce development.
-              </p>
-              <p className="text-muted-foreground leading-relaxed">
-                We focus on developing people and filling practical leaders by combining
-                modern management thinking with practical, industry-relevant training.
-                Our programmes are designed to help professionals and organisations
-                bridge skill gaps while remaining competitive and prepared for growth in a changing market.
-              </p>
+      <section className="py-20 bg-background relative">
+        <div className="w-full">
+          <div className="grid lg:grid-cols-2 gap-0 items-stretch">
+            <div className="p-12 lg:p-16 flex flex-col justify-center">
+              <div className="text-justify">
+                <p className="text-muted-foreground leading-relaxed mb-4">
+                  Metromedia Business School is the learning and development arm of Metromedia 
+                  Management Services Limited. Founded on over a decade of consulting experience, 
+                  Metromedia Management Services began operations in 2010 and transitioned into a 
+                  limited liability company in 2024, establishing the business school to deepen its 
+                  impact on workforce development.
+                </p>
+                <p className="text-muted-foreground leading-relaxed">
+                  We focus on developing people and filling practical leaders by combining
+                  modern management thinking with practical, industry-relevant training.
+                  Our programmes are designed to help professionals and organisations
+                  bridge skill gaps while remaining competitive and prepared for growth in a changing market.
+                </p>
+              </div>
             </div>
-            <div>
+            <div className="h-96 lg:h-auto">
               <img 
                 src={aboutMMBSImage} 
                 alt="About Metromedia Business School" 
-                className="w-full rounded-sm shadow-card"
-                style={{ height: "250px", objectFit: "cover" }}
+                className="w-full h-full object-cover"
               />
             </div>
           </div>
@@ -111,9 +112,9 @@ const About = () => {
       </section>
 
       {/* Core Values */}
-      <section className="py-16 bg-background">
+      <section className="py-20 bg-muted">
         <div className="container">
-          <div className="text-center mb-12">
+          <div className="max-w-4xl mx-auto text-center mb-16 p-8 border border-primary/20 rounded-lg bg-accent/30">
             <h2 className="section-heading text-foreground">Our Core Values</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
@@ -146,21 +147,22 @@ const About = () => {
         </div>
       </section>
 
-      {/* Leadership Team */}
-      <section className="py-16 bg-muted">
-        <div className="container">
-          <div className="text-center mb-12">
-            <span className="section-badge">Leadership</span>
-            <h2 className="section-heading mt-4">Meet Our Leadership Team</h2>
-            <p className="text-muted-foreground mt-4 max-w-3xl mx-auto text-justify">
+      {/* Leadership and Faculty Member Profiles */}
+      <section className="py-20 bg-background">
+        <div className="container max-w-full px-6 lg:px-12">
+          <div className="max-w-4xl mx-auto text-center mb-16 p-8 border border-primary/20 rounded-lg bg-muted">
+            <span className="section-badge">Leadership and Faculty Member Profiles</span>
+            <p className="text-muted-foreground mt-6 text-justify leading-relaxed">
               Our leadership team brings together seasoned professionals with deep expertise across 
               academia, industry, and entrepreneurship. United by a strong commitment to excellence in 
               training and development, they provide the strategic direction that ensures a world class 
-              learning experience for every participant.
+              learning experience for every participant. Together, the leadership team fosters a supportive 
+              and inclusive learning environment, working closely with faculty and industry partners to 
+              deliver programmes that are engaging, relevant, and built for real world business success.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {leadershipTeam.map((member, index) => (
               <div key={index} className="text-center">
                 <div className="w-full aspect-square mb-4 rounded-sm overflow-hidden shadow-card">
@@ -176,12 +178,6 @@ const About = () => {
               </div>
             ))}
           </div>
-
-          <p className="text-center text-muted-foreground max-w-4xl mx-auto text-justify">
-            Together, the leadership team fosters a supportive and inclusive learning environment, working 
-            closely with faculty and industry partners to deliver programmes that are engaging, relevant, 
-            and built for real world business success.
-          </p>
         </div>
       </section>
 
