@@ -54,7 +54,7 @@ export const TestimonialsSection = () => {
         >
           <span className="section-badge">Success Highlights</span>
           <h2 className="section-heading mt-4">Real learning. Real Impact.</h2>
-          <p className="text-muted-foreground mt-4 max-w-3xl">
+          <p className="text-muted-foreground mt-4 max-w-3xl text-justify">
             Our programmes have helped professionals improve performance, advance
             careers, and drive measurable growth within their organisations. From
             emerging leaders to senior executives, our learners leave better
@@ -77,7 +77,7 @@ export const TestimonialsSection = () => {
               className="bg-card p-6 rounded-sm shadow-soft border border-border transition-shadow hover:shadow-card"
             >
               <Quote className="h-8 w-8 text-primary/30 mb-4" />
-              <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
+              <p className="text-sm text-muted-foreground mb-6 leading-relaxed text-justify">
                 {testimonial.quote}
               </p>
               <div>

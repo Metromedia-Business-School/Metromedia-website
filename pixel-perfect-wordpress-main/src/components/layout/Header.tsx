@@ -15,6 +15,7 @@ const navLinks = [
 export const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [headerButtonHover, setHeaderButtonHover] = useState(false);
+  const [mobileButtonHover, setMobileButtonHover] = useState(false);
   const location = useLocation();
 
   const isActive = (href: string) => location.pathname === href;
@@ -65,8 +66,9 @@ export const Header = () => {
             <div className="hidden lg:block">
               <Button
                 style={{
-                  backgroundColor: headerButtonHover ? "white" : "#1B073B",
-                  color: headerButtonHover ? "#1B073B" : "white"
+                  backgroundColor: headerButtonHover ? "#1B073B" : "white",
+                  color: headerButtonHover ? "white" : "#1B073B",
+                  border: "1px solid #1B073B"
                 }}
                 className="font-medium px-6 py-2 rounded-sm transition-all duration-300"
                 onMouseEnter={() => setHeaderButtonHover(true)}
@@ -108,7 +110,18 @@ export const Header = () => {
                     {link.name}
                   </Link>
                 ))}
-                <Button className="btn-primary mt-4">Get Started</Button>
+                <Button
+                  style={{
+                    backgroundColor: mobileButtonHover ? "#1B073B" : "white",
+                    color: mobileButtonHover ? "white" : "#1B073B",
+                    border: "1px solid #1B073B"
+                  }}
+                  className="w-full mt-4 font-medium px-6 py-2 rounded-sm transition-all duration-300"
+                  onMouseEnter={() => setMobileButtonHover(true)}
+                  onMouseLeave={() => setMobileButtonHover(false)}
+                >
+                  Get Started
+                </Button>
               </nav>
             </div>
           )}
