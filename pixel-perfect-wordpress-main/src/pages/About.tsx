@@ -114,7 +114,7 @@ const About = () => {
       {/* Core Values */}
       <section className="py-20 bg-muted">
         <div className="container">
-          <div className="max-w-4xl mx-auto text-center mb-16 p-8 border border-primary/20 rounded-lg bg-accent/30">
+          <div className="max-w-4xl mx-auto text-center mb-16 p-8 border border-primary/20 rounded-lg bg-muted">
             <h2 className="section-heading text-foreground">Our Core Values</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
@@ -150,7 +150,7 @@ const About = () => {
       {/* Leadership and Faculty Member Profiles */}
       <section className="py-20 bg-background">
         <div className="container max-w-full px-6 lg:px-12">
-          <div className="max-w-4xl mx-auto text-center mb-16 p-8 border border-primary/20 rounded-lg bg-muted">
+          <div className="max-w-4xl mx-auto text-center mb-16">
             <span className="section-badge">Leadership and Faculty Member Profiles</span>
             <p className="text-muted-foreground mt-6 text-justify leading-relaxed">
               Our leadership team brings together seasoned professionals with deep expertise across 
