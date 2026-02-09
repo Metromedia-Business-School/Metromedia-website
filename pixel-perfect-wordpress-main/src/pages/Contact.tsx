@@ -95,7 +95,8 @@ const Contact = () => {
                 <h4 className="font-heading font-semibold mb-4">
                   Give us a call on
                 </h4>
-                <p className="text-sm text-muted-foreground">0804 748 0480</p>
+                <p className="text-sm text-muted-foreground">08023018907</p>
+                <p className="text-sm text-muted-foreground">08034302582</p>
               </div>
 
               <div className="bg-muted p-6 rounded-lg">

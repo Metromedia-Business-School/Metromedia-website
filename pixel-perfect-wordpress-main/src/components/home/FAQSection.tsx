@@ -10,7 +10,7 @@ const faqs = [
   {
     question: "Who can apply to Metromedia Business School?",
     answer:
-      "Senior executives, mid-level managers, young professionals, entrepreneurs, and family-owned businesses can all apply to our programmes.",
+      "Our programmes are designed for business leaders, senior and middle managers, entrepreneurs, professionals looking to advance their careers, and owners of small and medium enterprises.",
   },
   {
     question: "Do I need a degree to apply?",
@@ -20,22 +20,22 @@ const faqs = [
   {
     question: "What documents do I need to submit?",
     answer:
-      "You'll need to submit your educational certificates, CV/resume, a passport photograph, and valid identification. Specific programmes may have additional requirements.",
+      "Applicants typically provide academic transcripts, a current CV, professional certificates, and any relevant testimonials or references. Specific programmes may have additional requirements.",
   },
   {
     question: "Is there an interview?",
     answer:
-      "Some programmes may require an interview as part of the admissions process. You'll be notified if an interview is required for your chosen programme.",
+      "Yes, shortlisted applicants may be invited to an interview so we can better understand your goals and fit with the programme.",
   },
   {
     question: "Can I apply if I'm still working?",
     answer:
-      "Yes! Our programmes are designed for working professionals. We offer flexible scheduling including evening and weekend options.",
+      "Yes; our programmes are structured to accommodate working professionals with flexible schedules including weekend, hybrid, or evening sessions where applicable.",
   },
   {
     question: "When should I apply?",
     answer:
-      "We recommend applying early as spaces are limited. Check our website for current cohort dates and application deadlines.",
+      "We recommend you start your application at least 4 to 6 weeks before the intake you wish to join to allow time for document preparation and interview scheduling.",
   },
 ];
 

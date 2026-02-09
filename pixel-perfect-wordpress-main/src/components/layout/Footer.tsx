@@ -13,7 +13,6 @@ export const Footer = () => {
         className="relative py-20 bg-cover bg-center"
         style={{ backgroundImage: `url(${ctaBg})` }}
       >
-        <div className="absolute inset-0 gradient-dark opacity-90" />
         <div className="container relative z-10 text-center">
           <h2 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">
             Capacity Building
@@ -98,14 +97,15 @@ export const Footer = () => {
               <ul className="space-y-3">
                 <li className="flex items-start gap-3">
                   <Phone className="h-4 w-4 text-primary mt-1" />
-                  <span className="text-sm text-muted-foreground">
-                    +234 748 0480
-                  </span>
+                  <div className="text-sm text-muted-foreground">
+                    <p>08023018907</p>
+                    <p>08034302582</p>
+                  </div>
                 </li>
                 <li className="flex items-start gap-3">
                   <Mail className="h-4 w-4 text-primary mt-1" />
                   <span className="text-sm text-muted-foreground">
-                    metromediabusinessschool@gmail.com
+                    metromediabusinessschool24@gmail.com
                   </span>
                 </li>
                 <li className="flex items-start gap-3">

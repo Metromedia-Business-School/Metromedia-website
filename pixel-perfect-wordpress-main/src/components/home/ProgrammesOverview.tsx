@@ -62,10 +62,10 @@ export const ProgrammesOverview = () => {
           <span className="section-badge mb-4">Overview of our programs</span>
           <h2 className="section-heading mt-4">
             We offer targeted learning solutions
+            <span className="block font-heading text-xl md:text-2xl text-primary mt-2">
+              for every stage of professional growth
+            </span>
           </h2>
-          <h3 className="font-heading text-xl md:text-2xl text-primary mt-2">
-            for every stage of professional growth
-          </h3>
           <p className="text-muted-foreground mt-4 max-w-2xl mx-auto">
             Each programme blends practical learning, expert guidance, and
             industry relevance to equip professionals and organisations for

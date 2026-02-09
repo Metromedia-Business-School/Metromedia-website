@@ -15,7 +15,7 @@ export const WhoIsMetromediaFor = () => {
             transition={{ duration: 0.6, ease: "easeOut" }}
           >
             <span className="section-badge mb-4">Who is Metromedia For</span>
-            <p className="text-muted-foreground leading-relaxed mb-6">
+            <p className="text-muted-foreground leading-relaxed mb-6 text-justify">
               Metromedia Business School is for professionals and organisations
               ready to close skill gaps and create real impact. Senior
               executives, mid-level managers, young professionals,
@@ -23,7 +23,7 @@ export const WhoIsMetromediaFor = () => {
               tailored programmes and expert faculty, gaining the skills,
               insights, and strategies to lead, innovate, and succeed.
             </p>
-            <Button variant="outline">
+            <Button variant="outline" onClick={() => window.location.href = '/about'}>
               Learn More
             </Button>
           </motion.div>

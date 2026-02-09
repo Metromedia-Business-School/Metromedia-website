@@ -1,30 +1,24 @@
 import { motion } from "framer-motion";
-import { Quote, Twitter, Linkedin, Facebook } from "lucide-react";
-import team1 from "@/assets/images/team-1.jpg";
-import team2 from "@/assets/images/team-2.jpg";
-import team3 from "@/assets/images/team-3.jpg";
+import { Quote } from "lucide-react";
 
 const testimonials = [
   {
     quote:
       "Metromedia Business School is very practical. I moved from ideas to action fast, and the results showed within weeks. What I learned went straight into my work. If you want training that actually delivers, this works.",
     name: "Moses Olaitan",
-    role: "Sales Manager",
-    image: team1,
+    role: "Cedrus Group",
   },
   {
     quote:
       "The sessions were clear and straight to the point. I gained confidence and a better way of approaching my work almost immediately. Metromedia is for people who want growth, not just another certificate.",
-    name: "Funmi Olaleye",
-    role: "Society of Chartered Accountants of Nigeria",
-    image: team2,
+    name: "Funmi Otitoju",
+    role: "Institute of Chartered Accountants of Nigeria",
   },
   {
     quote:
       "The programme changed how we approach strategy and communication at Estaport Schools. We have seen real improvements in how things run. Metromedia delivers training you can apply and see results from quickly.",
-    name: "Adenike Olatunde",
+    name: "Adewale Olatunde",
     role: "Estaport Schools, Lagos",
-    image: team3,
   },
 ];
 
@@ -86,41 +80,11 @@ export const TestimonialsSection = () => {
               <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
                 {testimonial.quote}
               </p>
-              <div className="flex items-center gap-4">
-                <img
-                  src={testimonial.image}
-                  alt={testimonial.name}
-                  className="w-12 h-12 rounded-full object-cover"
-                />
-                <div>
-                  <h5 className="font-semibold text-sm">{testimonial.name}</h5>
-                  <p className="text-xs text-muted-foreground">
-                    {testimonial.role}
-                  </p>
-                </div>
-              </div>
-              <div className="flex gap-2 mt-4">
-                <motion.a 
-                  href="#" 
-                  whileHover={{ scale: 1.2 }}
-                  className="text-muted-foreground hover:text-primary transition-colors"
-                >
-                  <Twitter className="h-4 w-4" />
-                </motion.a>
-                <motion.a 
-                  href="#" 
-                  whileHover={{ scale: 1.2 }}
-                  className="text-muted-foreground hover:text-primary transition-colors"
-                >
-                  <Linkedin className="h-4 w-4" />
-                </motion.a>
-                <motion.a 
-                  href="#" 
-                  whileHover={{ scale: 1.2 }}
-                  className="text-muted-foreground hover:text-primary transition-colors"
-                >
-                  <Facebook className="h-4 w-4" />
-                </motion.a>
+              <div>
+                <h5 className="font-semibold text-sm">{testimonial.name}</h5>
+                <p className="text-xs text-muted-foreground">
+                  {testimonial.role}
+                </p>
               </div>
             </motion.div>
           ))}

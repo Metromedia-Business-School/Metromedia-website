@@ -53,7 +53,7 @@ export const WhyMetromedia = () => {
           className="text-center mb-12"
         >
           <span className="section-badge mb-4">Why Metromedia</span>
-          <p className="text-muted-foreground mt-4 max-w-3xl mx-auto">
+          <p className="text-muted-foreground mt-4 max-w-3xl mx-auto text-justify">
             Metromedia Business School delivers industry-driven learning designed
             to close your real skill gaps. Backed by years of consulting
             experience, expert faculty, and practical programmes, we focus on
@@ -61,7 +61,7 @@ export const WhyMetromedia = () => {
             gain relevant skills, recognised certifications, and the confidence to
             lead in today's business environment.
           </p>
-          <p className="text-muted-foreground mt-4 max-w-3xl mx-auto">
+          <p className="text-muted-foreground mt-4 max-w-3xl mx-auto text-justify">
             Learn from industry experts. Our faculty includes 20+ experienced
             trainers, consultants, and business leaders, supported by 10+ industry
             partners and guest practitioners. Each brings real-world insight,

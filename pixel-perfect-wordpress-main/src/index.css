@@ -133,7 +133,7 @@
   }
 
   .btn-outline-white {
-    @apply border-2 border-white text-white hover:bg-white hover:text-secondary font-medium px-6 py-3 rounded-sm transition-all duration-300;
+    @apply bg-[#1B073B] text-white hover:bg-[#1B073B]/90 font-medium px-6 py-3 rounded-sm transition-all duration-300;
   }
 
   .section-heading {
