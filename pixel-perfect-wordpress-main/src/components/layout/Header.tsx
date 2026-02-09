@@ -66,7 +66,7 @@ export const Header = () => {
             <div className="hidden lg:block">
               <Button
                 style={{
-                  backgroundColor: headerButtonHover ? "#FFA500" : "#1B073B",
+                  backgroundColor: headerButtonHover ? "#DDCF70" : "#1B073B",
                   color: "white",
                   border: "1px solid #1B073B"
                 }}
@@ -112,7 +112,7 @@ export const Header = () => {
                 ))}
                 <Button
                   style={{
-                    backgroundColor: mobileButtonHover ? "#FFA500" : "#1B073B",
+                    backgroundColor: mobileButtonHover ? "#DDCF70" : "#1B073B",
                     color: "white",
                     border: "1px solid #1B073B"
                   }}

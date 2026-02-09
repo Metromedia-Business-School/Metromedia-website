@@ -39,14 +39,7 @@ const leadershipTeam = [
 const About = () => {
   return (
     <Layout>
-      {/* Hero */}
-      <section className="py-16 bg-muted">
-        <div className="container">
-          <h1 className="section-heading">About MMBS</h1>
-        </div>
-      </section>
-
-      {/* About MMBS Section */}
+      {/* About MMBS Section with Background */}
       <section 
         className="py-20 bg-cover bg-center relative"
         style={{ backgroundImage: `url(${aboutMMBSImage})` }}
@@ -54,6 +47,7 @@ const About = () => {
         <div className="absolute inset-0 bg-black/40"></div>
         <div className="container relative z-10">
           <div className="max-w-3xl">
+            <h1 className="section-heading text-white mb-8">About MMBS</h1>
             <p className="text-white leading-relaxed mb-4 text-justify">
               Metromedia Business School is the learning and development arm of Metromedia 
               Management Services Limited. Founded on over a decade of consulting experience, 
@@ -77,10 +71,12 @@ const About = () => {
           <div className="grid md:grid-cols-2 gap-12">
             <div className="p-8 rounded-lg" style={{ backgroundColor: "#FFFDF1" }}>
               <div className="flex items-center gap-4 mb-4">
-                <Target className="h-8 w-8 text-primary flex-shrink-0" />
-                <span className="section-badge">Our Mission</span>
+                <div className="w-8 h-8 rounded border-2 border-primary flex items-center justify-center flex-shrink-0">
+                  <Target className="h-5 w-5 text-primary" />
+                </div>
+                <h3 className="font-heading font-semibold text-foreground">Our Mission</h3>
               </div>
-              <p className="text-muted-foreground mt-4 text-justify">
+              <p className="text-foreground mt-4 text-justify">
                 To deliver dynamic, innovative and industry
                 relevant programmes and training, that equips
                 professionals to thrive through excellence and
@@ -90,10 +86,12 @@ const About = () => {
             </div>
             <div className="p-8 rounded-lg" style={{ backgroundColor: "#EEF3FE" }}>
               <div className="flex items-center gap-4 mb-4">
-                <Eye className="h-8 w-8 text-primary flex-shrink-0" />
-                <span className="section-badge">Our Vision</span>
+                <div className="w-8 h-8 rounded border-2 border-primary flex items-center justify-center flex-shrink-0">
+                  <Eye className="h-5 w-5 text-primary" />
+                </div>
+                <h3 className="font-heading font-semibold text-foreground">Our Vision</h3>
               </div>
-              <p className="text-muted-foreground mt-4 text-justify">
+              <p className="text-foreground mt-4 text-justify">
                 To be a leading force in developing self-aware,
                 talented, and impactful leaders who drive
                 innovation and impact—for themselves, their
@@ -106,8 +104,8 @@ const About = () => {
 
       {/* Core Values */}
       <section className="py-20 bg-muted">
-        <div className="container">
-          <div className="max-w-4xl mx-auto text-center mb-16 p-8 border border-primary/20 rounded-lg bg-muted">
+        <div className="container max-w-full px-6 lg:px-12">
+          <div className="text-center mb-16 p-8 border border-primary/20 rounded-lg bg-background">
             <h2 className="section-heading text-foreground">Our Core Values</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
@@ -117,10 +115,10 @@ const About = () => {
               { title: "Excellence", desc: "We pursue outstanding performance in education, professional development, and outcomes." },
             ].map((value, index) => (
               <div key={index} className="text-center p-6">
-                <h4 className="font-heading font-semibold text-lg text-foreground mb-2">
+                <h4 className="font-heading font-semibold text-base text-foreground mb-2">
                   {value.title}
                 </h4>
-                <p className="text-sm text-muted-foreground">{value.desc}</p>
+                <p className="text-xs text-muted-foreground">{value.desc}</p>
               </div>
             ))}
           </div>
@@ -130,10 +128,10 @@ const About = () => {
               { title: "Collaboration", desc: "We promote teamwork and partnerships across industries, disciplines, and borders." },
             ].map((value, index) => (
               <div key={index} className="text-center p-6">
-                <h4 className="font-heading font-semibold text-lg text-foreground mb-2">
+                <h4 className="font-heading font-semibold text-base text-foreground mb-2">
                   {value.title}
                 </h4>
-                <p className="text-sm text-muted-foreground">{value.desc}</p>
+                <p className="text-xs text-muted-foreground">{value.desc}</p>
               </div>
             ))}
           </div>
@@ -143,9 +141,12 @@ const About = () => {
       {/* Leadership and Faculty Member Profiles */}
       <section className="py-20 bg-background">
         <div className="container max-w-full px-6 lg:px-12">
-          <div className="text-center mb-16">
+          <div className="text-center mb-16 p-8 border border-primary/20 rounded-lg bg-muted">
             <span className="section-badge">Leadership and Faculty Member Profiles</span>
-            <p className="text-muted-foreground mt-6 text-justify leading-relaxed">
+            <h3 className="section-heading mt-4">Meet Our Leadership Team</h3>
+          </div>
+          <div className="mb-16">
+            <p className="text-muted-foreground text-justify leading-relaxed">
               Our leadership team brings together seasoned professionals with deep expertise across 
               academia, industry, and entrepreneurship. United by a strong commitment to excellence in 
               training and development, they provide the strategic direction that ensures a world class 
@@ -157,7 +158,7 @@ const About = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {leadershipTeam.map((member, index) => (
-              <div key={index} className="text-center">
+              <div key={index}>
                 <div className="w-full aspect-square mb-4 rounded-sm overflow-hidden shadow-card">
                   <img
                     src={member.image}
@@ -165,8 +166,8 @@ const About = () => {
                     className="w-full h-full object-cover"
                   />
                 </div>
-                <h4 className="font-semibold text-sm mb-1">{member.name}</h4>
-                <p className="text-xs font-medium text-primary mb-2">{member.role}</p>
+                <h4 className="font-semibold text-sm mb-1 text-left">{member.name}</h4>
+                <p className="text-xs font-medium text-foreground mb-2 text-left">{member.role}</p>
                 <p className="text-xs text-muted-foreground text-justify">{member.description}</p>
               </div>
             ))}
