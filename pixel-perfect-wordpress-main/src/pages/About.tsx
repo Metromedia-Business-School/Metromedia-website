@@ -6,7 +6,8 @@ import team1 from "@/assets/images/team-1.jpg";
 import team2 from "@/assets/images/team-2.jpg";
 import team4 from "@/assets/images/team-4.jpg";
 import team5 from "@/assets/images/team-5.jpg";
-import aboutMMBSImage from "@/assets/images/about-image.jpg";
+import aboutMMBSImage from "@/assets/images/aboutmmbs-image.jpg";
+import { Target, Eye } from "lucide-react";
 
 const leadershipTeam = [
   {
@@ -42,54 +43,43 @@ const About = () => {
       <section className="py-16 bg-muted">
         <div className="container">
           <h1 className="section-heading">About MMBS</h1>
-          <p className="text-muted-foreground mt-4 max-w-4xl">
-            Metromedia Business School is the training and development arm of Metromedia 
-            Management Services Limited. Founded on over a decade of consulting experience, 
-            Metromedia Management Services began operations in 2010 and transitioned into a 
-            limited liability company in 2024, establishing the business school to deepen its 
-            impact on workforce development.
-          </p>
         </div>
       </section>
 
       {/* About MMBS Section */}
-      <section className="py-20 bg-background relative">
-        <div className="w-full">
-          <div className="grid lg:grid-cols-2 gap-0 items-stretch">
-            <div className="p-12 lg:p-16 flex flex-col justify-center">
-              <div className="text-justify">
-                <p className="text-muted-foreground leading-relaxed mb-4">
-                  Metromedia Business School is the learning and development arm of Metromedia 
-                  Management Services Limited. Founded on over a decade of consulting experience, 
-                  Metromedia Management Services began operations in 2010 and transitioned into a 
-                  limited liability company in 2024, establishing the business school to deepen its 
-                  impact on workforce development.
-                </p>
-                <p className="text-muted-foreground leading-relaxed">
-                  We focus on developing people and filling practical leaders by combining
-                  modern management thinking with practical, industry-relevant training.
-                  Our programmes are designed to help professionals and organisations
-                  bridge skill gaps while remaining competitive and prepared for growth in a changing market.
-                </p>
-              </div>
-            </div>
-            <div className="h-96 lg:h-auto">
-              <img 
-                src={aboutMMBSImage} 
-                alt="About Metromedia Business School" 
-                className="w-full h-full object-cover"
-              />
-            </div>
+      <section 
+        className="py-20 bg-cover bg-center relative"
+        style={{ backgroundImage: `url(${aboutMMBSImage})` }}
+      >
+        <div className="absolute inset-0 bg-black/40"></div>
+        <div className="container relative z-10">
+          <div className="max-w-3xl">
+            <p className="text-white leading-relaxed mb-4 text-justify">
+              Metromedia Business School is the learning and development arm of Metromedia 
+              Management Services Limited. Founded on over a decade of consulting experience, 
+              Metromedia Management Services began operations in 2010 and transitioned into a 
+              limited liability company in 2024, establishing the business school to deepen its 
+              impact on workforce development.
+            </p>
+            <p className="text-white leading-relaxed text-justify">
+              We focus on developing people and filling practical leaders by combining
+              modern management thinking with practical, industry-relevant training.
+              Our programmes are designed to help professionals and organisations
+              bridge skill gaps while remaining competitive and prepared for growth in a changing market.
+            </p>
           </div>
         </div>
       </section>
 
       {/* Mission & Vision */}
-      <section className="py-16 bg-muted">
+      <section className="py-16 bg-background">
         <div className="container">
           <div className="grid md:grid-cols-2 gap-12">
-            <div className="p-8 border border-primary/20 rounded-lg bg-accent/30">
-              <span className="section-badge">Our Mission</span>
+            <div className="p-8 rounded-lg" style={{ backgroundColor: "#FFFDF1" }}>
+              <div className="flex items-center gap-4 mb-4">
+                <Target className="h-8 w-8 text-primary flex-shrink-0" />
+                <span className="section-badge">Our Mission</span>
+              </div>
               <p className="text-muted-foreground mt-4 text-justify">
                 To deliver dynamic, innovative and industry
                 relevant programmes and training, that equips
@@ -98,8 +88,11 @@ const About = () => {
                 business environment.
               </p>
             </div>
-            <div className="p-8 border border-primary/20 rounded-lg bg-accent/30">
-              <span className="section-badge">Our Vision</span>
+            <div className="p-8 rounded-lg" style={{ backgroundColor: "#EEF3FE" }}>
+              <div className="flex items-center gap-4 mb-4">
+                <Eye className="h-8 w-8 text-primary flex-shrink-0" />
+                <span className="section-badge">Our Vision</span>
+              </div>
               <p className="text-muted-foreground mt-4 text-justify">
                 To be a leading force in developing self-aware,
                 talented, and impactful leaders who drive
