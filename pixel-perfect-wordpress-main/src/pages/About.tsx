@@ -10,6 +10,7 @@ import aboutMMBSImage from "@/assets/images/aboutmmbs-image.jpg";
 import chrisAdeniyi from "@/assets/images/Mr Chris Adeniyi.jpeg";
 import adefisayoAwogbade from "@/assets/images/Rev. Adefisayo Awogbade, M.Sc., FCTI, FCA.jpeg";
 import adedoyinTalabi from "@/assets/images/Dr. A. Adedoyin Talabi.jpeg";
+import kehindeSogunle from "@/assets/images/Hon. Dr. Kehinde Sogunle FCA.jpeg";
 import { Target, Eye } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -105,6 +106,11 @@ const facultyMembers = [
     name: "Rev. Myke A. Ola, Ph.D, FCA",
     description: "Rev. Myke Ola is a former Assistant General Manager at FirstBank of Nigeria with deep experience across core banking functions. As a chartered accountant and consultant, he advises businesses, SMEs, and family owned enterprises on financial discipline, risk management, restructuring, and sustainable growth.",
     initials: "MO",
+  },
+  {
+    name: "Hon. Dr. Kehinde Sogunle, FCA",
+    description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+    image: kehindeSogunle,
   },
 ];
 
