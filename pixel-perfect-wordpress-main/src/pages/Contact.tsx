@@ -85,7 +85,7 @@ const Contact = () => {
                 </h4>
                 <a
                   href="mailto:metromediabusinessschool24@gmail.com"
-                  className="text-primary hover:underline text-sm"
+                  className="text-sm text-muted-foreground hover:underline"
                 >
                   metromediabusinessschool24@gmail.com
                 </a>
@@ -162,9 +162,11 @@ const Contact = () => {
           </div>
 
           <div className="text-center mt-8">
-            <Button variant="outline" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground gap-2">
-              Get Directions <ExternalLink className="h-4 w-4" />
-            </Button>
+            <a href="https://www.google.com/maps/search/2nd+Floor,+Right+Wing,+Emmanuel+Plaza,+23b+Fatai+Atere+Way,+Matori,+Mushin,+Lagos,+Lagos,+Nigeria" target="_blank" rel="noopener noreferrer">
+              <Button variant="outline" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground gap-2">
+                Get Directions <ExternalLink className="h-4 w-4" />
+              </Button>
+            </a>
           </div>
         </div>
       </section>

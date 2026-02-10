@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { GraduationCap, Briefcase, Users, Lightbulb } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import aboutMMBSImage from "@/assets/images/aboutmmbs-image.jpg";
 
 const programmes = [
   {
@@ -50,8 +51,12 @@ const itemVariants = {
 
 export const ProgrammesOverview = () => {
   return (
-    <section className="py-20 bg-muted">
-      <div className="container">
+    <section 
+      className="py-20 bg-cover bg-center relative"
+      style={{ backgroundImage: `url(${aboutMMBSImage})` }}
+    >
+      <div className="absolute inset-0 bg-black/40"></div>
+      <div className="container relative z-10">
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -59,18 +64,10 @@ export const ProgrammesOverview = () => {
           transition={{ duration: 0.5 }}
           className="text-center mb-12"
         >
-          <span className="section-badge mb-4">Overview of our programs</span>
-          <h2 className="section-heading mt-4">
-            We offer targeted learning solutions
-            <span className="block mt-2">
-              for every stage of professional growth
-            </span>
+          <span className="section-badge mb-4">Programmes Overview</span>
+          <h2 className="section-heading text-white mt-4">
+            Whether you are a senior executive, middle manager, emerging professional, or business owner, Metromedia Business School has a programme designed to elevate your skills, accelerate your career, and strengthen your impact in today's complex business environment.
           </h2>
-          <p className="text-muted-foreground mt-4 max-w-2xl mx-auto">
-            Each programme blends practical learning, expert guidance, and
-            industry relevance to equip professionals and organisations for
-            measurable impact.
-          </p>
         </motion.div>
 
         <motion.div 

@@ -37,6 +37,101 @@ const leadershipTeam = [
   },
 ];
 
+const facultyMembers = [
+  {
+    name: "Dr. Adefisayo Awogbade, FCTI, FCA",
+    description: "A former Registrar and Chief Executive of the Chartered Institute of Taxation of Nigeria, Dr. Awogbade is a highly respected accountant and tax expert. He brings deep regulatory, governance, and tax management insight, helping business leaders and organisations navigate compliance, strategy, and sustainable financial growth.",
+    initials: "AA",
+  },
+  {
+    name: "Rev. Tunde Ojo",
+    description: "Rev. Ojo is a seasoned branding and communication consultant, entrepreneur, and leadership coach with over 30 years of experience. As Founder and CEO of Touchstone Limited, he has advised organisations across finance, FMCG, and the nonprofit sector, helping leaders build strong brands, influence behaviour, and drive long term impact.",
+    initials: "TO",
+  },
+  {
+    name: "Mr. Tunde Lawanson",
+    description: "Tunde Lawanson is Head of Marketing and Corporate Communications at First HoldCo Plc, with nearly three decades of experience spanning media, banking, insurance, and integrated marketing communications. He brings practical expertise in brand management, reputation strategy, and executive communication for organisations operating in complex markets.",
+    initials: "TL",
+  },
+  {
+    name: "Mrs. Edith Udeagu",
+    description: "An IT and management consultant, Mrs. Udeagu is a former Executive Secretary of the Nigeria Internet Registration Association and a retired Central Bank of Nigeria professional. With strong expertise in IT security and digital governance, she equips leaders and business owners to manage technology risks and digital transformation effectively.",
+    initials: "EU",
+  },
+  {
+    name: "Mr. Adekunle Joseph Omodunni, ACA",
+    description: "Adekunle Omodunni is a Chartered Accountant and educator with a first class degree in Accounting. Passionate about teaching, he focuses on building strong financial foundations for students, entrepreneurs, and young professionals, helping them understand accounting beyond theory and apply it confidently in business decision making.",
+    initials: "AO",
+  },
+  {
+    name: "Dr. Taiwo Sonubi, FCA",
+    description: "Dr. Sonubi is a highly experienced professional accountant with over 30 years of leadership experience across multiple management levels. He brings real world insight into financial control, governance, and strategic decision making for executives and growing organisations.",
+    initials: "TS",
+  },
+  {
+    name: "Mrs. Ifeoma Patience Adeniyi, FCIPM",
+    description: "A leading professional in human resource management, corporate governance, and compliance, Mrs. Adeniyi serves as Vice President HR and Chief Compliance Officer at SMADAC Securities Limited. Her expertise supports organisations and family owned businesses in building strong people systems, ethical leadership, and effective governance structures.",
+    initials: "IA",
+  },
+  {
+    name: "Mr. Steve Olayinka",
+    description: "Steve Olayinka is a seasoned management professional with over 20 years of leadership experience across Nigeria's service and manufacturing sectors. A former General Manager at Seven Up Bottling Company Plc, he facilitates practical learning in leadership, sales, change management, and organisational effectiveness for executives and entrepreneurs.",
+    initials: "SO",
+  },
+  {
+    name: "Mrs. Edith Eziukwu Udeagu",
+    description: "Mrs. Udeagu is a respected ICT leader with close to 30 years of experience in national financial and digital systems. A former Acting Deputy Director at the Central Bank of Nigeria, she brings board level insight into technology governance, cybersecurity, and digital strategy for senior leaders navigating today's tech driven economy.",
+    initials: "EU",
+  },
+  {
+    name: "Mr. Abiodun Adewusi, FCA",
+    description: "Abiodun Adewusi is a finance and operations executive with nearly three decades of cross sector experience spanning banking, telecoms, oil and gas, manufacturing, and public sector consulting. He is known for strategic financial management, business turnaround, and revenue optimisation for organisations and government institutions.",
+    initials: "AA",
+  },
+  {
+    name: "Dr. Adedoyin Talabi, FNCS, FITD",
+    description: "Dr. Talabi is a cybersecurity scholar and management consultant specialising in risk management, digital identity, and data protection. With strong academic and industry experience, he helps organisations and leaders strengthen cybersecurity governance and manage technology related risks in an increasingly digital business environment.",
+    initials: "AT",
+  },
+  {
+    name: "Mr. 'Wumi Adeniyi, FCIB",
+    description: "Adewumi Adeniyi is a seasoned banker and compliance expert with over 30 years of experience in banking operations, risk management, and anti money laundering. His practical leadership experience supports organisations in strengthening controls, governance, and operational discipline.",
+    initials: "WA",
+  },
+  {
+    name: "Rev. Myke A. Ola, Ph.D, FCA",
+    description: "Rev. Myke Ola is a former Assistant General Manager at FirstBank of Nigeria with deep experience across core banking functions. As a chartered accountant and consultant, he advises businesses, SMEs, and family owned enterprises on financial discipline, risk management, restructuring, and sustainable growth.",
+    initials: "MO",
+  },
+];
+
+const advisoryBoardMembers = [
+  {
+    name: "Dr. Adefisayo Awogbade, Ph.D",
+    initials: "AA",
+  },
+  {
+    name: "Mrs. Lucy Nworah",
+    initials: "LN",
+  },
+  {
+    name: "Dr. Adedoyin Talabi, Ph.D",
+    initials: "AT",
+  },
+  {
+    name: "Gbolahan Bilewu, D.G.",
+    initials: "GB",
+  },
+  {
+    name: "Mr. Ademola Adeniyi, B.Sc., ACIPM",
+    initials: "AA",
+  },
+  {
+    name: "Amb Wale Ojo Lanre",
+    initials: "WO",
+  },
+];
+
 const About = () => {
   return (
     <Layout>
@@ -182,6 +277,65 @@ const About = () => {
                 <h4 className="font-semibold text-sm mb-1 text-left">{member.name}</h4>
                 <p className="text-xs font-medium text-foreground mb-2 text-left">{member.role}</p>
                 <p className="text-xs text-muted-foreground text-justify">{member.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Faculty Members Section */}
+      <section className="py-20 bg-background">
+        <div className="container max-w-full px-6 lg:px-12">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-16"
+          >
+            <span className="section-badge">Meet Our Faculty Members</span>
+            <h2 className="section-heading mt-4">Meet Our Faculty Members</h2>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {facultyMembers.map((member, index) => (
+              <div key={index}>
+                <div className="w-full aspect-square mb-4 rounded-sm overflow-hidden shadow-card flex items-center justify-center" style={{ backgroundColor: "#EEF3FE" }}>
+                  <div className="w-20 h-20 rounded-full flex items-center justify-center" style={{ backgroundColor: "#1B073B" }}>
+                    <span className="text-white font-semibold text-xl">{member.initials}</span>
+                  </div>
+                </div>
+                <h4 className="font-semibold text-sm mb-2 text-left">{member.name}</h4>
+                <p className="text-xs text-muted-foreground text-justify">{member.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Advisory Board Members Section */}
+      <section className="py-20 bg-background">
+        <div className="container max-w-full px-6 lg:px-12">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-16"
+          >
+            <span className="section-badge">Meet Our Advisory Board</span>
+            <h2 className="section-heading mt-4">Meet Our Advisory Board Members</h2>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {advisoryBoardMembers.map((member, index) => (
+              <div key={index}>
+                <div className="w-full aspect-square mb-4 rounded-sm overflow-hidden shadow-card flex items-center justify-center" style={{ backgroundColor: "#FFFDF1" }}>
+                  <div className="w-20 h-20 rounded-full flex items-center justify-center" style={{ backgroundColor: "#1B073B" }}>
+                    <span className="text-white font-semibold text-xl">{member.initials}</span>
+                  </div>
+                </div>
+                <h4 className="font-semibold text-sm mb-2 text-left">{member.name}</h4>
               </div>
             ))}
           </div>
