@@ -199,14 +199,14 @@ const About = () => {
       </section>
 
       {/* Core Values */}
-      <section className="py-20 bg-muted">
+      <section className="py-12 bg-muted">
         <div className="container max-w-full px-6 lg:px-12">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.5 }}
-            className="text-center mb-16"
+            className="text-center mb-8"
           >
             <span className="section-badge">Our Core Values</span>
           </motion.div>
