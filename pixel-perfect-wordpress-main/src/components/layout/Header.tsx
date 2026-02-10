@@ -67,8 +67,7 @@ export const Header = () => {
               <Button
                 style={{
                   backgroundColor: headerButtonHover ? "#DDCF70" : "#1B073B",
-                  color: "white",
-                  border: "1px solid #1B073B"
+                  color: headerButtonHover ? "#1B073B" : "white"
                 }}
                 className="font-medium px-6 py-2 rounded-sm transition-all duration-300"
                 onMouseEnter={() => setHeaderButtonHover(true)}
@@ -113,8 +112,7 @@ export const Header = () => {
                 <Button
                   style={{
                     backgroundColor: mobileButtonHover ? "#DDCF70" : "#1B073B",
-                    color: "white",
-                    border: "1px solid #1B073B"
+                    color: mobileButtonHover ? "#1B073B" : "white"
                   }}
                   className="w-full mt-4 font-medium px-6 py-2 rounded-sm transition-all duration-300"
                   onMouseEnter={() => setMobileButtonHover(true)}
