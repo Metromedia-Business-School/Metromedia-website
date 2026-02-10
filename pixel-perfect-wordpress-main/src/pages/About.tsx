@@ -7,6 +7,9 @@ import team2 from "@/assets/images/team-2.jpg";
 import team4 from "@/assets/images/team-4.jpg";
 import team5 from "@/assets/images/team-5.jpg";
 import aboutMMBSImage from "@/assets/images/aboutmmbs-image.jpg";
+import chrisAdeniyi from "@/assets/images/Mr Chris Adeniyi.jpeg";
+import adefisayoAwogbade from "@/assets/images/Rev. Adefisayo Awogbade, M.Sc., FCTI, FCA.jpeg";
+import adedoyinTalabi from "@/assets/images/Dr. A. Adedoyin Talabi.jpeg";
 import { Target, Eye } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -15,7 +18,7 @@ const leadershipTeam = [
     name: "Mr. Chris A. Adeniyi, FNIM, FCTI, FCA",
     role: "Head of School",
     description: "Chris Adeniyi is the visionary behind Metromedia Business School and a distinguished accountant and tax expert. As Managing Partner of Adeniyi Christopher & Co., he brings decades of experience in accounting, taxation, and strategic leadership, guiding business owners and executives toward sound financial decisions.",
-    image: team2,
+    image: chrisAdeniyi,
   },
   {
     name: "Mr. Ademola Adeniyi B.sc ACIPM",
@@ -41,7 +44,7 @@ const facultyMembers = [
   {
     name: "Dr. Adefisayo Awogbade, FCTI, FCA",
     description: "A former Registrar and Chief Executive of the Chartered Institute of Taxation of Nigeria, Dr. Awogbade is a highly respected accountant and tax expert. He brings deep regulatory, governance, and tax management insight, helping business leaders and organisations navigate compliance, strategy, and sustainable financial growth.",
-    initials: "AA",
+    image: adefisayoAwogbade,
   },
   {
     name: "Rev. Tunde Ojo",
@@ -91,7 +94,7 @@ const facultyMembers = [
   {
     name: "Dr. Adedoyin Talabi, FNCS, FITD",
     description: "Dr. Talabi is a cybersecurity scholar and management consultant specialising in risk management, digital identity, and data protection. With strong academic and industry experience, he helps organisations and leaders strengthen cybersecurity governance and manage technology related risks in an increasingly digital business environment.",
-    initials: "AT",
+    image: adedoyinTalabi,
   },
   {
     name: "Mr. 'Wumi Adeniyi, FCIB",
@@ -167,7 +170,7 @@ const About = () => {
           <div className="grid md:grid-cols-2 gap-12">
             <div className="p-8 rounded-lg" style={{ backgroundColor: "#FFFDF1" }}>
               <div className="flex items-center gap-4 mb-4">
-                <div className="w-8 h-8 rounded border-2 border-foreground flex items-center justify-center flex-shrink-0">
+                <div className="w-8 h-8 rounded border border-foreground flex items-center justify-center flex-shrink-0">
                   <Target className="h-5 w-5 text-foreground" />
                 </div>
                 <h3 className="font-heading font-semibold text-foreground">Our Mission</h3>
@@ -182,7 +185,7 @@ const About = () => {
             </div>
             <div className="p-8 rounded-lg" style={{ backgroundColor: "#EEF3FE" }}>
               <div className="flex items-center gap-4 mb-4">
-                <div className="w-8 h-8 rounded border-2 border-foreground flex items-center justify-center flex-shrink-0">
+                <div className="w-8 h-8 rounded border border-foreground flex items-center justify-center flex-shrink-0">
                   <Eye className="h-5 w-5 text-foreground" />
                 </div>
                 <h3 className="font-heading font-semibold text-foreground">Our Vision</h3>
