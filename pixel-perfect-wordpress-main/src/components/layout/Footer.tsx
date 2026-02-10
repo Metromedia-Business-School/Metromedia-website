@@ -88,18 +88,22 @@ export const Footer = () => {
                 Company
               </h4>
               <ul className="space-y-3">
-                {["Home", "About MMBS", "Programmes", "News", "Contact Us"].map(
-                  (item) => (
-                    <li key={item}>
-                      <Link
-                        to={`/${item === "Home" ? "" : item.toLowerCase().replace(" ", "-")}`}
-                        className="text-sm text-muted-foreground hover:text-primary transition-colors"
-                      >
-                        {item}
-                      </Link>
-                    </li>
-                  )
-                )}
+                {[
+                  { label: "Home", path: "/" },
+                  { label: "About MMBS", path: "/about" },
+                  { label: "Programmes", path: "/programmes" },
+                  { label: "News", path: "/news" },
+                  { label: "Contact Us", path: "/contact" }
+                ].map((item) => (
+                  <li key={item.label}>
+                    <Link
+                      to={item.path}
+                      className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
 
@@ -110,15 +114,15 @@ export const Footer = () => {
               </h4>
               <ul className="space-y-3">
                 <li className="flex items-start gap-3">
-                  <Phone className="h-4 w-4 text-primary mt-1" />
-                  <div className="text-sm text-muted-foreground">
+                  <Phone className="h-4 w-4 text-foreground mt-1" />
+                  <div className="text-sm text-foreground">
                     <p>08023018907</p>
                     <p>08034302582</p>
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Mail className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span className="text-sm text-muted-foreground block">
+                  <Mail className="h-5 w-5 text-foreground mt-0.5 flex-shrink-0" />
+                  <span className="text-sm text-foreground block">
                     <a href="mailto:metromediabusinessschool24@gmail.com" className="hover:text-primary transition-colors block">
                       metromediabusinessschool<br />24@gmail.com
                     </a>
@@ -129,11 +133,18 @@ export const Footer = () => {
                   onMouseEnter={() => setShowMap(true)}
                   onMouseLeave={() => setShowMap(false)}
                 >
-                  <MapPin className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span className="text-sm text-muted-foreground">
-                    2nd Floor, Right Wing, Emmanuel Plaza, 23b Fatai Atere Way,
-                    Matori, Mushin, Lagos, Nigeria.
-                  </span>
+                  <a
+                    href="https://maps.google.com/?q=2nd+Floor+Emmanuel+Plaza+23b+Fatai+Atere+Way+Matori+Mushin+Lagos+Nigeria"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-start gap-3 w-full"
+                  >
+                    <MapPin className="h-5 w-5 text-foreground mt-0.5 flex-shrink-0" />
+                    <span className="text-sm text-foreground">
+                      2nd Floor, Right Wing, Emmanuel Plaza, 23b Fatai Atere Way,
+                      Matori, Mushin, Lagos, Nigeria.
+                    </span>
+                  </a>
                   
                   {/* Map Popup */}
                   {showMap && (

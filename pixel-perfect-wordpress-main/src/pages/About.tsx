@@ -8,6 +8,7 @@ import team4 from "@/assets/images/team-4.jpg";
 import team5 from "@/assets/images/team-5.jpg";
 import aboutMMBSImage from "@/assets/images/aboutmmbs-image.jpg";
 import { Target, Eye } from "lucide-react";
+import { motion } from "framer-motion";
 
 const leadershipTeam = [
   {
@@ -105,9 +106,16 @@ const About = () => {
       {/* Core Values */}
       <section className="py-20 bg-muted">
         <div className="container max-w-full px-6 lg:px-12">
-          <div className="text-center mb-16 p-8 border border-primary/20 rounded-lg bg-background">
-            <h2 className="section-heading text-foreground">Our Core Values</h2>
-          </div>
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-16"
+          >
+            <span className="section-badge">Our Core Values</span>
+            <h2 className="section-heading text-foreground mt-4">Our Core Values</h2>
+          </motion.div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
             {[
               { title: "Integrity", desc: "We uphold the highest standards of ethics, transparency, and accountability." },
@@ -141,10 +149,16 @@ const About = () => {
       {/* Leadership and Faculty Member Profiles */}
       <section className="py-20 bg-background">
         <div className="container max-w-full px-6 lg:px-12">
-          <div className="text-center mb-16 p-8 border border-primary/20 rounded-lg bg-muted">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-16"
+          >
             <span className="section-badge">Leadership and Faculty Member Profiles</span>
-            <h3 className="section-heading mt-4">Meet Our Leadership Team</h3>
-          </div>
+            <h2 className="section-heading mt-4">Meet Our Leadership Team</h2>
+          </motion.div>
           <div className="mb-16">
             <p className="text-muted-foreground text-justify leading-relaxed">
               Our leadership team brings together seasoned professionals with deep expertise across 
