@@ -5,6 +5,7 @@ import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, Clock, MapPin, DollarSign } from "lucide-react";
 import team1 from "@/assets/images/team-1.jpg";
+import aboutMMBSImage from "@/assets/images/aboutmmbs-image.jpg";
 
 const programmes = [
   {
@@ -89,15 +90,21 @@ const Programmes = () => {
   return (
     <Layout>
       {/* Hero */}
-      <section className="py-16 bg-muted">
-        <div className="container">
-          <h1 className="section-heading">Programmes Overview</h1>
-          <p className="text-muted-foreground mt-4 max-w-4xl">
-            Whether you are a senior executive, middle manager, emerging
-            professional, or business owner, Metromedia Business School has a
-            programme designed to elevate your skills, accelerate your career, and
-            strengthen your impact in today's complex business environment.
-          </p>
+      <section 
+        className="py-20 bg-cover bg-center relative"
+        style={{ backgroundImage: `url(${aboutMMBSImage})` }}
+      >
+        <div className="absolute inset-0 bg-black/40"></div>
+        <div className="container relative z-10">
+          <div className="max-w-3xl">
+            <h1 className="section-heading text-white mb-8">Programmes Overview</h1>
+            <p className="text-white leading-relaxed text-justify">
+              Whether you are a senior executive, middle manager, emerging
+              professional, or business owner, Metromedia Business School has a
+              programme designed to elevate your skills, accelerate your career, and
+              strengthen your impact in today's complex business environment.
+            </p>
+          </div>
         </div>
       </section>
 
