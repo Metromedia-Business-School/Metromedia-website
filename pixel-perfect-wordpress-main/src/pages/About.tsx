@@ -21,9 +21,9 @@ const leadershipTeam = [
     image: chrisAdeniyi,
   },
   {
-    name: "Mr. Ademola Adeniyi B.sc ACIPM",
+    name: "Ademola O. Adeniyi, B.Sc., ACIPM",
     role: "Director of Programmes",
-    description: "An experienced professional in curriculum design and delivery, Mr. Adeniyi ensures that all programmes are practical, relevant, and aligned with current industry needs.",
+    description: "Acting Director General. Graduate of Industrial Relations and Personnel management. An experienced Human Resource professional with a demonstrated history of working in the financial service industry. HR generalist skills, including but not limited to the areas of employee relations, compensation, training and development, staffing and workforce planning also skilled in financial analysis, Operations Management, Leadership, Strategic Planning, Change Management, Performance Management, Project management, and Product Management.",
     image: team1,
   },
   {
