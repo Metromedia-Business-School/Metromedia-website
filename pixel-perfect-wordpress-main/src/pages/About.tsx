@@ -72,8 +72,8 @@ const About = () => {
           <div className="grid md:grid-cols-2 gap-12">
             <div className="p-8 rounded-lg" style={{ backgroundColor: "#FFFDF1" }}>
               <div className="flex items-center gap-4 mb-4">
-                <div className="w-8 h-8 rounded border-2 border-primary flex items-center justify-center flex-shrink-0">
-                  <Target className="h-5 w-5 text-primary" />
+                <div className="w-8 h-8 rounded border-2 border-foreground flex items-center justify-center flex-shrink-0">
+                  <Target className="h-5 w-5 text-foreground" />
                 </div>
                 <h3 className="font-heading font-semibold text-foreground">Our Mission</h3>
               </div>
@@ -87,8 +87,8 @@ const About = () => {
             </div>
             <div className="p-8 rounded-lg" style={{ backgroundColor: "#EEF3FE" }}>
               <div className="flex items-center gap-4 mb-4">
-                <div className="w-8 h-8 rounded border-2 border-primary flex items-center justify-center flex-shrink-0">
-                  <Eye className="h-5 w-5 text-primary" />
+                <div className="w-8 h-8 rounded border-2 border-foreground flex items-center justify-center flex-shrink-0">
+                  <Eye className="h-5 w-5 text-foreground" />
                 </div>
                 <h3 className="font-heading font-semibold text-foreground">Our Vision</h3>
               </div>
@@ -114,7 +114,6 @@ const About = () => {
             className="text-center mb-16"
           >
             <span className="section-badge">Our Core Values</span>
-            <h2 className="section-heading text-foreground mt-4">Our Core Values</h2>
           </motion.div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
             {[
