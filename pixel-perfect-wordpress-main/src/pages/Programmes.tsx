@@ -116,10 +116,9 @@ const Programmes = () => {
           <div className="flex flex-wrap items-end gap-60 mb-12 max-w-5xl">
             <div className="max-w-2xl">
               <p className="text-xl font-medium text-foreground leading-10 text-justify" style={{ fontSize: '30px', lineHeight: '40px' }}>
-                Whether you are a senior executive, middle manager, 
-                entrepreneur, or emerging professional, our programmes are 
-                structured to deliver clarity, competence, and confidence in 
-                today's complex business environment.
+                Our programmes deliver clarity, competence, and confidence 
+                for senior executives, managers, entrepreneurs, and emerging 
+                professionals navigating today's complex business environment.
               </p>
             </div>
             <Button
