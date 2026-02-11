@@ -99,10 +99,11 @@ const Programmes = () => {
           <div className="max-w-3xl">
             <h1 className="section-heading text-white mb-8">Programmes Overview</h1>
             <p className="text-white leading-relaxed text-justify">
-              Whether you are a senior executive, middle manager, emerging
-              professional, or business owner, Metromedia Business School has a
-              programme designed to elevate your skills, accelerate your career, and
-              strengthen your impact in today's complex business environment.
+              Metromedia Business School offers practical, industry led programmes designed to 
+              develop capable leaders at every stage of their professional journey. Our programmes 
+              combine strategic insight, real world case studies, and faculty with deep industry 
+              experience, ensuring learning translates directly into performance at work, in 
+              business, and in leadership roles.
             </p>
           </div>
         </div>
@@ -111,25 +112,7 @@ const Programmes = () => {
       {/* Choose Your Path */}
       <section className="py-16 bg-background">
         <div className="container">
-          <div className="text-center mb-12">
-            <span className="section-badge">Our Programs</span>
-            <h2 className="section-heading mt-4">
-              Choose Your Path to Leadership Excellence
-            </h2>
-          </div>
-
-          {/* Introduction Section */}
-          <div className="max-w-4xl mx-auto text-center mb-12">
-            <p className="text-lg text-muted-foreground leading-relaxed">
-              Metromedia Business School offers practical, industry led programmes designed to 
-              develop capable leaders at every stage of their professional journey. Our programmes 
-              combine strategic insight, real world case studies, and faculty with deep industry 
-              experience, ensuring learning translates directly into performance at work, in 
-              business, and in leadership roles.
-            </p>
-          </div>
-
-          {/* Stem Section */}
+          {/* Stem Section - Before Heading */}
           <div className="flex flex-wrap items-end gap-60 mb-12 max-w-5xl">
             <div className="max-w-2xl">
               <p className="text-xl font-medium text-foreground leading-10 text-justify" style={{ fontSize: '30px', lineHeight: '40px' }}>
@@ -139,7 +122,30 @@ const Programmes = () => {
                 today's complex business environment.
               </p>
             </div>
-            <Button className="btn-primary mb-2">Explore</Button>
+            <Button
+              style={{
+                backgroundColor: "#1B073B",
+                color: "white"
+              }}
+              className="font-medium px-6 py-2 rounded-sm transition-all duration-300 mb-2 hover:bg-yellow-400 hover:text-yellow-900"
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = "#DDCF70";
+                e.currentTarget.style.color = "#1B073B";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = "#1B073B";
+                e.currentTarget.style.color = "white";
+              }}
+            >
+              Explore
+            </Button>
+          </div>
+
+          <div className="text-center mb-12">
+            <span className="section-badge">Our Programs</span>
+            <h2 className="section-heading mt-4">
+              Choose Your Path to Leadership Excellence
+            </h2>
           </div>
 
           <div className="space-y-8">
