@@ -118,6 +118,30 @@ const Programmes = () => {
             </h2>
           </div>
 
+          {/* Introduction Section */}
+          <div className="max-w-4xl mx-auto text-center mb-12">
+            <p className="text-lg text-muted-foreground leading-relaxed">
+              Metromedia Business School offers practical, industry led programmes designed to 
+              develop capable leaders at every stage of their professional journey. Our programmes 
+              combine strategic insight, real world case studies, and faculty with deep industry 
+              experience, ensuring learning translates directly into performance at work, in 
+              business, and in leadership roles.
+            </p>
+          </div>
+
+          {/* Stem Section */}
+          <div className="flex flex-wrap items-end gap-60 mb-12 max-w-5xl">
+            <div className="max-w-2xl">
+              <p className="text-xl font-medium text-foreground leading-10 text-justify" style={{ fontSize: '30px', lineHeight: '40px' }}>
+                Whether you are a senior executive, middle manager, 
+                entrepreneur, or emerging professional, our programmes are 
+                structured to deliver clarity, competence, and confidence in 
+                today's complex business environment.
+              </p>
+            </div>
+            <Button className="btn-primary mb-2">Explore</Button>
+          </div>
+
           <div className="space-y-8">
             {programmes.map((programme, index) => (
               <div
