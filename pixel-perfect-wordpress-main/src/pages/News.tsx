@@ -78,14 +78,14 @@ const News = () => {
                   <img
                     src={item.image}
                     alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    className="w-full h-full object-cover md:group-hover:scale-105 transition-transform duration-300"
                   />
                   <span className="absolute top-4 left-4 bg-primary text-primary-foreground text-xs font-medium px-3 py-1 rounded-full">
                     {item.category}
                   </span>
                 </div>
                 <div className="p-6">
-                  <h3 className="font-heading font-semibold text-lg mb-2 line-clamp-2 group-hover:text-primary transition-colors">
+                  <h3 className="font-heading font-semibold text-lg mb-2 line-clamp-2 md:group-hover:text-primary transition-colors">
                     {item.title}
                   </h3>
                   <p className="text-sm text-muted-foreground mb-4">
@@ -98,7 +98,7 @@ const News = () => {
           </div>
 
           <div className="text-center mt-12">
-            <Button variant="outline" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground">
+            <Button variant="outline" className="border-primary text-primary md:hover:bg-primary md:hover:text-primary-foreground transition-all duration-300">
               Load More
             </Button>
           </div>

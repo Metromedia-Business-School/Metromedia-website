@@ -51,7 +51,7 @@ export const Header = () => {
                 <Link
                   key={link.name}
                   to={link.href}
-                  className={`text-sm font-medium transition-colors hover:text-primary ${
+                  className={`text-sm font-medium transition-colors md:hover:text-primary ${
                     isActive(link.href)
                       ? "text-primary"
                       : "text-foreground"

@@ -6,8 +6,11 @@ import { FAQSection } from "@/components/home/FAQSection";
 import { NewsSection } from "@/components/home/NewsSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { Phone, Mail, Clock, MapPin, Facebook, Twitter, Instagram, ExternalLink } from "lucide-react";
+import { useState } from "react";
 
 const Contact = () => {
+  const [socialClicked, setSocialClicked] = useState<string | null>(null);
+  const [directionClicked, setDirectionClicked] = useState(false);
   return (
     <Layout>
       {/* Hero */}
@@ -85,7 +88,7 @@ const Contact = () => {
                 </h4>
                 <a
                   href="mailto:metromediabusinessschool24@gmail.com"
-                  className="text-sm text-muted-foreground hover:underline"
+                  className="text-sm text-muted-foreground md:hover:underline transition-all duration-300"
                 >
                   metromediabusinessschool24@gmail.com
                 </a>
@@ -109,24 +112,30 @@ const Contact = () => {
                   Follow Our Socials
                 </h4>
                 <div className="flex gap-3">
-                  <a
-                    href="#"
-                    className="w-10 h-10 rounded-full bg-background flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors"
+                  <button
+                    onClick={() => setSocialClicked(socialClicked === "facebook" ? null : "facebook")}
+                    className={`w-10 h-10 rounded-full bg-background flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${
+                      socialClicked === "facebook" ? "bg-primary text-primary-foreground" : ""
+                    }`}
                   >
                     <Facebook className="h-4 w-4" />
-                  </a>
-                  <a
-                    href="#"
-                    className="w-10 h-10 rounded-full bg-background flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors"
+                  </button>
+                  <button
+                    onClick={() => setSocialClicked(socialClicked === "twitter" ? null : "twitter")}
+                    className={`w-10 h-10 rounded-full bg-background flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${
+                      socialClicked === "twitter" ? "bg-primary text-primary-foreground" : ""
+                    }`}
                   >
                     <Twitter className="h-4 w-4" />
-                  </a>
-                  <a
-                    href="#"
-                    className="w-10 h-10 rounded-full bg-background flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors"
+                  </button>
+                  <button
+                    onClick={() => setSocialClicked(socialClicked === "instagram" ? null : "instagram")}
+                    className={`w-10 h-10 rounded-full bg-background flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${
+                      socialClicked === "instagram" ? "bg-primary text-primary-foreground" : ""
+                    }`}
                   >
                     <Instagram className="h-4 w-4" />
-                  </a>
+                  </button>
                 </div>
               </div>
             </div>
@@ -163,9 +172,16 @@ const Contact = () => {
 
           <div className="text-center mt-8">
             <a href="https://www.google.com/maps/search/2nd+Floor,+Right+Wing,+Emmanuel+Plaza,+23b+Fatai+Atere+Way,+Matori,+Mushin,+Lagos,+Lagos,+Nigeria" target="_blank" rel="noopener noreferrer">
-              <Button variant="outline" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground gap-2">
+              <button
+                onClick={() => setDirectionClicked(!directionClicked)}
+                className={`inline-flex items-center gap-2 px-6 py-2 rounded-sm border-2 transition-all duration-300 font-medium ${
+                  directionClicked
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "border-primary text-primary md:hover:bg-primary md:hover:text-primary-foreground"
+                }`}
+              >
                 Get Directions <ExternalLink className="h-4 w-4" />
-              </Button>
+              </button>
             </a>
           </div>
         </div>

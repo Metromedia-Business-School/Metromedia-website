@@ -9,6 +9,8 @@ import { useState } from "react";
 export const Footer = () => {
   const [showMap, setShowMap] = useState(false);
   const [footerButtonHover, setFooterButtonHover] = useState(false);
+  const [designerClicked, setDesignerClicked] = useState(false);
+  const [footerSocialClicked, setFooterSocialClicked] = useState<string | null>(null);
   return (
     <>
       {/* CTA Section */}
@@ -55,30 +57,38 @@ export const Footer = () => {
                 your talents, and leading for real business impact.
               </p>
               <div className="flex gap-3 mt-6">
-                <a
-                  href="#"
-                  className="w-10 h-10 rounded-full bg-muted flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors"
+                <button
+                  onClick={() => setFooterSocialClicked(footerSocialClicked === "facebook" ? null : "facebook")}
+                  className={`w-10 h-10 rounded-full bg-muted flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${
+                    footerSocialClicked === "facebook" ? "bg-primary text-primary-foreground" : ""
+                  }`}
                 >
                   <Facebook className="h-4 w-4" />
-                </a>
-                <a
-                  href="#"
-                  className="w-10 h-10 rounded-full bg-muted flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors"
+                </button>
+                <button
+                  onClick={() => setFooterSocialClicked(footerSocialClicked === "twitter" ? null : "twitter")}
+                  className={`w-10 h-10 rounded-full bg-muted flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${
+                    footerSocialClicked === "twitter" ? "bg-primary text-primary-foreground" : ""
+                  }`}
                 >
                   <Twitter className="h-4 w-4" />
-                </a>
-                <a
-                  href="#"
-                  className="w-10 h-10 rounded-full bg-muted flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors"
+                </button>
+                <button
+                  onClick={() => setFooterSocialClicked(footerSocialClicked === "instagram" ? null : "instagram")}
+                  className={`w-10 h-10 rounded-full bg-muted flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${
+                    footerSocialClicked === "instagram" ? "bg-primary text-primary-foreground" : ""
+                  }`}
                 >
                   <Instagram className="h-4 w-4" />
-                </a>
-                <a
-                  href="#"
-                  className="w-10 h-10 rounded-full bg-muted flex items-center justify-center hover:bg-primary hover:text-primary-foreground transition-colors"
+                </button>
+                <button
+                  onClick={() => setFooterSocialClicked(footerSocialClicked === "linkedin" ? null : "linkedin")}
+                  className={`w-10 h-10 rounded-full bg-muted flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${
+                    footerSocialClicked === "linkedin" ? "bg-primary text-primary-foreground" : ""
+                  }`}
                 >
                   <Linkedin className="h-4 w-4" />
-                </a>
+                </button>
               </div>
             </div>
 
@@ -98,7 +108,7 @@ export const Footer = () => {
                   <li key={item.label}>
                     <Link
                       to={item.path}
-                      className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                      className="text-sm text-muted-foreground md:hover:text-primary transition-colors"
                     >
                       {item.label}
                     </Link>
@@ -188,22 +198,33 @@ export const Footer = () => {
           {/* Bottom Bar */}
           <div className="mt-12 pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="flex gap-6 text-sm text-muted-foreground">
-              <Link to="#" className="hover:text-foreground">
+              <Link to="#" className="md:hover:text-foreground transition-colors">
                 Legal Notice
               </Link>
-              <Link to="#" className="hover:text-foreground">
+              <Link to="#" className="md:hover:text-foreground transition-colors">
                 Terms of Use
               </Link>
-              <Link to="#" className="hover:text-foreground">
+              <Link to="#" className="md:hover:text-foreground transition-colors">
                 Privacy
               </Link>
             </div>
             <p className="text-sm text-muted-foreground">
               Copyright © 2025. All Right Reserved{" "}
-              <Link to="/" className="text-primary hover:underline">
+              <Link to="/" className="text-primary md:hover:underline transition-colors">
                 Metromedia Business School
               </Link>
             </p>
+            <a
+              href="https://heritageisaac.xyz"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setDesignerClicked(!designerClicked)}
+              className={`text-sm transition-all duration-300 md:hover:text-primary md:hover:underline ${
+                designerClicked ? "text-primary underline" : "text-muted-foreground"
+              }`}
+            >
+              Designed by Heritage Isaac
+            </a>
           </div>
         </div>
       </footer>
