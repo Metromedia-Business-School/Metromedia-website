@@ -109,7 +109,7 @@ const facultyMembers = [
   },
   {
     name: "Hon. Dr. Kehinde Sogunle, FCA",
-    description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
+    description: "Dr. Anthony Kehinde Sogunle is a seasoned management consultant and transformational leader with over three decades of experience across public governance, enterprise development, and financial consulting. Currently Chief Solutions Architect at LEAD Resources Nigeria, he designs solutions that drive institutional growth, digital transformation, and community impact. He began his career with Deloitte and Touché and Ernst & Young, later serving the Ogun State Government as Director General, Bureau of Management and Budget, and Honourable Commissioner for Finance, where he led major fiscal reforms. Widely respected for his integrity and strategic foresight, he continues advancing Nigeria's development through advisory, innovation consulting.",
     image: kehindeSogunle,
   },
 ];
@@ -310,9 +310,13 @@ const About = () => {
             {facultyMembers.map((member, index) => (
               <div key={index}>
                 <div className="w-full aspect-square mb-4 rounded-sm overflow-hidden shadow-card flex items-center justify-center" style={{ backgroundColor: "#EEF3FE" }}>
-                  <div className="w-20 h-20 rounded-full flex items-center justify-center" style={{ backgroundColor: "#1B073B" }}>
-                    <span className="text-white font-semibold text-xl">{member.initials}</span>
-                  </div>
+                  {member.image ? (
+                    <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-20 h-20 rounded-full flex items-center justify-center" style={{ backgroundColor: "#1B073B" }}>
+                      <span className="text-white font-semibold text-xl">{member.initials}</span>
+                    </div>
+                  )}
                 </div>
                 <h4 className="font-semibold text-sm mb-2 text-left">{member.name}</h4>
                 <p className="text-xs text-muted-foreground text-justify">{member.description}</p>
