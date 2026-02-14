@@ -114,11 +114,12 @@ const Programmes = () => {
       <section className="py-16 bg-background">
         <div className="container">
           {/* Stem Section - Before Heading */}
-          <div className="max-w-5xl mb-12">
+          <div className="mb-12">
             <p className="text-foreground leading-relaxed text-justify">
-              Our programmes deliver clarity, competence, and confidence 
-              for senior executives, managers, entrepreneurs, and emerging 
-              professionals navigating today's complex business environment.
+              Whether you are a senior executive, middle manager, 
+              entrepreneur, or emerging professional, our programmes are 
+              structured to deliver clarity, competence, and confidence in 
+              today’s complex business environment.
             </p>
           </div>
 

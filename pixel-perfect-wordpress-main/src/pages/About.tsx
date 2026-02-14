@@ -166,9 +166,9 @@ const About = () => {
       </section>
 
       {/* About MMBS Intro Section */}
-      <section className="py-16 bg-background">
+      <section className="pt-16 pb-4 bg-background">
         <div className="container">
-          <div className="max-w-5xl">
+          <div>
             <p className="text-foreground leading-relaxed text-justify mb-8">
               We focus on developing present and future business leaders by combining modern management thinking 
               with practical, industry-relevant training. Our programmes are designed to help professionals and 
@@ -186,7 +186,7 @@ const About = () => {
       </section>
 
       {/* Mission & Vision */}
-      <section className="py-16 bg-background">
+      <section className="pt-4 pb-16 bg-background">
         <div className="container">
           <div className="grid md:grid-cols-2 gap-12">
             <div className="p-8 rounded-lg" style={{ backgroundColor: "#FFFDF1" }}>
