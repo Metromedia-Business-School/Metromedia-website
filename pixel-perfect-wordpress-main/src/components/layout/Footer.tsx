@@ -210,7 +210,7 @@ export const Footer = () => {
             </div>
             <p className="text-sm text-muted-foreground">
               Copyright © 2025. All Right Reserved{" "}
-              <Link to="/" className="text-primary md:hover:underline transition-colors">
+              <Link to="/" className="text-muted-foreground md:hover:underline transition-colors">
                 Metromedia Business School
               </Link>
             </p>
