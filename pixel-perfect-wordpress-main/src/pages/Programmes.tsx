@@ -114,31 +114,12 @@ const Programmes = () => {
       <section className="py-16 bg-background">
         <div className="container">
           {/* Stem Section - Before Heading */}
-          <div className="flex flex-wrap items-end gap-60 mb-12 max-w-5xl">
-            <div className="max-w-2xl">
-              <p className="text-xl font-medium text-foreground leading-10 text-justify" style={{ fontSize: '30px', lineHeight: '40px' }}>
-                Our programmes deliver clarity, competence, and confidence 
-                for senior executives, managers, entrepreneurs, and emerging 
-                professionals navigating today's complex business environment.
-              </p>
-            </div>
-            <Button
-              style={{
-                backgroundColor: "#1B073B",
-                color: "white"
-              }}
-              className="font-medium px-6 py-2 rounded-sm transition-all duration-300 mb-2 hover:bg-yellow-400 hover:text-yellow-900"
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = "#DDCF70";
-                e.currentTarget.style.color = "#1B073B";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = "#1B073B";
-                e.currentTarget.style.color = "white";
-              }}
-            >
-              Explore
-            </Button>
+          <div className="max-w-5xl mb-12">
+            <p className="text-foreground leading-relaxed text-justify">
+              Our programmes deliver clarity, competence, and confidence 
+              for senior executives, managers, entrepreneurs, and emerging 
+              professionals navigating today's complex business environment.
+            </p>
           </div>
 
           <div className="text-center mb-12">

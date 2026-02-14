@@ -169,13 +169,13 @@ const About = () => {
       <section className="py-16 bg-background">
         <div className="container">
           <div className="max-w-5xl">
-            <p className="text-xl font-medium text-foreground leading-10 text-justify mb-8" style={{ fontSize: '30px', lineHeight: '40px' }}>
+            <p className="text-foreground leading-relaxed text-justify mb-8">
               We focus on developing present and future business leaders by combining modern management thinking 
               with practical, industry-relevant training. Our programmes are designed to help professionals and 
               organisations drive growth, innovation, and sustainability, particularly within small and medium-scale 
               enterprises.
             </p>
-            <p className="text-xl font-medium text-foreground leading-10 text-justify" style={{ fontSize: '30px', lineHeight: '40px' }}>
+            <p className="text-foreground leading-relaxed text-justify">
               Learning at Metromedia is hands-on and outcomes-driven. Participants benefit from expert faculty, 
               real-world case studies, and a collaborative learning environment supported by modern facilities and 
               technology. Above all, we are committed to closing the gap between workforce capabilities and evolving 
