@@ -4,7 +4,8 @@ import { NewsSection } from "@/components/home/NewsSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, Clock, MapPin, DollarSign } from "lucide-react";
-import team1 from "@/assets/images/team-1.jpg";
+// Using placeholder for missing team image
+import team1 from "@/assets/images/about-image.jpg";
 import aboutMMBSImage from "@/assets/images/aboutmmbs-image.jpg";
 
 const programmes = [

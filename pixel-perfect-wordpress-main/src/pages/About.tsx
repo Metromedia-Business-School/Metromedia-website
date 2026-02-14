@@ -2,10 +2,11 @@ import { Layout } from "@/components/layout/Layout";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { FAQSection } from "@/components/home/FAQSection";
 import { NewsSection } from "@/components/home/NewsSection";
-import team1 from "@/assets/images/team-1.jpg";
-import team2 from "@/assets/images/team-2.jpg";
-import team4 from "@/assets/images/team-4.jpg";
-import team5 from "@/assets/images/team-5.jpg";
+// Using placeholder for missing team images to ensure build success
+import team1 from "@/assets/images/about-image.jpg";
+import team2 from "@/assets/images/about-image.jpg";
+import team4 from "@/assets/images/about-image.jpg";
+import team5 from "@/assets/images/about-image.jpg";
 import aboutMMBSImage from "@/assets/images/aboutmmbs-image.jpg";
 import chrisAdeniyi from "@/assets/images/Mr Chris Adeniyi.jpeg";
 import adefisayoAwogbade from "@/assets/images/Rev. Adefisayo Awogbade, M.Sc., FCTI, FCA.jpeg";
