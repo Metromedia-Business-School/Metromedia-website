@@ -6,10 +6,20 @@ import { useState } from "react";
 export const HeroSection = () => {
   const [heroButtonHover, setHeroButtonHover] = useState(false);
   return (
-    <section
-      className="relative min-h-[600px] lg:min-h-[700px] flex items-center bg-cover bg-center"
-      style={{ backgroundImage: `url(${heroBg})` }}
-    >
+    <section className="relative min-h-[600px] lg:min-h-[700px] flex items-center overflow-hidden">
+      {/* Optimized Background Image for LCP */}
+      <div className="absolute inset-0 z-0">
+        <img 
+          src={heroBg} 
+          alt="Metromedia Business School Hero" 
+          className="w-full h-full object-cover"
+          fetchPriority="high"
+          decoding="async"
+        />
+        {/* Optional overlay to ensure text readability if the image is bright */}
+        <div className="absolute inset-0 bg-black/20" />
+      </div>
+
       {/* Content */}
       <div className="container relative z-10">
         <div className="max-w-2xl">
