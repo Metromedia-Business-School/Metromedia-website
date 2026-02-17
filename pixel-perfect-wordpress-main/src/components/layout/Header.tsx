@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import logo from "@/assets/images/logo.png";
+import logo from "@/assets/images/logo.webp";
 
 const navLinks = [
   { name: "Home", href: "/" },
@@ -42,6 +42,9 @@ export const Header = () => {
                 alt="Metromedia Business School"
                 className="h-12 sm:h-14 md:h-16 lg:h-20 w-auto object-contain"
                 style={{ backgroundColor: "transparent" }}
+                width="200"
+                height="80"
+                fetchPriority="high"
               />
             </Link>
 

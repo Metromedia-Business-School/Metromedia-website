@@ -3,15 +3,15 @@ import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { FAQSection } from "@/components/home/FAQSection";
 import { NewsSection } from "@/components/home/NewsSection";
 // Using placeholder for missing team images to ensure build success
-import team1 from "@/assets/images/about-image.jpg";
-import team2 from "@/assets/images/about-image.jpg";
-import team4 from "@/assets/images/about-image.jpg";
-import team5 from "@/assets/images/about-image.jpg";
-import aboutMMBSImage from "@/assets/images/aboutmmbs-image.jpg";
-import chrisAdeniyi from "@/assets/images/Mr Chris Adeniyi.jpeg";
-import adefisayoAwogbade from "@/assets/images/Rev. Adefisayo Awogbade, M.Sc., FCTI, FCA.jpeg";
-import adedoyinTalabi from "@/assets/images/Dr. A. Adedoyin Talabi.jpeg";
-import kehindeSogunle from "@/assets/images/Hon. Dr. Kehinde Sogunle FCA.jpeg";
+import team1 from "@/assets/images/about-image.webp";
+import team2 from "@/assets/images/about-image.webp";
+import team4 from "@/assets/images/about-image.webp";
+import team5 from "@/assets/images/about-image.webp";
+import aboutMMBSImage from "@/assets/images/aboutmmbs-image.webp";
+import chrisAdeniyi from "@/assets/images/Mr Chris Adeniyi.webp";
+import adefisayoAwogbade from "@/assets/images/Rev. Adefisayo Awogbade, M.Sc., FCTI, FCA.webp";
+import adedoyinTalabi from "@/assets/images/Dr. A. Adedoyin Talabi.webp";
+import kehindeSogunle from "@/assets/images/Hon. Dr. Kehinde Sogunle FCA.webp";
 import { Target, Eye } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -296,6 +296,9 @@ const About = () => {
                     src={member.image}
                     alt={member.name}
                     className="w-full h-full object-cover"
+                    loading="lazy"
+                    width="300"
+                    height="300"
                   />
                 </div>
                 <h4 className="font-semibold text-sm mb-1 text-left">{member.name}</h4>
@@ -326,7 +329,7 @@ const About = () => {
               <div key={index}>
                 <div className="w-full aspect-square mb-4 rounded-sm overflow-hidden shadow-card flex items-center justify-center" style={{ backgroundColor: "#EEF3FE" }}>
                   {member.image ? (
-                    <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
+                    <img src={member.image} alt={member.name} className="w-full h-full object-cover" loading="lazy" width="300" height="300" />
                   ) : (
                     <div className="w-20 h-20 rounded-full flex items-center justify-center" style={{ backgroundColor: "#1B073B" }}>
                       <span className="text-white font-semibold text-xl">{member.initials}</span>

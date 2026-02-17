@@ -5,8 +5,8 @@ import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, Clock, MapPin, DollarSign } from "lucide-react";
 // Using placeholder for missing team image
-import team1 from "@/assets/images/about-image.jpg";
-import aboutMMBSImage from "@/assets/images/aboutmmbs-image.jpg";
+import team1 from "@/assets/images/about-image.webp";
+import aboutMMBSImage from "@/assets/images/aboutmmbs-image.webp";
 
 const programmes = [
   {
@@ -166,6 +166,9 @@ const Programmes = () => {
                       src={team1}
                       alt="Programme instructor"
                       className="w-32 h-32 rounded-lg object-cover"
+                      loading="lazy"
+                      width="128"
+                      height="128"
                     />
                   </div>
                 </div>

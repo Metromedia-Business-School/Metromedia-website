@@ -2,8 +2,8 @@ import { Link } from "react-router-dom";
 import { Phone, Mail, MapPin, Facebook, Twitter, Instagram, Linkedin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import logo from "@/assets/images/logo.png";
-import ctaBg from "@/assets/images/cta-bg.jpg";
+import logo from "@/assets/images/logo.webp";
+import ctaBg from "@/assets/images/cta-bg.webp";
 import { useState } from "react";
 
 export const Footer = () => {
@@ -50,7 +50,14 @@ export const Footer = () => {
             {/* Logo & Description */}
             <div>
                 <Link to="/" className="flex items-center mb-4">
-                  <img src={logo} alt="Metromedia Business School" className="h-10 sm:h-12 md:h-14 lg:h-20 w-auto object-contain" />
+                  <img 
+                    src={logo} 
+                    alt="Metromedia Business School" 
+                    className="h-10 sm:h-12 md:h-14 lg:h-20 w-auto object-contain" 
+                    loading="lazy" 
+                    width="200" 
+                    height="80" 
+                  />
                 </Link>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 Become a better business leader by closing skill gaps, growing

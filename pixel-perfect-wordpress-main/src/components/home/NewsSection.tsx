@@ -1,8 +1,8 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import event1 from "@/assets/images/event-1.jpg";
-import event2 from "@/assets/images/event-2.jpg";
+import event1 from "@/assets/images/event-1.webp";
+import event2 from "@/assets/images/event-2.webp";
 
 const news = [
   {
@@ -85,6 +85,9 @@ export const NewsSection = () => {
                   src={item.image}
                   alt={item.title}
                   className="w-full h-full object-cover"
+                  loading="lazy"
+                  width="400"
+                  height="500"
                 />
               </div>
               <div className="p-6">

@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import aboutImage from "@/assets/images/about-image.jpg";
+import aboutImage from "@/assets/images/about-image.webp";
 
 export const WhoIsMetromediaFor = () => {
   return (
@@ -40,6 +40,9 @@ export const WhoIsMetromediaFor = () => {
               src={aboutImage}
               alt="Business professionals in training"
               className="rounded-sm shadow-card w-full"
+              loading="lazy"
+              width="600"
+              height="400"
             />
             {/* Decorative elements */}
             <motion.div 

@@ -2,8 +2,8 @@ import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
 import { FAQSection } from "@/components/home/FAQSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
-import event1 from "@/assets/images/event-1.jpg";
-import event2 from "@/assets/images/event-2.jpg";
+import event1 from "@/assets/images/event-1.webp";
+import event2 from "@/assets/images/event-2.webp";
 
 const newsItems = [
   {
@@ -79,6 +79,9 @@ const News = () => {
                     src={item.image}
                     alt={item.title}
                     className="w-full h-full object-cover md:group-hover:scale-105 transition-transform duration-300"
+                    loading="lazy"
+                    width="400"
+                    height="500"
                   />
                   <span className="absolute top-4 left-4 bg-primary text-primary-foreground text-xs font-medium px-3 py-1 rounded-full">
                     {item.category}

@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import heroBg from "@/assets/images/hero-bg.jpg";
+import heroBg from "@/assets/images/hero-bg.webp";
 import { useState } from "react";
 
 export const HeroSection = () => {
@@ -15,6 +15,8 @@ export const HeroSection = () => {
           className="w-full h-full object-cover"
           fetchPriority="high"
           decoding="async"
+          width="1920"
+          height="1080"
         />
         {/* Optional overlay to ensure text readability if the image is bright */}
         <div className="absolute inset-0 bg-black/20" />
