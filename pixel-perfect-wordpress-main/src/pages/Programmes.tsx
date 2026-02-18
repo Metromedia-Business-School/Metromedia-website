@@ -2,62 +2,11 @@ import { Layout } from "@/components/layout/Layout";
 import { FAQSection } from "@/components/home/FAQSection";
 import { NewsSection } from "@/components/home/NewsSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, Clock, MapPin, DollarSign } from "lucide-react";
-// Using placeholder for missing team image
-import team1 from "@/assets/images/about-image.webp";
+import { CheckCircle, Clock, MapPin, Award, Users, BookOpen, Briefcase, TrendingUp, Star, GraduationCap } from "lucide-react";
 import aboutMMBSImage from "@/assets/images/aboutmmbs-image.webp";
-
-const programmes = [
-  {
-    title: "Management Development Programme (MDP)",
-    subtitle: "Executive Leadership Focus",
-    description:
-      "The Management Development Programme is designed for senior executives and leaders who want to sharpen their strategic thinking, refine leadership skills, and drive organisational growth. Participants engage in advanced learning on strategy, decision-making, and leadership excellence.",
-    duration: "12 Weeks",
-    delivery: "Hybrid",
-    fee: "₦450,000",
-    bgColor: "bg-primary/10",
-    borderColor: "border-l-primary",
-  },
-  {
-    title: "Management Skills Programme (MSP)",
-    subtitle: "Professional Development Focus",
-    description:
-      "The Management Skills Programme builds capability for mid-level professionals who manage teams or functions. It focuses on business development, entrepreneurial thinking and accountability. Participants develop practical skills to drive results in their roles.",
-    duration: "10 Weeks",
-    delivery: "Hybrid",
-    fee: "₦350,000",
-    bgColor: "bg-secondary/10",
-    borderColor: "border-l-secondary",
-  },
-  {
-    title: "Business Skills Programme (BSP)",
-    subtitle: "Foundational Business Skills",
-    description:
-      "The Business Skills Programme is designed for young professionals and small business owners building foundational skills in management, marketing and finance. It provides practical knowledge to help participants contribute meaningfully in business settings.",
-    duration: "8 Weeks",
-    delivery: "Hybrid",
-    fee: "₦250,000",
-    bgColor: "bg-accent",
-    borderColor: "border-l-primary",
-  },
-  {
-    title: "Associateship and Corporate Training",
-    subtitle: "Customised Learning Solutions",
-    description:
-      "Our Associateship and Corporate programmes are tailored for organisations seeking bespoke training solutions. We work closely with corporate clients to design and deliver programmes that address specific organisational needs and development goals.",
-    duration: "Custom",
-    delivery: "In-person/Virtual",
-    fee: "Contact Us",
-    bgColor: "bg-muted",
-    borderColor: "border-l-secondary",
-  },
-];
-
-const whoCanApply = [
-  "Senior executives, Mid-level managers, young professionals, entrepreneurs, and family-owned businesses can all apply.",
-];
+import businessmanImage from "@/assets/images/stylish-businessman-office.jpg";
 
 const admissionProcess = [
   {
@@ -87,149 +36,362 @@ const admissionProcess = [
   },
 ];
 
+// ─── Programme data ───────────────────────────────────────────────────────────
+const programmes = [
+  {
+    bg: "#FFF9D5",
+    cardBg: "#FFFFFF",
+    title: "Management Development Programme (MDP)",
+    subtitle: "For senior executives, directors, and business leaders",
+    body: "The Management Development Programme is designed for experienced leaders responsible for strategy, growth, and organisational performance. It focuses on advanced management thinking, leadership effectiveness, innovation, governance, and strategic decision making in dynamic business environments.",
+    image: businessmanImage,
+    essentials: [
+      { icon: Clock, label: "Duration", description: "Short term executive format" },
+      { icon: MapPin, label: "Delivery", description: "In person, hybrid, or executive sessions" },
+      { icon: Award, label: "Certification", description: "Metromedia Business School Certificate of Completion" },
+      { icon: Users, label: "Ideal For", description: "CEOs, senior managers, founders, and family business leaders preparing for scale, succession, or board level responsibilities." },
+    ],
+  },
+  {
+    bg: "#CCFFD8",
+    cardBg: "#FFFFFF",
+    title: "Management Skills Programme (MSP)",
+    subtitle: "For mid-level managers and team leaders",
+    body: "The Management Skills Programme equips mid-level managers with the practical tools, frameworks, and leadership skills needed to lead teams effectively, manage performance, and drive results in fast-paced and competitive business environments.",
+    image: businessmanImage,
+    imageRight: false,
+    essentials: [
+      { icon: Clock, label: "Duration", description: "Short to medium term format" },
+      { icon: MapPin, label: "Delivery", description: "In person, hybrid, or virtual sessions" },
+      { icon: Award, label: "Certification", description: "Metromedia Business School Certificate of Completion" },
+      { icon: Users, label: "Ideal For", description: "Team leads, department heads, and rising managers ready to step into senior roles." },
+    ],
+  },
+  {
+    bg: "#D9E7FD",
+    cardBg: "#FFFFFF",
+    title: "Entrepreneurship Development Programme (EDP)",
+    subtitle: "For entrepreneurs and business owners",
+    body: "The Entrepreneurship Development Programme is built for business owners and aspiring entrepreneurs who want to build, scale, and sustain successful ventures. It covers business planning, financial management, marketing, and growth strategy.",
+    image: businessmanImage,
+    imageRight: true,
+    essentials: [
+      { icon: Clock, label: "Duration", description: "Flexible modular format" },
+      { icon: MapPin, label: "Delivery", description: "In person and hybrid sessions" },
+      { icon: Award, label: "Certification", description: "Metromedia Business School Certificate of Completion" },
+      { icon: Users, label: "Ideal For", description: "Startup founders, SME owners, and aspiring entrepreneurs looking to grow their businesses." },
+    ],
+  },
+  {
+    bg: "#F6D9FD",
+    cardBg: "#FFFFFF",
+    title: "Corporate Training Programme (CTP)",
+    subtitle: "Tailored training for organisations and teams",
+    body: "The Corporate Training Programme delivers customised, organisation-wide training solutions designed to close skill gaps, improve team performance, and align workforce capabilities with business strategy and growth objectives.",
+    image: businessmanImage,
+    imageRight: false,
+    essentials: [
+      { icon: Clock, label: "Duration", description: "Customised to organisation needs" },
+      { icon: MapPin, label: "Delivery", description: "On-site, hybrid, or virtual" },
+      { icon: Award, label: "Certification", description: "Metromedia Business School Certificate of Completion" },
+      { icon: Users, label: "Ideal For", description: "HR teams, L&D departments, and organisations investing in workforce development." },
+    ],
+  },
+  {
+    bg: "#FDD9DE",
+    cardBg: "#FFFFFF",
+    title: "Professional Development Programme (PDP)",
+    subtitle: "For emerging professionals and young graduates",
+    body: "The Professional Development Programme is designed for early-career professionals who want to build a strong foundation in business, communication, leadership, and workplace effectiveness to accelerate their career growth.",
+    image: businessmanImage,
+    imageRight: true,
+    essentials: [
+      { icon: Clock, label: "Duration", description: "Short term intensive format" },
+      { icon: MapPin, label: "Delivery", description: "In person and hybrid sessions" },
+      { icon: Award, label: "Certification", description: "Metromedia Business School Certificate of Completion" },
+      { icon: Users, label: "Ideal For", description: "Fresh graduates, young professionals, and career changers building their business competence." },
+    ],
+  },
+  {
+    bg: "#FDEFD9",
+    cardBg: "#FFFFFF",
+    title: "Executive Leadership Programme (ELP)",
+    subtitle: "For C-suite executives and board members",
+    body: "The Executive Leadership Programme is an intensive, high-impact programme for top-level executives and board members. It focuses on strategic leadership, governance, board effectiveness, and navigating complex organisational and market challenges.",
+    image: businessmanImage,
+    imageRight: false,
+    essentials: [
+      { icon: Clock, label: "Duration", description: "Intensive executive format" },
+      { icon: MapPin, label: "Delivery", description: "Exclusive in-person and retreat sessions" },
+      { icon: Award, label: "Certification", description: "Metromedia Business School Certificate of Completion" },
+      { icon: Users, label: "Ideal For", description: "C-suite executives, board directors, and senior government officials driving institutional transformation." },
+    ],
+  },
+];
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Reusable Apply Now button — dark purple (secondary) matching home page
+const ApplyButton = () => (
+  <Button asChild variant="secondary" className="self-start">
+    <a href="/contact">Apply Now</a>
+  </Button>
+);
+
 const Programmes = () => {
   return (
     <Layout>
       {/* Hero */}
-      <section 
+      <section
         className="py-20 bg-cover bg-center relative"
         style={{ backgroundImage: `url(${aboutMMBSImage})` }}
       >
-        <div className="absolute inset-0 bg-black/40"></div>
+        <div className="absolute inset-0 bg-black/40" />
         <div className="container relative z-10">
           <div className="max-w-3xl">
             <h1 className="section-heading text-white mb-8">Programmes Overview</h1>
             <p className="text-white leading-relaxed text-justify">
-              Metromedia Business School offers practical, industry led programmes designed to 
-              develop capable leaders at every stage of their professional journey. Our programmes 
-              combine strategic insight, real world case studies, and faculty with deep industry 
-              experience, ensuring learning translates directly into performance at work, in 
+              Metromedia Business School offers practical, industry led programmes designed to
+              develop capable leaders at every stage of their professional journey. Our programmes
+              combine strategic insight, real world case studies, and faculty with deep industry
+              experience, ensuring learning translates directly into performance at work, in
               business, and in leadership roles.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Choose Your Path */}
-      <section className="py-16 bg-background">
+      {/* Intro paragraph */}
+      <section className="pt-16 pb-4 bg-background">
         <div className="container">
-          {/* Stem Section - Before Heading */}
-          <div className="mb-12">
-            <p className="text-foreground leading-relaxed text-justify">
-              Whether you are a senior executive, middle manager, 
-              entrepreneur, or emerging professional, our programmes are 
-              structured to deliver clarity, competence, and confidence in 
-              today’s complex business environment.
-            </p>
-          </div>
+          <p className="text-foreground leading-relaxed text-justify">
+            Whether you are a senior executive, middle manager, entrepreneur, or emerging
+            professional, our programmes are structured to deliver clarity, competence, and
+            confidence in today's complex business environment.
+          </p>
+        </div>
+      </section>
 
-          <div className="text-center mb-12">
-            <span className="section-badge">Our Programs</span>
-            <h2 className="section-heading mt-4">
-              Choose Your Path to Leadership Excellence
-            </h2>
-          </div>
+      {/* Our Programmes – Header */}
+      <section className="pt-12 pb-6 bg-background">
+        <div className="container text-center max-w-3xl mx-auto">
+          <span className="section-badge">Our Programmes</span>
+          <h2 className="section-heading mt-4">
+            Choose Your Path to Leadership Excellence
+          </h2>
+        </div>
+      </section>
 
-          <div className="space-y-8">
-            {programmes.map((programme, index) => (
+      {/* Programme Cards – 6 alternating, gradient backdrop */}
+      <section
+        style={{
+          background: "linear-gradient(to bottom, #ffffff 0%, #FFFDEE 100%)",
+        }}
+        className="pb-8"
+      >
+        {programmes.map((prog, idx) => (
+          <div key={idx} className="pb-8">
+            <div className="container">
               <div
-                key={index}
-                className={`${programme.bgColor} ${programme.borderColor} border-l-4 rounded-lg p-8`}
+                className="rounded-xl p-6 md:p-10 lg:p-12"
+                style={{ background: prog.bg }}
               >
-                <div className="grid lg:grid-cols-3 gap-8 items-start">
-                  <div className="lg:col-span-2">
-                    <h3 className="font-heading text-xl font-semibold mb-1">
-                      {programme.title}
-                    </h3>
-                    <p className="text-sm text-primary font-medium mb-4">
-                      {programme.subtitle}
-                    </p>
-                    <p className="text-muted-foreground">{programme.description}</p>
-                    
-                    <div className="flex flex-wrap gap-4 mt-6">
-                      <div className="flex items-center gap-2 text-sm">
-                        <Clock className="h-4 w-4 text-primary" />
-                        <span>{programme.duration}</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-sm">
-                        <MapPin className="h-4 w-4 text-primary" />
-                        <span>{programme.delivery}</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-sm">
-                        <DollarSign className="h-4 w-4 text-primary" />
-                        <span>{programme.fee}</span>
-                      </div>
+                <div
+                  className={`grid grid-cols-1 lg:grid-cols-2 gap-8 xl:gap-10 ${!prog.imageRight ? "lg:[&>*:first-child]:order-2 lg:[&>*:last-child]:order-1" : ""
+                    }`}
+                >
+                  {/* Left / Text Column */}
+                  <div className="flex flex-col gap-6">
+                    {/* Header */}
+                    <div className="flex flex-col gap-2">
+                      <h2 className="font-heading font-bold text-xl md:text-2xl text-foreground leading-snug">
+                        {prog.title}
+                      </h2>
+                      <p className="text-base md:text-lg text-foreground font-normal">
+                        {prog.subtitle}
+                      </p>
                     </div>
+
+                    {/* Body */}
+                    <p className="text-sm md:text-base text-muted-foreground leading-relaxed text-justify">
+                      {prog.body}
+                    </p>
+
+                    {/* Essentials Card */}
+                    <Card className="border-0 shadow-none rounded-xl flex-1" style={{ background: prog.cardBg }}>
+                      <CardContent className="p-6 md:p-8 flex flex-col gap-5">
+                        <h3 className="font-heading font-semibold text-base md:text-lg text-foreground">
+                          Programme Essentials
+                        </h3>
+                        <div className="flex flex-col gap-5">
+                          {prog.essentials.map(({ icon: Icon, label, description }) => (
+                            <div key={label} className="flex flex-row gap-4 items-start">
+                              <div
+                                className="shrink-0 flex items-center justify-center rounded-full"
+                                style={{
+                                  width: "44px",
+                                  height: "44px",
+                                  background: "#E9E6FF",
+                                  border: "1px solid #20083C",
+                                }}
+                              >
+                                <Icon size={20} color="#20083C" />
+                              </div>
+                              <div className="flex flex-col gap-1">
+                                <h4 className="font-heading font-semibold text-sm md:text-base text-foreground leading-snug">
+                                  {label}
+                                </h4>
+                                <p className="text-xs md:text-sm text-muted-foreground leading-relaxed">
+                                  {description}
+                                </p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Apply Now */}
+                    <ApplyButton />
                   </div>
-                  <div className="flex justify-end">
+
+                  {/* Right / Image Column */}
+                  <div className="rounded-xl overflow-hidden border border-secondary min-h-[300px] max-h-[480px] lg:max-h-none">
                     <img
-                      src={team1}
-                      alt="Programme instructor"
-                      className="w-32 h-32 rounded-lg object-cover"
-                      loading="lazy"
-                      width="128"
-                      height="128"
+                      src={prog.image}
+                      alt={prog.title}
+                      className="w-full h-full object-cover"
                     />
                   </div>
                 </div>
               </div>
-            ))}
+            </div>
           </div>
+        ))}
+      </section>
 
-          <div className="text-center mt-12">
-            <Button className="btn-primary">Download Programme Brochure</Button>
+      {/* Fees & Enrolment */}
+      <section className="py-16 bg-background">
+        <div className="container">
+          <div className="text-center mb-10">
+            <span className="section-badge">Fees and Enrolment</span>
+          </div>
+          <div className="flex flex-col items-center gap-8">
+            <p className="text-muted-foreground text-center leading-relaxed max-w-2xl text-base md:text-lg">
+              Programme fees vary based on programme type, duration, and delivery format.
+              Detailed fee information is available upon request.
+            </p>
+
+            <div className="flex flex-col sm:flex-row gap-6 items-center">
+              <Button asChild className="btn-primary">
+                <a href="/contact">Request Fees</a>
+              </Button>
+              <Button asChild variant="secondary">
+                <a href="/contact">Speak to Admissions Team</a>
+              </Button>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Who Can Apply */}
-      <section className="py-16 bg-secondary text-secondary-foreground">
+      {/* Why Metromedia / Who Can Apply */}
+      <section className="py-16" style={{ background: "#20083C" }}>
         <div className="container">
-          <div className="text-center mb-8">
-            <span className="inline-block px-4 py-1.5 bg-primary text-primary-foreground text-sm font-medium rounded-full">
-              Who can apply
-            </span>
+          {/* Top: button + heading + body */}
+          <div className="flex flex-col gap-8 mb-12">
+            <Button asChild className="btn-secondary self-start">
+              <a href="/contact">Enrol Now</a>
+            </Button>
+            <div className="flex flex-col gap-5">
+              <h2 className="section-heading text-white">Who can apply</h2>
+              <p className="text-white leading-relaxed text-justify text-lg md:text-xl font-medium">
+                Senior executives, mid-level managers, young professionals, entrepreneurs, and family-owned businesses.
+                Executives and workers across all industries seeking to sharpen their leadership and business skills.
+              </p>
+            </div>
           </div>
-          <p className="text-center text-lg">
-            Senior executives, Mid-level managers, young professionals, entrepreneurs,
-            and family-owned businesses can all apply.
-          </p>
-          
-          <div className="grid md:grid-cols-2 gap-8 mt-12">
-            <div className="bg-white/10 rounded-lg p-6">
-              <h4 className="font-heading font-semibold mb-4">Entry Requirements</h4>
-              <ul className="space-y-3">
-                <li className="flex items-start gap-3">
-                  <CheckCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                  <span className="text-sm">A Metromedia Business School admission form (all applicants will be required to fill an online application form that will be processed).</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                  <span className="text-sm">A recognized bachelor's degree or Higher National Diploma (HND) from an accredited institution.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                  <span className="text-sm">A minimum of 2 years of relevant work experience (for MDP and MSP programmes).</span>
-                </li>
-              </ul>
+
+          {/* Two cards */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 xl:gap-16 items-start">
+
+            {/* Left — white card: Mission / Entry Requirements */}
+            <div className="rounded-xl p-8 flex flex-col gap-8" style={{ background: "#FFFFFF" }}>
+              {/* Heading + body */}
+              <div className="flex flex-col gap-6">
+                <h3 className="font-heading font-bold text-2xl text-foreground">Entry Requirements</h3>
+                <p className="text-muted-foreground leading-relaxed text-justify text-base md:text-lg font-medium">
+                  All applicants must meet the following minimum requirements to be considered for admission into any Metromedia Business School programme.
+                </p>
+              </div>
+
+              {/* Icon list */}
+              <div className="flex flex-col gap-5">
+                {[
+                  { icon: GraduationCap, text: "A Metromedia Business School admission form — all applicants are required to fill an online application form that will be processed by the admissions team." },
+                  { icon: Award, text: "A recognised bachelor's degree or Higher National Diploma (HND) from an accredited institution." },
+                  { icon: Briefcase, text: "A minimum of 2 years of relevant work experience (for MDP and MSP programmes)." },
+                  { icon: BookOpen, text: "Copies of educational certificates and professional qualifications." },
+                  { icon: CheckCircle, text: "Valid identification — National ID, International Passport, or Driver's Licence." },
+                ].map(({ icon: Icon, text }, i) => (
+                  <div key={i} className="flex flex-row gap-4 items-start">
+                    <div
+                      className="shrink-0 flex items-center justify-center rounded-full"
+                      style={{ width: 48, height: 48, background: "#E9E6FF", border: "1px solid #20083C" }}
+                    >
+                      <Icon size={20} color="#20083C" />
+                    </div>
+                    <p className="text-sm md:text-base text-muted-foreground leading-relaxed">{text}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Dark quote card */}
+              <div className="rounded-lg p-5 flex items-center" style={{ background: "#20083C" }}>
+                <p className="text-white text-sm md:text-base leading-relaxed text-justify font-medium">
+                  "Our admissions process is designed to identify motivated professionals who are ready to invest in their growth and make a meaningful impact in their organisations and communities."
+                </p>
+              </div>
             </div>
-            <div className="bg-white/10 rounded-lg p-6">
-              <h4 className="font-heading font-semibold mb-4">Required Documents</h4>
-              <ul className="space-y-3">
-                <li className="flex items-start gap-3">
-                  <CheckCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                  <span className="text-sm">Copies of educational certificates and professional qualifications.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                  <span className="text-sm">Current CV/Resume highlighting work experience and achievements.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                  <span className="text-sm">Valid identification (National ID, International Passport, or Driver's License).</span>
-                </li>
-              </ul>
+
+            {/* Right — cream card: Vision / Stats */}
+            <div className="rounded-xl p-8 flex flex-col gap-8" style={{ background: "#FFF9D5" }}>
+              {/* Heading + body */}
+              <div className="flex flex-col gap-6">
+                <h3 className="font-heading font-bold text-2xl text-foreground">Why Metromedia</h3>
+                <p className="text-muted-foreground leading-relaxed text-justify text-base md:text-lg font-medium">
+                  Metromedia Business School is built on a commitment to practical, industry-relevant education that transforms professionals into confident, capable leaders.
+                </p>
+              </div>
+
+              {/* Stat cards */}
+              <div className="flex flex-col gap-4">
+                {[
+                  { label: "Years of Excellence", value: "5+", bg: "#FDEFD9" },
+                  { label: "Programmes Offered", value: "6+", bg: "#D9E7FD" },
+                  { label: "Alumni Network", value: "500+", bg: "#CCFFD8" },
+                ].map(({ label, value, bg }) => (
+                  <div key={label} className="rounded-lg p-6 flex flex-row items-center justify-between bg-white">
+                    <div className="flex flex-col gap-1">
+                      <h4 className="font-heading font-bold text-lg text-foreground">{label}</h4>
+                      <p className="text-muted-foreground text-base font-medium">Growing</p>
+                    </div>
+                    <div
+                      className="flex items-center justify-center rounded-full shrink-0"
+                      style={{ width: 80, height: 80, background: bg }}
+                    >
+                      <span className="font-heading font-medium text-2xl" style={{ color: "#20083C" }}>{value}</span>
+                    </div>
+                  </div>
+                ))}
+
+                {/* Note card */}
+                <div className="rounded-lg p-5 bg-white">
+                  <p className="text-muted-foreground text-sm md:text-base leading-relaxed text-justify font-medium">
+                    Our curriculum is developed in partnership with industry leaders and experienced faculty, ensuring every programme delivers real-world value and measurable career impact.
+                  </p>
+                </div>
+              </div>
             </div>
+
           </div>
         </div>
       </section>
@@ -250,9 +412,8 @@ const Programmes = () => {
               {admissionProcess.map((item, index) => (
                 <div
                   key={index}
-                  className={`flex items-center gap-8 ${
-                    index % 2 === 0 ? "md:flex-row" : "md:flex-row-reverse"
-                  }`}
+                  className={`flex items-center gap-8 ${index % 2 === 0 ? "md:flex-row" : "md:flex-row-reverse"
+                    }`}
                 >
                   <div className="flex-1 hidden md:block" />
                   <div className="w-12 h-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold shrink-0 relative z-10">

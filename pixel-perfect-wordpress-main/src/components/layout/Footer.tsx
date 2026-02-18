@@ -26,7 +26,8 @@ export const Footer = () => {
             </span>
           </h2>
           <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
-            <Button className="btn-primary">Get Started</Button>
+            {/* TODO: link to Google Form URL when provided */}
+            <Button className="btn-primary" onClick={() => { /* window.open('GOOGLE_FORM_URL', '_blank') */ }}>Get Started</Button>
             <Button
               style={{
                 backgroundColor: footerButtonHover ? "white" : "#1B073B",
@@ -49,16 +50,16 @@ export const Footer = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
             {/* Logo & Description */}
             <div>
-                <Link to="/" className="flex items-center mb-4">
-                  <img 
-                    src={logo} 
-                    alt="Metromedia Business School" 
-                    className="h-10 sm:h-12 md:h-14 lg:h-20 w-auto object-contain" 
-                    loading="lazy" 
-                    width="200" 
-                    height="80" 
-                  />
-                </Link>
+              <Link to="/" className="flex items-center mb-4">
+                <img
+                  src={logo}
+                  alt="Metromedia Business School"
+                  className="h-10 sm:h-12 md:h-14 lg:h-20 w-auto object-contain"
+                  loading="lazy"
+                  width="200"
+                  height="80"
+                />
+              </Link>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 Become a better business leader by closing skill gaps, growing
                 your talents, and leading for real business impact.
@@ -66,33 +67,29 @@ export const Footer = () => {
               <div className="flex gap-3 mt-6">
                 <button
                   onClick={() => setFooterSocialClicked(footerSocialClicked === "facebook" ? null : "facebook")}
-                  className={`w-10 h-10 rounded-full bg-muted flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${
-                    footerSocialClicked === "facebook" ? "bg-primary text-primary-foreground" : ""
-                  }`}
+                  className={`w-10 h-10 rounded-full bg-muted flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${footerSocialClicked === "facebook" ? "bg-primary text-primary-foreground" : ""
+                    }`}
                 >
                   <Facebook className="h-4 w-4" />
                 </button>
                 <button
                   onClick={() => setFooterSocialClicked(footerSocialClicked === "twitter" ? null : "twitter")}
-                  className={`w-10 h-10 rounded-full bg-muted flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${
-                    footerSocialClicked === "twitter" ? "bg-primary text-primary-foreground" : ""
-                  }`}
+                  className={`w-10 h-10 rounded-full bg-muted flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${footerSocialClicked === "twitter" ? "bg-primary text-primary-foreground" : ""
+                    }`}
                 >
                   <Twitter className="h-4 w-4" />
                 </button>
                 <button
                   onClick={() => setFooterSocialClicked(footerSocialClicked === "instagram" ? null : "instagram")}
-                  className={`w-10 h-10 rounded-full bg-muted flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${
-                    footerSocialClicked === "instagram" ? "bg-primary text-primary-foreground" : ""
-                  }`}
+                  className={`w-10 h-10 rounded-full bg-muted flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${footerSocialClicked === "instagram" ? "bg-primary text-primary-foreground" : ""
+                    }`}
                 >
                   <Instagram className="h-4 w-4" />
                 </button>
                 <button
                   onClick={() => setFooterSocialClicked(footerSocialClicked === "linkedin" ? null : "linkedin")}
-                  className={`w-10 h-10 rounded-full bg-muted flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${
-                    footerSocialClicked === "linkedin" ? "bg-primary text-primary-foreground" : ""
-                  }`}
+                  className={`w-10 h-10 rounded-full bg-muted flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${footerSocialClicked === "linkedin" ? "bg-primary text-primary-foreground" : ""
+                    }`}
                 >
                   <Linkedin className="h-4 w-4" />
                 </button>
@@ -140,12 +137,12 @@ export const Footer = () => {
                 <li className="flex items-start gap-3">
                   <Mail className="h-5 w-5 text-foreground mt-0.5 flex-shrink-0" />
                   <span className="text-sm text-foreground block">
-                    <a href="mailto:metromediabusinessschool24@gmail.com" className="hover:text-primary transition-colors block">
-                      metromediabusinessschool<br />24@gmail.com
+                    <a href="mailto:info@mmbs.com.ng" className="hover:text-primary transition-colors block">
+                      info@mmbs.com.ng
                     </a>
                   </span>
                 </li>
-                <li 
+                <li
                   className="flex items-start gap-3 relative group cursor-pointer"
                   onMouseEnter={() => setShowMap(true)}
                   onMouseLeave={() => setShowMap(false)}
@@ -162,7 +159,7 @@ export const Footer = () => {
                       Matori, Mushin, Lagos, Nigeria.
                     </span>
                   </a>
-                  
+
                   {/* Map Popup */}
                   {showMap && (
                     <div className="absolute bottom-full left-0 mb-2 z-50 bg-white rounded-lg shadow-lg border border-border overflow-hidden w-80">
@@ -171,7 +168,7 @@ export const Footer = () => {
                         width="100%"
                         height="250"
                         style={{ border: 0 }}
-                        allowFullScreen=""
+                        allowFullScreen
                         loading="lazy"
                         referrerPolicy="no-referrer-when-downgrade"
                         title="Metromedia Business School Location"
@@ -197,6 +194,7 @@ export const Footer = () => {
                   placeholder="Email address"
                   className="bg-muted"
                 />
+                {/* TODO: wire to Google Sheet URL when provided */}
                 <Button className="btn-primary shrink-0">Subscribe</Button>
               </div>
             </div>
@@ -226,9 +224,8 @@ export const Footer = () => {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setDesignerClicked(!designerClicked)}
-              className={`text-sm transition-all duration-300 md:hover:text-primary md:hover:underline ${
-                designerClicked ? "text-primary underline" : "text-muted-foreground"
-              }`}
+              className={`text-sm transition-all duration-300 md:hover:text-primary md:hover:underline ${designerClicked ? "text-primary underline" : "text-muted-foreground"
+                }`}
             >
               Designed by Heritage Isaac
             </a>

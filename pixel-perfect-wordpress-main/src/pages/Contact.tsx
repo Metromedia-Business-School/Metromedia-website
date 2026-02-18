@@ -5,12 +5,81 @@ import { Textarea } from "@/components/ui/textarea";
 import { FAQSection } from "@/components/home/FAQSection";
 import { NewsSection } from "@/components/home/NewsSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
-import { Phone, Mail, Clock, MapPin, Facebook, Twitter, Instagram, ExternalLink } from "lucide-react";
+import { Phone, Mail, Clock, MapPin, Facebook, Twitter, Instagram, ExternalLink, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
 import { useState } from "react";
+import emailjs from "@emailjs/browser";
+
+// ─── EmailJS config ───────────────────────────────────────────────────────────
+// Replace these with your real EmailJS credentials from https://emailjs.com
+// Store them in a .env file as VITE_EMAILJS_SERVICE_ID, etc.
+const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID || "YOUR_SERVICE_ID";
+const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || "YOUR_TEMPLATE_ID";
+const EMAILJS_PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || "YOUR_PUBLIC_KEY";
+// ─────────────────────────────────────────────────────────────────────────────
+
+type FormState = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  subject: string;
+  message: string;
+};
+
+type Status = "idle" | "sending" | "success" | "error";
 
 const Contact = () => {
   const [socialClicked, setSocialClicked] = useState<string | null>(null);
   const [directionClicked, setDirectionClicked] = useState(false);
+  const [status, setStatus] = useState<Status>("idle");
+
+  const [form, setForm] = useState<FormState>({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    subject: "",
+    message: "",
+  });
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatus("sending");
+
+    const templateParams = {
+      firstName: form.firstName,
+      lastName: form.lastName,
+      email: form.email,
+      phone: form.phone,
+      subject: form.subject,
+      message: form.message,
+      // The EmailJS template controls where the email goes.
+      // Configure "To Email" in your template to include:
+      //   info@mmbs.com.ng, metromediabusinessschool24@gmail.com
+      // For testing, also add dipedeji@gmail.com in the template.
+    };
+
+    try {
+      await emailjs.send(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        templateParams,
+        EMAILJS_PUBLIC_KEY
+      );
+      setStatus("success");
+      setForm({ firstName: "", lastName: "", email: "", phone: "", subject: "", message: "" });
+    } catch (err) {
+      console.error("EmailJS error:", err);
+      setStatus("error");
+    }
+  };
+
   return (
     <Layout>
       {/* Hero */}
@@ -30,74 +99,132 @@ const Contact = () => {
       <section className="py-16 bg-background">
         <div className="container">
           <div className="grid lg:grid-cols-3 gap-12">
+
             {/* Form */}
             <div className="lg:col-span-2">
-              <form className="space-y-6">
+              <form className="space-y-6" onSubmit={handleSubmit}>
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-medium mb-2">
-                      First Name
-                    </label>
-                    <Input placeholder="Enter Full Name" />
+                    <label className="block text-sm font-medium mb-2">First Name</label>
+                    <Input
+                      name="firstName"
+                      placeholder="Enter Full Name"
+                      value={form.firstName}
+                      onChange={handleChange}
+                      required
+                    />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Last Name
-                    </label>
-                    <Input placeholder="Enter Last Name" />
+                    <label className="block text-sm font-medium mb-2">Last Name</label>
+                    <Input
+                      name="lastName"
+                      placeholder="Enter Last Name"
+                      value={form.lastName}
+                      onChange={handleChange}
+                      required
+                    />
                   </div>
                 </div>
+
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Email
-                    </label>
-                    <Input type="email" placeholder="Enter your Email" />
+                    <label className="block text-sm font-medium mb-2">Email</label>
+                    <Input
+                      type="email"
+                      name="email"
+                      placeholder="Enter your Email"
+                      value={form.email}
+                      onChange={handleChange}
+                      required
+                    />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Phone
-                    </label>
-                    <Input placeholder="Enter Phone Number" />
+                    <label className="block text-sm font-medium mb-2">Phone</label>
+                    <Input
+                      name="phone"
+                      placeholder="Enter Phone Number"
+                      value={form.phone}
+                      onChange={handleChange}
+                    />
                   </div>
                 </div>
+
                 <div>
-                  <label className="block text-sm font-medium mb-2">
-                    Subject
-                  </label>
-                  <Input placeholder="Enter your Subject" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">
-                    Message
-                  </label>
-                  <Textarea
-                    placeholder="Enter your Message here..."
-                    className="min-h-[150px]"
+                  <label className="block text-sm font-medium mb-2">Subject</label>
+                  <Input
+                    name="subject"
+                    placeholder="Enter your Subject"
+                    value={form.subject}
+                    onChange={handleChange}
+                    required
                   />
                 </div>
-                <Button className="w-full btn-primary">Send your message</Button>
+
+                <div>
+                  <label className="block text-sm font-medium mb-2">Message</label>
+                  <Textarea
+                    name="message"
+                    placeholder="Enter your Message here..."
+                    className="min-h-[150px]"
+                    value={form.message}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                {/* Status feedback */}
+                {status === "success" && (
+                  <div className="flex items-center gap-3 p-4 rounded-lg bg-green-50 border border-green-200 text-green-800">
+                    <CheckCircle className="h-5 w-5 shrink-0" />
+                    <p className="text-sm font-medium">
+                      Message sent successfully! We'll get back to you shortly.
+                    </p>
+                  </div>
+                )}
+                {status === "error" && (
+                  <div className="flex items-center gap-3 p-4 rounded-lg bg-red-50 border border-red-200 text-red-800">
+                    <AlertCircle className="h-5 w-5 shrink-0" />
+                    <p className="text-sm font-medium">
+                      Something went wrong. Please try again or email us directly at{" "}
+                      <a href="mailto:info@mmbs.com.ng" className="underline">
+                        info@mmbs.com.ng
+                      </a>
+                      .
+                    </p>
+                  </div>
+                )}
+
+                <Button
+                  type="submit"
+                  className="w-full btn-primary"
+                  disabled={status === "sending"}
+                >
+                  {status === "sending" ? (
+                    <span className="flex items-center gap-2">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Sending…
+                    </span>
+                  ) : (
+                    "Send your message"
+                  )}
+                </Button>
               </form>
             </div>
 
             {/* Contact Info */}
             <div className="space-y-6">
               <div className="bg-muted p-6 rounded-lg">
-                <h4 className="font-heading font-semibold mb-4">
-                  You can email us here:
-                </h4>
+                <h4 className="font-heading font-semibold mb-4">You can email us here:</h4>
                 <a
-                  href="mailto:metromediabusinessschool24@gmail.com"
+                  href="mailto:info@mmbs.com.ng"
                   className="text-sm text-muted-foreground md:hover:underline transition-all duration-300"
                 >
-                  metromediabusinessschool24@gmail.com
+                  info@mmbs.com.ng
                 </a>
               </div>
 
               <div className="bg-muted p-6 rounded-lg">
-                <h4 className="font-heading font-semibold mb-4">
-                  Give us a call on
-                </h4>
+                <h4 className="font-heading font-semibold mb-4">Give us a call on</h4>
                 <p className="text-sm text-muted-foreground">08023018907</p>
                 <p className="text-sm text-muted-foreground">08034302582</p>
               </div>
@@ -108,31 +235,26 @@ const Contact = () => {
               </div>
 
               <div className="bg-muted p-6 rounded-lg">
-                <h4 className="font-heading font-semibold mb-4">
-                  Follow Our Socials
-                </h4>
+                <h4 className="font-heading font-semibold mb-4">Follow Our Socials</h4>
                 <div className="flex gap-3">
                   <button
                     onClick={() => setSocialClicked(socialClicked === "facebook" ? null : "facebook")}
-                    className={`w-10 h-10 rounded-full bg-background flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${
-                      socialClicked === "facebook" ? "bg-primary text-primary-foreground" : ""
-                    }`}
+                    className={`w-10 h-10 rounded-full bg-background flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${socialClicked === "facebook" ? "bg-primary text-primary-foreground" : ""
+                      }`}
                   >
                     <Facebook className="h-4 w-4" />
                   </button>
                   <button
                     onClick={() => setSocialClicked(socialClicked === "twitter" ? null : "twitter")}
-                    className={`w-10 h-10 rounded-full bg-background flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${
-                      socialClicked === "twitter" ? "bg-primary text-primary-foreground" : ""
-                    }`}
+                    className={`w-10 h-10 rounded-full bg-background flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${socialClicked === "twitter" ? "bg-primary text-primary-foreground" : ""
+                      }`}
                   >
                     <Twitter className="h-4 w-4" />
                   </button>
                   <button
                     onClick={() => setSocialClicked(socialClicked === "instagram" ? null : "instagram")}
-                    className={`w-10 h-10 rounded-full bg-background flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${
-                      socialClicked === "instagram" ? "bg-primary text-primary-foreground" : ""
-                    }`}
+                    className={`w-10 h-10 rounded-full bg-background flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${socialClicked === "instagram" ? "bg-primary text-primary-foreground" : ""
+                      }`}
                   >
                     <Instagram className="h-4 w-4" />
                   </button>
@@ -155,7 +277,6 @@ const Contact = () => {
           </div>
 
           <div className="rounded-lg overflow-hidden shadow-card">
-            {/* Placeholder for Map - In WordPress, replace with actual Google Maps embed */}
             <div className="aspect-video bg-muted flex items-center justify-center relative">
               <iframe
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3963.5902834939073!2d3.3492!3d6.5244!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNsKwMzEnMjcuOCJOIDPCsDIwJzU3LjEiRQ!5e0!3m2!1sen!2sng!4v1234567890"
@@ -171,14 +292,17 @@ const Contact = () => {
           </div>
 
           <div className="text-center mt-8">
-            <a href="https://www.google.com/maps/search/2nd+Floor,+Right+Wing,+Emmanuel+Plaza,+23b+Fatai+Atere+Way,+Matori,+Mushin,+Lagos,+Lagos,+Nigeria" target="_blank" rel="noopener noreferrer">
+            <a
+              href="https://www.google.com/maps/search/2nd+Floor,+Right+Wing,+Emmanuel+Plaza,+23b+Fatai+Atere+Way,+Matori,+Mushin,+Lagos,+Lagos,+Nigeria"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <button
                 onClick={() => setDirectionClicked(!directionClicked)}
-                className={`inline-flex items-center gap-2 px-6 py-2 rounded-sm border-2 transition-all duration-300 font-medium ${
-                  directionClicked
+                className={`inline-flex items-center gap-2 px-6 py-2 rounded-sm border-2 transition-all duration-300 font-medium ${directionClicked
                     ? "bg-primary text-primary-foreground border-primary"
                     : "border-primary text-primary md:hover:bg-primary md:hover:text-primary-foreground"
-                }`}
+                  }`}
               >
                 Get Directions <ExternalLink className="h-4 w-4" />
               </button>
