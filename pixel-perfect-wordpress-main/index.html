@@ -22,10 +22,38 @@
     <meta name="twitter:title" content="Metromedia Business School | Best Business School in Lagos" />
     <meta name="twitter:description" content="Transform your career with industry-relevant programmes designed for leaders, professionals, and entrepreneurs." />
     <meta name="twitter:image" content="https://metromediabusinessschool.com/social-preview.jpg" />
+    <style>
+      .initial-loading {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        width: 100vw;
+        background-color: #ffffff;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 9999;
+      }
+      .initial-loading img {
+        width: 80px;
+        height: 80px;
+        animation: pulse 2s infinite ease-in-out;
+      }
+      @keyframes pulse {
+        0% { transform: scale(0.9); opacity: 0.7; }
+        50% { transform: scale(1); opacity: 1; }
+        100% { transform: scale(0.9); opacity: 0.7; }
+      }
+    </style>
   </head>
 
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="initial-loading">
+        <img src="/favicon.ico" alt="Loading..." />
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
