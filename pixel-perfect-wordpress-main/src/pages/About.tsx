@@ -146,7 +146,7 @@ const About = () => {
   return (
     <Layout>
       {/* About MMBS Section with Background */}
-      <section 
+      <section
         className="py-20 bg-cover bg-center relative"
         style={{ backgroundImage: `url(${aboutMMBSImage})` }}
       >
@@ -155,10 +155,10 @@ const About = () => {
           <div className="max-w-3xl">
             <h1 className="section-heading text-white mb-8">About MMBS</h1>
             <p className="text-white leading-relaxed mb-4 text-justify">
-              Metromedia Business School is the learning and development arm of Metromedia 
-              Management Services Limited. Founded on over a decade of consulting experience, 
-              Metromedia Management Services began operations in 2010 and transitioned into a 
-              limited liability company in 2024, establishing the business school to deepen its 
+              Metromedia Business School is the learning and development arm of Metromedia
+              Management Services Limited. Founded on over a decade of consulting experience,
+              Metromedia Management Services began operations in 2010 and transitioned into a
+              limited liability company in 2024, establishing the business school to deepen its
               impact on workforce development.
             </p>
           </div>
@@ -170,15 +170,15 @@ const About = () => {
         <div className="container">
           <div>
             <p className="text-foreground leading-relaxed text-justify mb-8">
-              We focus on developing present and future business leaders by combining modern management thinking 
-              with practical, industry-relevant training. Our programmes are designed to help professionals and 
-              organisations drive growth, innovation, and sustainability, particularly within small and medium-scale 
+              We focus on developing present and future business leaders by combining modern management thinking
+              with practical, industry-relevant training. Our programmes are designed to help professionals and
+              organisations drive growth, innovation, and sustainability, particularly within small and medium-scale
               enterprises.
             </p>
             <p className="text-foreground leading-relaxed text-justify">
-              Learning at Metromedia is hands-on and outcomes-driven. Participants benefit from expert faculty, 
-              real-world case studies, and a collaborative learning environment supported by modern facilities and 
-              technology. Above all, we are committed to closing the gap between workforce capabilities and evolving 
+              Learning at Metromedia is hands-on and outcomes-driven. Participants benefit from expert faculty,
+              real-world case studies, and a collaborative learning environment supported by modern facilities and
+              technology. Above all, we are committed to closing the gap between workforce capabilities and evolving
               market demands.
             </p>
           </div>
@@ -194,7 +194,8 @@ const About = () => {
                 <div className="w-8 h-8 rounded border border-foreground flex items-center justify-center flex-shrink-0">
                   <Target className="h-5 w-5 text-foreground" />
                 </div>
-                <h3 className="font-heading font-semibold text-foreground">Our Mission</h3>
+                <h2 className="font-heading font-semibold text-foreground">Our Mission</h2>
+
               </div>
               <p className="text-foreground mt-4 text-justify">
                 To deliver dynamic, innovative and industry
@@ -209,7 +210,8 @@ const About = () => {
                 <div className="w-8 h-8 rounded border border-foreground flex items-center justify-center flex-shrink-0">
                   <Eye className="h-5 w-5 text-foreground" />
                 </div>
-                <h3 className="font-heading font-semibold text-foreground">Our Vision</h3>
+                <h2 className="font-heading font-semibold text-foreground">Our Vision</h2>
+
               </div>
               <p className="text-foreground mt-4 text-justify">
                 To be a leading force in developing self-aware,
@@ -225,7 +227,7 @@ const About = () => {
       {/* Core Values */}
       <section className="py-12 bg-muted">
         <div className="container max-w-full px-6 lg:px-12">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
@@ -267,7 +269,7 @@ const About = () => {
       {/* Leadership and Faculty Member Profiles */}
       <section className="py-20 bg-background">
         <div className="container max-w-full px-6 lg:px-12">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
@@ -279,11 +281,11 @@ const About = () => {
           </motion.div>
           <div className="mb-16">
             <p className="text-muted-foreground text-justify leading-relaxed">
-              Our leadership team brings together seasoned professionals with deep expertise across 
-              academia, industry, and entrepreneurship. United by a strong commitment to excellence in 
-              training and development, they provide the strategic direction that ensures a world class 
-              learning experience for every participant. Together, the leadership team fosters a supportive 
-              and inclusive learning environment, working closely with faculty and industry partners to 
+              Our leadership team brings together seasoned professionals with deep expertise across
+              academia, industry, and entrepreneurship. United by a strong commitment to excellence in
+              training and development, they provide the strategic direction that ensures a world class
+              learning experience for every participant. Together, the leadership team fosters a supportive
+              and inclusive learning environment, working closely with faculty and industry partners to
               deliver programmes that are engaging, relevant, and built for real world business success.
             </p>
           </div>
@@ -301,7 +303,8 @@ const About = () => {
                     height="300"
                   />
                 </div>
-                <h4 className="font-semibold text-sm mb-1 text-left">{member.name}</h4>
+                <h3 className="font-semibold text-sm mb-1 text-left">{member.name}</h3>
+
                 <p className="text-xs font-medium text-foreground mb-2 text-left">{member.role}</p>
                 <p className="text-xs text-muted-foreground text-justify">{member.description}</p>
               </div>
@@ -313,7 +316,7 @@ const About = () => {
       {/* Faculty Members Section */}
       <section className="py-20 bg-background">
         <div className="container max-w-full px-6 lg:px-12">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
@@ -336,7 +339,8 @@ const About = () => {
                     </div>
                   )}
                 </div>
-                <h4 className="font-semibold text-sm mb-2 text-left">{member.name}</h4>
+                <h3 className="font-semibold text-sm mb-2 text-left">{member.name}</h3>
+
                 <p className="text-xs text-muted-foreground text-justify">{member.description}</p>
               </div>
             ))}
@@ -347,7 +351,7 @@ const About = () => {
       {/* Advisory Board Members Section */}
       <section className="py-20 bg-background">
         <div className="container max-w-full px-6 lg:px-12">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
@@ -366,7 +370,8 @@ const About = () => {
                     <span className="text-white font-semibold text-xl">{member.initials}</span>
                   </div>
                 </div>
-                <h4 className="font-semibold text-sm mb-2 text-left">{member.name}</h4>
+                <h3 className="font-semibold text-sm mb-2 text-left">{member.name}</h3>
+
               </div>
             ))}
           </div>

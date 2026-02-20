@@ -184,6 +184,20 @@
   .bg-gray-section {
     @apply bg-muted;
   }
+
+  .nav-link-animate {
+    @apply relative py-1 transition-colors duration-300;
+  }
+
+  .nav-link-animate::after {
+    content: '';
+    @apply absolute bottom-0 left-0 w-full h-[2px] bg-primary scale-x-0 origin-left transition-transform duration-300 ease-out;
+  }
+
+  .nav-link-animate:hover::after,
+  .nav-link-animate.active::after {
+    @apply scale-x-100;
+  }
 }
 
 @layer utilities {

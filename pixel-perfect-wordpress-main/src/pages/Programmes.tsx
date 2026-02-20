@@ -43,8 +43,9 @@ const programmes = [
     cardBg: "#FFFFFF",
     title: "Management Development Programme (MDP)",
     subtitle: "For senior executives, directors, and business leaders",
-    body: "The Management Development Programme is designed for experienced leaders responsible for strategy, growth, and organisational performance. It focuses on advanced management thinking, leadership effectiveness, innovation, governance, and strategic decision making in dynamic business environments.",
+    body: <span className="font-medium">The Management Development Programme is designed for experienced leaders responsible for strategy, growth, and organisational performance. It focuses on advanced management thinking, leadership effectiveness, innovation, governance, and strategic decision making in dynamic business environments.</span>,
     image: businessmanImage,
+    imageRight: true,
     essentials: [
       { icon: Clock, label: "Duration", description: "Short term executive format" },
       { icon: MapPin, label: "Delivery", description: "In person, hybrid, or executive sessions" },
@@ -56,8 +57,8 @@ const programmes = [
     bg: "#CCFFD8",
     cardBg: "#FFFFFF",
     title: "Management Skills Programme (MSP)",
-    subtitle: "For mid-level managers and team leaders",
-    body: "The Management Skills Programme equips mid-level managers with the practical tools, frameworks, and leadership skills needed to lead teams effectively, manage performance, and drive results in fast-paced and competitive business environments.",
+    subtitle: "For middle level managers and growth focused entrepreneurs",
+    body: "The Management Skills Programme equips participants with practical tools to manage people, processes, and performance effectively. It sharpens functional management capabilities while strengthening entrepreneurial thinking and sustainability focused decision making.",
     image: businessmanImage,
     imageRight: false,
     essentials: [
@@ -260,7 +261,12 @@ const Programmes = () => {
                       src={prog.image}
                       alt={prog.title}
                       className="w-full h-full object-cover"
+                      loading="lazy"
+                      decoding="async"
+                      width="600"
+                      height="450"
                     />
+
                   </div>
                 </div>
               </div>

@@ -22,6 +22,11 @@
     <meta name="twitter:title" content="Metromedia Business School | Best Business School in Lagos" />
     <meta name="twitter:description" content="Transform your career with industry-relevant programmes designed for leaders, professionals, and entrepreneurs." />
     <meta name="twitter:image" content="https://metromediabusinessschool.com/social-preview.jpg" />
+    
+    <!-- Preconnect to Fontshare for faster font loading -->
+    <link rel="preconnect" href="https://api.fontshare.com">
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+
     <style>
       .initial-loading {
         display: flex;
@@ -38,21 +43,36 @@
       .initial-loading img {
         width: 80px;
         height: 80px;
-        animation: pulse 2s infinite ease-in-out;
+        opacity: 0.5;
+        display: none; /* Hide image-based spinner while optimize */
+      }
+      .spinner {
+        width: 50px;
+        height: 50px;
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #1B073B;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
       }
       @keyframes pulse {
         0% { transform: scale(0.9); opacity: 0.7; }
         50% { transform: scale(1); opacity: 1; }
         100% { transform: scale(0.9); opacity: 0.7; }
       }
+
     </style>
   </head>
 
   <body>
     <div id="root">
-      <div class="initial-loading">
-        <img src="/favicon.ico" alt="Loading..." />
+      <div className="initial-loading">
+        <div class="spinner"></div>
       </div>
+
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

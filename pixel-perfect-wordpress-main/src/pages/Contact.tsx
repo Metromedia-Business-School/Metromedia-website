@@ -214,7 +214,8 @@ const Contact = () => {
             {/* Contact Info */}
             <div className="space-y-6">
               <div className="bg-muted p-6 rounded-lg">
-                <h4 className="font-heading font-semibold mb-4">You can email us here:</h4>
+                <h2 className="font-heading font-semibold mb-4">You can email us here:</h2>
+
                 <a
                   href="mailto:info@mmbs.com.ng"
                   className="text-sm text-muted-foreground md:hover:underline transition-all duration-300"
@@ -224,40 +225,49 @@ const Contact = () => {
               </div>
 
               <div className="bg-muted p-6 rounded-lg">
-                <h4 className="font-heading font-semibold mb-4">Give us a call on</h4>
+                <h2 className="font-heading font-semibold mb-4">Give us a call on</h2>
+
                 <p className="text-sm text-muted-foreground">08023018907</p>
                 <p className="text-sm text-muted-foreground">08034302582</p>
               </div>
 
               <div className="bg-muted p-6 rounded-lg">
-                <h4 className="font-heading font-semibold mb-4">Office Hours</h4>
+                <h2 className="font-heading font-semibold mb-4">Office Hours</h2>
+
                 <p className="text-sm text-muted-foreground">9:00 am - 6:00 pm</p>
               </div>
 
               <div className="bg-muted p-6 rounded-lg">
-                <h4 className="font-heading font-semibold mb-4">Follow Our Socials</h4>
+                <h2 className="font-heading font-semibold mb-4">Follow Our Socials</h2>
+
                 <div className="flex gap-3">
                   <button
                     onClick={() => setSocialClicked(socialClicked === "facebook" ? null : "facebook")}
+                    aria-label="Facebook"
                     className={`w-10 h-10 rounded-full bg-background flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${socialClicked === "facebook" ? "bg-primary text-primary-foreground" : ""
                       }`}
                   >
                     <Facebook className="h-4 w-4" />
                   </button>
+
                   <button
                     onClick={() => setSocialClicked(socialClicked === "twitter" ? null : "twitter")}
+                    aria-label="Twitter"
                     className={`w-10 h-10 rounded-full bg-background flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${socialClicked === "twitter" ? "bg-primary text-primary-foreground" : ""
                       }`}
                   >
                     <Twitter className="h-4 w-4" />
                   </button>
+
                   <button
                     onClick={() => setSocialClicked(socialClicked === "instagram" ? null : "instagram")}
+                    aria-label="Instagram"
                     className={`w-10 h-10 rounded-full bg-background flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${socialClicked === "instagram" ? "bg-primary text-primary-foreground" : ""
                       }`}
                   >
                     <Instagram className="h-4 w-4" />
                   </button>
+
                 </div>
               </div>
             </div>
@@ -300,8 +310,8 @@ const Contact = () => {
               <button
                 onClick={() => setDirectionClicked(!directionClicked)}
                 className={`inline-flex items-center gap-2 px-6 py-2 rounded-sm border-2 transition-all duration-300 font-medium ${directionClicked
-                    ? "bg-primary text-primary-foreground border-primary"
-                    : "border-primary text-primary md:hover:bg-primary md:hover:text-primary-foreground"
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "border-primary text-primary md:hover:bg-primary md:hover:text-primary-foreground"
                   }`}
               >
                 Get Directions <ExternalLink className="h-4 w-4" />

@@ -51,7 +51,7 @@ export const NewsSection = () => {
   return (
     <section className="py-20 bg-muted">
       <div className="container">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
@@ -64,7 +64,7 @@ export const NewsSection = () => {
           </h2>
         </motion.div>
 
-        <motion.div 
+        <motion.div
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -91,9 +91,10 @@ export const NewsSection = () => {
                 />
               </div>
               <div className="p-6">
-                <h4 className="font-heading font-semibold text-lg mb-2 line-clamp-2">
+                <h3 className="font-heading font-semibold text-lg mb-2 line-clamp-2">
                   {item.title}
-                </h4>
+                </h3>
+
                 <p className="text-sm text-muted-foreground mb-4">
                   {item.description}
                 </p>
@@ -103,18 +104,19 @@ export const NewsSection = () => {
           ))}
         </motion.div>
 
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.3 }}
           className="text-center mt-8"
         >
-          <Link to="/news">
+          <Link to="/news" aria-label="Read all latest news and updates">
             <Button variant="outline">
-              Read more
+              Read all news
             </Button>
           </Link>
+
         </motion.div>
       </div>
     </section>

@@ -45,7 +45,7 @@ export const TestimonialsSection = () => {
   return (
     <section className="py-20 bg-muted overflow-hidden">
       <div className="container">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
@@ -62,7 +62,7 @@ export const TestimonialsSection = () => {
           </p>
         </motion.div>
 
-        <motion.div 
+        <motion.div
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -81,7 +81,7 @@ export const TestimonialsSection = () => {
                 {testimonial.quote}
               </p>
               <div>
-                <h5 className="font-semibold text-sm">{testimonial.name}</h5>
+                <h3 className="font-semibold text-sm">{testimonial.name}</h3>
                 <p className="text-xs text-muted-foreground">
                   {testimonial.role}
                 </p>

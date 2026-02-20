@@ -40,13 +40,14 @@ export const Header = () => {
               <img
                 src={logo}
                 alt="Metromedia Business School"
-                className="h-12 sm:h-14 md:h-16 lg:h-20 w-auto object-contain"
+                className="h-10 sm:h-12 md:h-14 lg:h-16 w-auto object-contain"
                 style={{ backgroundColor: "transparent" }}
-                width="200"
-                height="80"
+                width="160"
+                height="64"
                 fetchPriority="high"
               />
             </Link>
+
 
             {/* Desktop Navigation */}
             <nav className="hidden lg:flex items-center gap-8">
@@ -54,14 +55,14 @@ export const Header = () => {
                 <Link
                   key={link.name}
                   to={link.href}
-                  className={`text-sm font-medium transition-colors md:hover:text-primary ${
-                    isActive(link.href)
-                      ? "text-primary"
-                      : "text-foreground"
-                  }`}
+                  className={`nav-link-animate text-sm font-semibold transition-colors md:hover:text-secondary ${isActive(link.href) ? "text-secondary active" : "text-foreground/80"
+                    }`}
+
+
                 >
                   {link.name}
                 </Link>
+
               ))}
             </nav>
 
@@ -103,11 +104,12 @@ export const Header = () => {
                     key={link.name}
                     to={link.href}
                     onClick={() => setIsMenuOpen(false)}
-                    className={`py-3 px-4 rounded-md text-sm font-medium transition-colors ${
-                      isActive(link.href)
-                        ? "bg-accent text-primary"
-                        : "hover:bg-muted"
-                    }`}
+                    className={`py-3 px-4 rounded-sm text-sm font-semibold transition-colors ${isActive(link.href)
+                        ? "bg-accent text-secondary border-l-4 border-primary"
+                        : "hover:bg-muted text-foreground/80"
+                      }`}
+
+
                   >
                     {link.name}
                   </Link>

@@ -67,40 +67,49 @@ export const Footer = () => {
               <div className="flex gap-3 mt-6">
                 <button
                   onClick={() => setFooterSocialClicked(footerSocialClicked === "facebook" ? null : "facebook")}
+                  aria-label="Facebook"
                   className={`w-10 h-10 rounded-full bg-muted flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${footerSocialClicked === "facebook" ? "bg-primary text-primary-foreground" : ""
                     }`}
                 >
                   <Facebook className="h-4 w-4" />
                 </button>
+
                 <button
                   onClick={() => setFooterSocialClicked(footerSocialClicked === "twitter" ? null : "twitter")}
+                  aria-label="Twitter"
                   className={`w-10 h-10 rounded-full bg-muted flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${footerSocialClicked === "twitter" ? "bg-primary text-primary-foreground" : ""
                     }`}
                 >
                   <Twitter className="h-4 w-4" />
                 </button>
+
                 <button
                   onClick={() => setFooterSocialClicked(footerSocialClicked === "instagram" ? null : "instagram")}
+                  aria-label="Instagram"
                   className={`w-10 h-10 rounded-full bg-muted flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${footerSocialClicked === "instagram" ? "bg-primary text-primary-foreground" : ""
                     }`}
                 >
                   <Instagram className="h-4 w-4" />
                 </button>
+
                 <button
                   onClick={() => setFooterSocialClicked(footerSocialClicked === "linkedin" ? null : "linkedin")}
+                  aria-label="LinkedIn"
                   className={`w-10 h-10 rounded-full bg-muted flex items-center justify-center md:hover:bg-primary md:hover:text-primary-foreground transition-colors ${footerSocialClicked === "linkedin" ? "bg-primary text-primary-foreground" : ""
                     }`}
                 >
                   <Linkedin className="h-4 w-4" />
                 </button>
+
               </div>
             </div>
 
             {/* Company Links */}
             <div>
-              <h4 className="font-heading font-semibold text-lg mb-4">
+              <h3 className="font-heading font-semibold text-lg mb-4">
                 Company
-              </h4>
+              </h3>
+
               <ul className="space-y-3">
                 {[
                   { label: "Home", path: "/" },
@@ -123,9 +132,10 @@ export const Footer = () => {
 
             {/* Contact Info */}
             <div>
-              <h4 className="font-heading font-semibold text-lg mb-4">
+              <h3 className="font-heading font-semibold text-lg mb-4">
                 Contact
-              </h4>
+              </h3>
+
               <ul className="space-y-3">
                 <li className="flex items-start gap-3">
                   <Phone className="h-4 w-4 text-foreground mt-1" />
@@ -181,9 +191,10 @@ export const Footer = () => {
 
             {/* Newsletter */}
             <div>
-              <h4 className="font-heading font-semibold text-lg mb-4">
+              <h3 className="font-heading font-semibold text-lg mb-4">
                 Stay up to date on our latest news
-              </h4>
+              </h3>
+
               <p className="text-sm text-muted-foreground mb-4">
                 Register for our newsletter and enjoy a discount on our
                 programmes.

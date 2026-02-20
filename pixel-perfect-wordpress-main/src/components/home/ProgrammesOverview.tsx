@@ -52,7 +52,7 @@ export const ProgrammesOverview = () => {
   return (
     <section className="py-20 bg-muted">
       <div className="container">
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
@@ -73,7 +73,7 @@ export const ProgrammesOverview = () => {
           </p>
         </motion.div>
 
-        <motion.div 
+        <motion.div
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -90,9 +90,9 @@ export const ProgrammesOverview = () => {
               <div className="w-12 h-12 rounded-sm bg-accent flex items-center justify-center mb-4">
                 <programme.icon className="h-6 w-6 text-primary" />
               </div>
-              <h4 className="font-heading text-lg font-semibold mb-2">
+              <h3 className="font-heading text-lg font-semibold mb-2">
                 {programme.title}
-              </h4>
+              </h3>
               <p className="text-sm text-muted-foreground">
                 {programme.description}
               </p>
@@ -100,7 +100,7 @@ export const ProgrammesOverview = () => {
           ))}
         </motion.div>
 
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
