@@ -11,6 +11,7 @@ const About = lazy(() => import("./pages/About"));
 const Programmes = lazy(() => import("./pages/Programmes"));
 const News = lazy(() => import("./pages/News"));
 const Contact = lazy(() => import("./pages/Contact"));
+const NewsDetail = lazy(() => import("./pages/NewsDetail"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -46,6 +47,7 @@ const App = () => (
             <Route path="/programmes" element={<Programmes />} />
             <Route path="/news" element={<News />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/news/:slug" element={<NewsDetail />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

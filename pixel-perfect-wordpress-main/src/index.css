@@ -38,7 +38,7 @@
     --input: 53 20% 88%;
     --ring: 53 59% 65%;
 
-    --radius: 0.125rem;
+    --radius: 0.25rem;
 
     /* Custom tokens */
     --gold: 53 59% 65%;
@@ -126,19 +126,19 @@
 
 @layer components {
   .btn-primary {
-    @apply bg-primary text-primary-foreground hover:bg-primary/90 font-medium px-6 py-3 rounded-sm transition-all duration-300 shadow-gold hover:shadow-lg;
+    @apply bg-primary text-primary-foreground hover:bg-primary/90 font-medium px-6 py-3 rounded-md transition-all duration-300 shadow-gold hover:shadow-lg;
   }
 
   .btn-secondary {
-    @apply bg-secondary text-secondary-foreground hover:bg-secondary/90 font-medium px-6 py-3 rounded-sm transition-all duration-300;
+    @apply bg-secondary text-secondary-foreground hover:bg-secondary/90 font-medium px-6 py-3 rounded-md transition-all duration-300;
   }
 
   .btn-outline {
-    @apply border-2 border-secondary text-secondary hover:bg-secondary hover:text-secondary-foreground font-medium px-6 py-3 rounded-sm transition-all duration-300;
+    @apply border-2 border-secondary text-secondary hover:bg-secondary hover:text-secondary-foreground font-medium px-6 py-3 rounded-md transition-all duration-300;
   }
 
   .btn-outline-white {
-    @apply bg-[#1B073B] text-white hover:bg-[#1B073B]/90 font-medium px-6 py-3 rounded-sm transition-all duration-300;
+    @apply bg-[#1B073B] text-white hover:bg-[#1B073B]/90 font-medium px-6 py-3 rounded-md transition-all duration-300;
   }
 
   .section-heading {
@@ -146,7 +146,7 @@
   }
 
   .section-badge {
-    @apply inline-block px-4 py-1.5 bg-accent text-accent-foreground text-sm font-medium rounded-sm border border-primary/20;
+    @apply inline-block px-4 py-1.5 bg-accent text-accent-foreground text-sm font-medium rounded-md border border-primary/20;
   }
 
   .card-hover {

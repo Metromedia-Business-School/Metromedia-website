@@ -1,32 +1,9 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import event1 from "@/assets/images/event-1.webp";
-import event2 from "@/assets/images/event-2.webp";
+import { newsArticles } from "@/data/newsData";
 
-const news = [
-  {
-    image: event1,
-    title: "EFFECTIVE WRITTEN COMMUNICATION",
-    description:
-      "A webinar training on effective written communication skills.",
-    date: "May 2 2026",
-  },
-  {
-    image: event1,
-    title: "EFFECTIVE WRITTEN COMMUNICATION",
-    description:
-      "A webinar training on effective written communication skills.",
-    date: "May 2 2026",
-  },
-  {
-    image: event2,
-    title: "HANDLING CUSTOMERS PROFESSIONALLY",
-    description:
-      "A webinar training on handling customers professionally.",
-    date: "May 2 2026",
-  },
-];
+const displayNews = newsArticles.slice(0, 3);
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -71,36 +48,36 @@ export const NewsSection = () => {
           viewport={{ once: true, margin: "-100px" }}
           className="grid md:grid-cols-3 gap-8"
         >
-          {news.map((item, index) => (
-            <motion.div
-              key={index}
-              variants={cardVariants}
-              whileHover={{ y: -5, transition: { duration: 0.2 } }}
-              className="bg-card rounded-sm overflow-hidden shadow-soft border border-border transition-shadow hover:shadow-card"
-            >
-              <div className="aspect-[4/5] overflow-hidden">
-                <motion.img
-                  whileHover={{ scale: 1.05 }}
-                  transition={{ duration: 0.3 }}
-                  src={item.image}
-                  alt={item.title}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                  width="400"
-                  height="500"
-                />
-              </div>
-              <div className="p-6">
-                <h3 className="font-heading font-semibold text-lg mb-2 line-clamp-2">
-                  {item.title}
-                </h3>
-
-                <p className="text-sm text-muted-foreground mb-4">
-                  {item.description}
-                </p>
-                <p className="text-xs text-muted-foreground">{item.date}</p>
-              </div>
-            </motion.div>
+          {displayNews.map((item) => (
+            <Link key={item.slug} to={`/news/${item.slug}`} className="block">
+              <motion.div
+                variants={cardVariants}
+                whileHover={{ y: -5, transition: { duration: 0.2 } }}
+                className="bg-card rounded-sm overflow-hidden shadow-soft border border-border transition-shadow hover:shadow-card h-full"
+              >
+                <div className="aspect-[4/5] overflow-hidden">
+                  <motion.img
+                    whileHover={{ scale: 1.05 }}
+                    transition={{ duration: 0.3 }}
+                    src={item.heroImage}
+                    alt={item.title}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                    width="400"
+                    height="500"
+                  />
+                </div>
+                <div className="p-6">
+                  <h3 className="font-heading font-semibold text-lg mb-2 line-clamp-2">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    {item.description}
+                  </p>
+                  <p className="text-xs text-muted-foreground">{item.date}</p>
+                </div>
+              </motion.div>
+            </Link>
           ))}
         </motion.div>
 
@@ -112,11 +89,8 @@ export const NewsSection = () => {
           className="text-center mt-8"
         >
           <Link to="/news" aria-label="Read all latest news and updates">
-            <Button variant="outline">
-              Read all news
-            </Button>
+            <Button variant="outline">More stories</Button>
           </Link>
-
         </motion.div>
       </div>
     </section>
