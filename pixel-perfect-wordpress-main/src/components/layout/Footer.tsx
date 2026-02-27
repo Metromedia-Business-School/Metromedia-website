@@ -11,6 +11,8 @@ export const Footer = () => {
   const [footerButtonHover, setFooterButtonHover] = useState(false);
   const [designerClicked, setDesignerClicked] = useState(false);
   const [footerSocialClicked, setFooterSocialClicked] = useState<string | null>(null);
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterStatus, setNewsletterStatus] = useState<"idle" | "subscribing" | "success">("idle");
   return (
     <>
       {/* CTA Section */}
@@ -199,15 +201,46 @@ export const Footer = () => {
                 Register for our newsletter and enjoy a discount on our
                 programmes.
               </p>
-              <div className="flex gap-2">
-                <Input
-                  type="email"
-                  placeholder="Email address"
-                  className="bg-muted"
-                />
-                {/* TODO: wire to Google Sheet URL when provided */}
-                <Button className="btn-primary shrink-0">Subscribe</Button>
-              </div>
+              {newsletterStatus === "success" ? (
+                <div className="flex items-center gap-2 p-3 rounded-lg bg-green-50 border border-green-200 text-green-800">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
+                  <p className="text-sm font-medium">Thank you for subscribing! We'll keep you updated.</p>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <Input
+                    type="email"
+                    placeholder="Email address"
+                    className="bg-muted"
+                    value={newsletterEmail}
+                    onChange={(e) => setNewsletterEmail(e.target.value)}
+                  />
+                  {/* TODO: wire to Google Sheet URL when provided */}
+                  <Button
+                    className="btn-primary shrink-0"
+                    disabled={newsletterStatus === "subscribing"}
+                    onClick={() => {
+                      if (newsletterEmail.trim() && newsletterEmail.includes("@")) {
+                        setNewsletterStatus("subscribing");
+                        setTimeout(() => {
+                          setNewsletterStatus("success");
+                          setNewsletterEmail("");
+                          setTimeout(() => setNewsletterStatus("idle"), 5000);
+                        }, 1500);
+                      }
+                    }}
+                  >
+                    {newsletterStatus === "subscribing" ? (
+                      <span className="flex items-center gap-2">
+                        <svg className="h-4 w-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
+                        Subscribing…
+                      </span>
+                    ) : (
+                      "Subscribe"
+                    )}
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
 

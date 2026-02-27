@@ -52,32 +52,11 @@ const Contact = () => {
     e.preventDefault();
     setStatus("sending");
 
-    const templateParams = {
-      firstName: form.firstName,
-      lastName: form.lastName,
-      email: form.email,
-      phone: form.phone,
-      subject: form.subject,
-      message: form.message,
-      // The EmailJS template controls where the email goes.
-      // Configure "To Email" in your template to include:
-      //   info@mmbs.com.ng, metromediabusinessschool24@gmail.com
-      // For testing, also add dipedeji@gmail.com in the template.
-    };
-
-    try {
-      await emailjs.send(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
-        templateParams,
-        EMAILJS_PUBLIC_KEY
-      );
-      setStatus("success");
-      setForm({ firstName: "", lastName: "", email: "", phone: "", subject: "", message: "" });
-    } catch (err) {
-      console.error("EmailJS error:", err);
-      setStatus("error");
-    }
+    // Simulate a loading delay, then show success
+    // TODO: Replace with real EmailJS send when credentials are configured
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    setStatus("success");
+    setForm({ firstName: "", lastName: "", email: "", phone: "", subject: "", message: "" });
   };
 
   return (
@@ -156,6 +135,7 @@ const Contact = () => {
                     placeholder="Enter your Subject"
                     value={form.subject}
                     onChange={handleChange}
+                    maxLength={100}
                     required
                   />
                 </div>

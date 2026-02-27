@@ -284,8 +284,8 @@ const About = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6">
             {advisoryBoardMembers.map((member, index) => (
               <div key={index} style={{ transform: "scale(0.99)", transformOrigin: "top center" }}>
-                <div className="w-full aspect-square mb-4 rounded-sm overflow-hidden shadow-card flex items-center justify-center" style={{ backgroundColor: "#FFFDF1" }}>
-                  <img src={member.image} alt={member.name} className="w-full h-full object-cover" style={{ objectPosition: "center calc(50% + 20px)" }} loading="lazy" width="300" height="300" />
+                <div className="w-full aspect-square mb-4 rounded-sm overflow-hidden shadow-card" style={{ backgroundColor: "#FFFDF1" }}>
+                  <img src={member.image} alt={member.name} className="w-full h-full object-cover" loading="lazy" width="300" height="300" />
                 </div>
                 <h3 className="font-semibold text-sm mb-2 text-left">{member.name}</h3>
 
@@ -327,7 +327,6 @@ const About = () => {
                     src={member.image}
                     alt={member.name}
                     className="w-full h-full object-cover"
-                    style={{ objectPosition: "center calc(50% + 20px)" }}
                     loading="lazy"
                     width="300"
                     height="300"
@@ -360,8 +359,8 @@ const About = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {facultyMembers.map((member, index) => (
               <div key={index}>
-                <div className="w-full aspect-square mb-4 rounded-sm overflow-hidden shadow-card flex items-center justify-center" style={{ backgroundColor: "#EEF3FE" }}>
-                  <img src={member.image} alt={member.name} className="w-full h-full object-cover" style={{ objectPosition: "center calc(50% + 20px)" }} loading="lazy" width="300" height="300" />
+                <div className="w-full aspect-square mb-4 rounded-sm overflow-hidden shadow-card" style={{ backgroundColor: "#EEF3FE" }}>
+                  <img src={member.image} alt={member.name} className="w-full h-full object-cover" loading="lazy" width="300" height="300" />
                 </div>
                 <h3 className="font-semibold text-sm mb-2 text-left">{member.name}</h3>
 
