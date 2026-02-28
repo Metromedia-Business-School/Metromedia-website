@@ -1,5 +1,7 @@
 import { useParams, Link, Navigate } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
+import { SEO } from "@/components/SEO";
+import { ArticleJsonLd } from "@/components/JsonLd";
 import { Button } from "@/components/ui/button";
 import { Calendar, ChevronRight } from "lucide-react";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
@@ -20,6 +22,21 @@ const NewsDetail = () => {
 
     return (
         <Layout>
+            <SEO
+                title={article.title}
+                description={article.body[0]?.text?.slice(0, 155) || article.title}
+                path={`/news/${article.slug}`}
+                image={article.heroImage}
+                type="article"
+                publishedTime={article.date}
+            />
+            <ArticleJsonLd
+                title={article.title}
+                description={article.body[0]?.text?.slice(0, 155) || article.title}
+                datePublished={article.date}
+                image={article.heroImage}
+                url={`/news/${article.slug}`}
+            />
             {/* Article Header */}
             <section className="pt-16 pb-8 bg-background">
                 <div className="container">

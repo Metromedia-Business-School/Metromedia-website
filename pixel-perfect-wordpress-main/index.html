@@ -1,79 +1,89 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Metromedia Business School | Best Business School in Lagos</title>
-    <meta name="description" content="Metromedia Business School offers executive training and professional development programmes in Lagos. Learn from industry experts and transform your career." />
-    <meta name="author" content="Metromedia Business School" />
-    <meta name="keywords" content="business school Lagos, executive training, professional development, management programmes, capacity building" />
 
-    <!-- Open Graph Meta Tags for Social Media -->
-    <meta property="og:title" content="Metromedia Business School | Best Business School in Lagos" />
-    <meta property="og:description" content="Transform your career with industry-relevant programmes designed for leaders, professionals, and entrepreneurs." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://metromediabusinessschool.com" />
-    <meta property="og:image" content="https://metromediabusinessschool.com/social-preview.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Metromedia Business School | Best Business School in Lagos</title>
+  <meta name="description"
+    content="Metromedia Business School offers executive training and professional development programmes in Lagos. Learn from industry experts and transform your career." />
+  <meta name="author" content="Metromedia Business School" />
+  <meta name="keywords"
+    content="business school Lagos, executive training, professional development, management programmes, capacity building, MMBS" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 
-    <!-- Twitter Meta Tags -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Metromedia Business School | Best Business School in Lagos" />
-    <meta name="twitter:description" content="Transform your career with industry-relevant programmes designed for leaders, professionals, and entrepreneurs." />
-    <meta name="twitter:image" content="https://metromediabusinessschool.com/social-preview.jpg" />
-    
-    <!-- Preconnect to Fontshare for faster font loading -->
-    <link rel="preconnect" href="https://api.fontshare.com">
-    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <!-- Open Graph -->
+  <meta property="og:title" content="Metromedia Business School | Best Business School in Lagos" />
+  <meta property="og:description"
+    content="Transform your career with industry-relevant programmes designed for leaders, professionals, and entrepreneurs." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://mmbs.com.ng" />
+  <meta property="og:image" content="https://mmbs.com.ng/social-preview.webp" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:site_name" content="Metromedia Business School" />
 
-    <style>
-      .initial-loading {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
-        width: 100vw;
-        background-color: #ffffff;
-        position: fixed;
-        top: 0;
-        left: 0;
-        z-index: 9999;
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Metromedia Business School | Best Business School in Lagos" />
+  <meta name="twitter:description"
+    content="Transform your career with industry-relevant programmes designed for leaders, professionals, and entrepreneurs." />
+  <meta name="twitter:image" content="https://mmbs.com.ng/social-preview.webp" />
+
+  <!-- Canonical -->
+  <link rel="canonical" href="https://mmbs.com.ng/" />
+
+  <!-- Preconnect & Preload -->
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link rel="preload" href="/src/index.css" as="style" />
+
+  <!-- Favicon -->
+  <link rel="icon" href="/favicon.webp" type="image/webp" />
+  <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+
+  <style>
+    .initial-loading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      width: 100vw;
+      background-color: #ffffff;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 9999;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #1B073B;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
       }
-      .initial-loading img {
-        width: 80px;
-        height: 80px;
-        opacity: 0.5;
-        display: none; /* Hide image-based spinner while optimize */
-      }
-      .spinner {
-        width: 50px;
-        height: 50px;
-        border: 4px solid #f3f3f3;
-        border-top: 4px solid #1B073B;
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-      }
-      @keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
-      }
-      @keyframes pulse {
-        0% { transform: scale(0.9); opacity: 0.7; }
-        50% { transform: scale(1); opacity: 1; }
-        100% { transform: scale(0.9); opacity: 0.7; }
-      }
 
-    </style>
-  </head>
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
 
-  <body>
-    <div id="root">
-      <div className="initial-loading">
-        <div class="spinner"></div>
-      </div>
-
+<body>
+  <div id="root">
+    <div class="initial-loading">
+      <div class="spinner"></div>
     </div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+  </div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
 </html>

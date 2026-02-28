@@ -1,4 +1,5 @@
 import { Layout } from "@/components/layout/Layout";
+import { SEO } from "@/components/SEO";
 import { Button } from "@/components/ui/button";
 import { FAQSection } from "@/components/home/FAQSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
@@ -8,6 +9,11 @@ import { newsArticles } from "@/data/newsData";
 const News = () => {
   return (
     <Layout>
+      <SEO
+        title="News & Updates"
+        description="Stay informed with the latest news, insights, and updates from Metromedia Business School. Read about executive education, leadership, and business trends."
+        path="/news"
+      />
       {/* Hero */}
       <section className="py-16 bg-muted">
         <div className="container">

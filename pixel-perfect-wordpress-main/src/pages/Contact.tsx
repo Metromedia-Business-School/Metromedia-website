@@ -1,4 +1,5 @@
 import { Layout } from "@/components/layout/Layout";
+import { SEO } from "@/components/SEO";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -61,6 +62,11 @@ const Contact = () => {
 
   return (
     <Layout>
+      <SEO
+        title="Contact Us"
+        description="Get in touch with Metromedia Business School. Contact our admissions team, request programme fees, or visit our Lagos campus."
+        path="/contact"
+      />
       {/* Hero */}
       <section className="py-16 bg-muted">
         <div className="container">

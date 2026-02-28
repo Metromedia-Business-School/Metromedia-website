@@ -257,7 +257,7 @@ export const Footer = () => {
                 Privacy
               </Link>
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-muted-foreground text-center md:text-left">
               Copyright © 2025. All Right Reserved{" "}
               <Link to="/" className="text-muted-foreground md:hover:underline transition-colors">
                 Metromedia Business School

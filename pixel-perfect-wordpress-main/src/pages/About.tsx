@@ -1,4 +1,5 @@
 import { Layout } from "@/components/layout/Layout";
+import { SEO } from "@/components/SEO";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { FAQSection } from "@/components/home/FAQSection";
 import { NewsSection } from "@/components/home/NewsSection";
@@ -146,6 +147,11 @@ const advisoryBoardMembers = [
 const About = () => {
   return (
     <Layout>
+      <SEO
+        title="About Us"
+        description="Learn about Metromedia Business School — our mission, vision, leadership team, and commitment to developing impactful business leaders in Lagos, Nigeria."
+        path="/about"
+      />
       {/* About MMBS Section with Background */}
       <section
         className="py-20 bg-cover bg-center relative"

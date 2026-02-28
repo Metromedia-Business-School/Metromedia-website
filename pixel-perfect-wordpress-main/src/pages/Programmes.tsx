@@ -1,4 +1,5 @@
 import { Layout } from "@/components/layout/Layout";
+import { SEO } from "@/components/SEO";
 import { FAQSection } from "@/components/home/FAQSection";
 import { NewsSection } from "@/components/home/NewsSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
@@ -146,6 +147,11 @@ const ApplyButton = () => (
 const Programmes = () => {
   return (
     <Layout>
+      <SEO
+        title="Programmes"
+        description="Explore Metromedia Business School's programmes: Management Development, Business Skills, Executive Masterclasses, and more. Choose your path to leadership excellence."
+        path="/programmes"
+      />
       {/* Hero */}
       <section
         className="py-20 bg-cover bg-center relative"
@@ -261,7 +267,7 @@ const Programmes = () => {
                   </div>
 
                   {/* Right / Image Column */}
-                  <div className="rounded-xl overflow-hidden border border-secondary min-h-[200px] max-h-[320px] lg:max-h-[90%] lg:self-start">
+                  <div className="rounded-xl overflow-hidden border border-secondary min-h-[200px] max-h-[320px] lg:max-h-none lg:aspect-[4/5]">
                     <img
                       src={prog.image}
                       alt={prog.title}
@@ -444,32 +450,31 @@ const Programmes = () => {
           </div>
 
           {/* Mobile layout with arrows */}
-          <div className="md:hidden space-y-0">
+          <div className="md:hidden space-y-3">
             {admissionProcess.map((item, index) => (
-              <div key={index}>
-                <div className="flex items-center gap-4">
+              <div key={index} className="flex gap-4">
+                {/* Left column: circle + arrow */}
+                <div className="flex flex-col items-center shrink-0">
                   <div
-                    className="w-12 h-12 rounded-full flex items-center justify-center font-bold shrink-0"
+                    className="w-12 h-12 rounded-full flex items-center justify-center font-bold"
                     style={{ background: item.bg, color: "#20083C" }}
                   >
                     {item.step}
                   </div>
-                  <div className="flex-1 bg-card p-5 rounded-lg shadow-soft border border-border">
-                    <h4 className="font-heading font-semibold mb-2">{item.title}</h4>
-                    <p className="text-sm text-muted-foreground">{item.description}</p>
-                  </div>
-                </div>
-                {/* Arrow connector */}
-                {index < admissionProcess.length - 1 && (
-                  <div className="ml-[18px] -my-1">
-                    <div className="flex flex-col items-center">
-                      <div className="w-0.5 h-3 bg-primary" />
+                  {index < admissionProcess.length - 1 && (
+                    <div className="flex flex-col items-center mt-[16px]">
+                      <div className="w-0.5 h-6 bg-primary" />
                       <svg width="10" height="6" viewBox="0 0 10 6" className="text-primary">
                         <path d="M5 6L0 0h10L5 6z" fill="currentColor" />
                       </svg>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
+                {/* Right column: card */}
+                <div className="flex-1 bg-card p-5 rounded-lg shadow-soft border border-border">
+                  <h4 className="font-heading font-semibold mb-2">{item.title}</h4>
+                  <p className="text-sm text-muted-foreground">{item.description}</p>
+                </div>
               </div>
             ))}
           </div>
