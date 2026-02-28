@@ -25,8 +25,6 @@ const NewsDetail = () => {
                 <div className="container">
                     {/* Breadcrumb */}
                     <nav className="flex items-center gap-1 text-sm text-muted-foreground mb-8">
-                        <Link to="/" className="hover:text-primary transition-colors">Home</Link>
-                        <ChevronRight className="h-3.5 w-3.5" />
                         <Link to="/news" className="hover:text-primary transition-colors">News</Link>
                         <ChevronRight className="h-3.5 w-3.5" />
                         <span className="text-foreground font-medium truncate max-w-[200px] md:max-w-none">{article.title}</span>
@@ -105,7 +103,10 @@ const NewsDetail = () => {
             <section className="py-20 bg-muted">
                 <div className="container">
                     <div className="text-center mb-12">
-                        <h2 className="section-heading">More Stories</h2>
+                        <span className="section-badge">More Stories</span>
+                        <h2 className="section-heading mt-4">
+                            Metromedia Business School Latest News and Updates
+                        </h2>
                     </div>
 
                     <div className="grid md:grid-cols-3 gap-8">

@@ -202,7 +202,7 @@ const Programmes = () => {
                 style={{ background: prog.bg }}
               >
                 <div
-                  className={`grid grid-cols-1 lg:grid-cols-2 gap-8 xl:gap-10 ${!prog.imageRight ? "lg:[&>*:first-child]:order-2 lg:[&>*:last-child]:order-1" : ""
+                  className={`grid grid-cols-1 lg:grid-cols-2 gap-8 xl:gap-10 lg:items-start ${!prog.imageRight ? "lg:[&>*:first-child]:order-2 lg:[&>*:last-child]:order-1" : ""
                     }`}
                 >
                   {/* Left / Text Column */}
@@ -261,7 +261,7 @@ const Programmes = () => {
                   </div>
 
                   {/* Right / Image Column */}
-                  <div className="rounded-xl overflow-hidden border border-secondary min-h-[300px] max-h-[480px] lg:max-h-none">
+                  <div className="rounded-xl overflow-hidden border border-secondary min-h-[200px] max-h-[320px] lg:max-h-[90%] lg:self-start">
                     <img
                       src={prog.image}
                       alt={prog.title}
@@ -461,11 +461,11 @@ const Programmes = () => {
                 </div>
                 {/* Arrow connector */}
                 {index < admissionProcess.length - 1 && (
-                  <div className="flex items-center ml-[21px] my-0">
+                  <div className="ml-[18px] -my-1">
                     <div className="flex flex-col items-center">
-                      <div className="w-0.5 h-4 bg-primary" />
-                      <svg width="12" height="8" viewBox="0 0 12 8" className="text-primary">
-                        <path d="M6 8L0 0h12L6 8z" fill="currentColor" />
+                      <div className="w-0.5 h-3 bg-primary" />
+                      <svg width="10" height="6" viewBox="0 0 10 6" className="text-primary">
+                        <path d="M5 6L0 0h10L5 6z" fill="currentColor" />
                       </svg>
                     </div>
                   </div>
