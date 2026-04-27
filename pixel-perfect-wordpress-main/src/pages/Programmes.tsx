@@ -6,8 +6,8 @@ import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, Clock, MapPin, Award, Users, BookOpen, Briefcase, TrendingUp, Star, GraduationCap } from "lucide-react";
-import aboutMMBSImage from "@/assets/images/aboutmmbs-image.webp";
-import businessmanImage from "@/assets/images/stylish-businessman-office.jpg";
+import { getCloudinaryUrl, IMAGES } from "@/lib/cloudinary";
+
 
 const admissionProcess = [
   {
@@ -50,7 +50,8 @@ const programmes = [
     title: "Management Development Programme (MDP)",
     subtitle: "For senior executives, directors, and business leaders",
     body: <span className="font-medium">The Management Development Programme is designed for experienced leaders responsible for strategy, growth, and organisational performance. It focuses on advanced management thinking, leadership effectiveness, innovation, governance, and strategic decision making in dynamic business environments.</span>,
-    image: businessmanImage,
+    image: getCloudinaryUrl(IMAGES.STYLISH_OFFICE),
+
     imageRight: true,
     essentials: [
       { icon: Clock, label: "Duration", description: "Short term executive format" },
@@ -65,7 +66,8 @@ const programmes = [
     title: "Management Skills Programme (MSP)",
     subtitle: "For middle level managers and growth focused entrepreneurs",
     body: "The Management Skills Programme equips participants with practical tools to manage people, processes, and performance effectively. It sharpens functional management capabilities while strengthening entrepreneurial thinking and sustainability focused decision making.",
-    image: businessmanImage,
+    image: getCloudinaryUrl(IMAGES.STYLISH_OFFICE),
+
     imageRight: false,
     essentials: [
       { icon: Clock, label: "Duration", description: "Modular short course" },
@@ -80,7 +82,8 @@ const programmes = [
     title: "Business Skills Programme (BSP)",
     subtitle: "For young professionals and small business owners",
     body: "The Business Skills Programme builds a strong foundation in essential business disciplines including management, marketing, finance, and personal effectiveness. It is designed to prepare participants for career growth, business start up, or early stage enterprise management.",
-    image: businessmanImage,
+    image: getCloudinaryUrl(IMAGES.STYLISH_OFFICE),
+
     imageRight: true,
     essentials: [
       { icon: Clock, label: "Duration", description: "Short term foundational programme" },
@@ -95,7 +98,8 @@ const programmes = [
     title: "Executive and Corporate Training",
     subtitle: "Customized Training Programmes",
     body: "Metromedia Business School partners with organisations to design customised learning solutions aligned with specific business goals, industry challenges, and workforce needs. These programmes are tailored in content, duration, and delivery format to address leadership development, performance improvement, governance, finance, risk, sales, and organisational effectiveness.",
-    image: businessmanImage,
+    image: getCloudinaryUrl(IMAGES.STYLISH_OFFICE),
+
     imageRight: false,
     essentials: [
       { icon: Clock, label: "Duration", description: "Short term training" },
@@ -110,7 +114,8 @@ const programmes = [
     title: "Executive Masterclasses",
     subtitle: "Fast track insights for senior leaders",
     body: "Our Executive Masterclasses are intensive, high impact sessions designed for senior executives, business owners, and emerging leaders seeking practical strategies and actionable solutions. Each masterclass focuses on a critical business topic\u2014leadership, strategy, innovation, finance, or governance\u2014and is led by industry experts and faculty with proven executive experience.",
-    image: businessmanImage,
+    image: getCloudinaryUrl(IMAGES.STYLISH_OFFICE),
+
     imageRight: true,
     essentials: [
       { icon: Clock, label: "Duration", description: "1\u20133 days" },
@@ -125,7 +130,8 @@ const programmes = [
     title: "Premium Webinars",
     subtitle: "Learn anytime, anywhere",
     body: "Our webinars provide flexible, accessible learning for professionals at all career stages. Each session is designed to deliver insights, practical tools, and thought leadership in management, entrepreneurship, marketing, finance, and leadership development.",
-    image: businessmanImage,
+    image: getCloudinaryUrl(IMAGES.STYLISH_OFFICE),
+
     imageRight: false,
     essentials: [
       { icon: Clock, label: "Duration", description: "60\u201390 minutes" },
@@ -155,7 +161,8 @@ const Programmes = () => {
       {/* Hero */}
       <section
         className="py-20 bg-cover bg-center relative"
-        style={{ backgroundImage: `url(${aboutMMBSImage})` }}
+        style={{ backgroundImage: `url(${getCloudinaryUrl(IMAGES.ABOUT_MMBS)})` }}
+
       >
         <div className="absolute inset-0 bg-black/40" />
         <div className="container relative z-10">

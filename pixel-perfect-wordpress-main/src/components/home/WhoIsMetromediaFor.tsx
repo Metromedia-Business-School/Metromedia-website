@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import aboutImage from "@/assets/images/about-image.webp";
+import { getCloudinaryUrl, IMAGES } from "@/lib/cloudinary";
+
 
 export const WhoIsMetromediaFor = () => {
   return (
@@ -37,7 +38,8 @@ export const WhoIsMetromediaFor = () => {
             className="relative"
           >
             <img
-              src={aboutImage}
+              src={getCloudinaryUrl(IMAGES.ABOUT_MAIN)}
+
               alt="Business professionals in training"
               className="rounded-sm shadow-card w-full"
               loading="lazy"

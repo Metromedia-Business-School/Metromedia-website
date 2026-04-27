@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import heroBg from "@/assets/images/hero-bg.webp";
+import { getCloudinaryUrl, IMAGES } from "@/lib/cloudinary";
+
 import { useState } from "react";
 
 export const HeroSection = () => {
@@ -10,7 +11,7 @@ export const HeroSection = () => {
       {/* Optimized Background Image for LCP */}
       <div className="absolute inset-0 z-0">
         <img 
-          src={heroBg} 
+          src={getCloudinaryUrl(IMAGES.HERO_BG)} 
           alt="Metromedia Business School Hero" 
           className="w-full h-full object-cover"
           fetchPriority="high"

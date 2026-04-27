@@ -4,14 +4,8 @@ import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { FAQSection } from "@/components/home/FAQSection";
 import { NewsSection } from "@/components/home/NewsSection";
 // Using placeholder for missing team images to ensure build success
-import team4 from "@/assets/images/about-image.webp";
-import ademolaAdeniyi from "@/assets/images/Ademola adeniyi.webp";
-import kehindeAdebayo from "@/assets/images/Kehinde adebayo.webp";
-import aboutMMBSImage from "@/assets/images/aboutmmbs-image.webp";
-import chrisAdeniyi from "@/assets/images/Mr Chris Adeniyi.webp";
-import adefisayoAwogbade from "@/assets/images/Rev. Adefisayo Awogbade, M.Sc., FCTI, FCA.webp";
-import adedoyinTalabi from "@/assets/images/Dr. A. Adedoyin Talabi.webp";
-import kehindeSogunle from "@/assets/images/Hon. Dr. Kehinde Sogunle FCA.webp";
+import { getCloudinaryUrl, IMAGES } from "@/lib/cloudinary";
+
 import { Target, Eye } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -20,25 +14,29 @@ const leadershipTeam = [
     name: "Mr. Chris A. Adeniyi, FNIM, FCTI, FCA",
     role: "Head of School",
     description: "Chris Adeniyi is the visionary behind Metromedia Business School and a distinguished accountant and tax expert. As Managing Partner of Adeniyi Christopher & Co., he brings decades of experience in accounting, taxation, and strategic leadership, guiding business owners and executives toward sound financial decisions.",
-    image: chrisAdeniyi,
+    image: getCloudinaryUrl(IMAGES.TEAM.CHRIS),
+
   },
   {
     name: "Mr. Ademola O. Adeniyi, B.Sc., ACIPM",
     role: "Director of Programmes",
     description: "Acting Director General. Graduate of Industrial Relations and Personnel management. An experienced Human Resource professional with a demonstrated history of working in the financial service industry. HR generalist skills, including but not limited to the areas of employee relations, compensation, training and development, staffing and workforce planning also skilled in financial analysis, Operations Management, Leadership, Strategic Planning, Change Management, Performance Management, Project management, and Product Management.",
-    image: ademolaAdeniyi,
+    image: getCloudinaryUrl(IMAGES.TEAM.ADEMOLA),
+
   },
   {
     name: "Mrs. Banke Odelusi",
     role: "Head of Marketing",
     description: "A results driven marketing specialist with a strong record in client engagement and brand growth, leading the school's market positioning and outreach.",
-    image: team4,
+    image: getCloudinaryUrl(IMAGES.STYLISH_OFFICE),
+
   },
   {
     name: "Mr. Kehinde Olayinka Adebayo",
     role: "Head of Finance and Accounts",
     description: "A finance expert with proven experience in budget management and resource optimisation, ensuring financial sustainability and operational efficiency.",
-    image: kehindeAdebayo,
+    image: getCloudinaryUrl(IMAGES.TEAM.KEHINDE_ADEBAYO),
+
   },
 ];
 
@@ -46,101 +44,107 @@ const facultyMembers = [
   {
     name: "Adefisayo Awogbade, M.Phil, FCTI, FCA",
     description: "A former Registrar and Chief Executive of the Chartered Institute of Taxation of Nigeria, Dr. Awogbade is a highly respected accountant and tax expert. He brings deep regulatory, governance, and tax management insight, helping business leaders and organisations navigate compliance, strategy, and sustainable financial growth.",
-    image: adefisayoAwogbade,
+    image: getCloudinaryUrl(IMAGES.TEAM.ADEFISAYO),
   },
   {
     name: "Rev. Tunde Ojo",
     description: "Rev. Ojo is a seasoned branding and communication consultant, entrepreneur, and leadership coach with over 30 years of experience. As Founder and CEO of Touchstone Limited, he has advised organisations across finance, FMCG, and the nonprofit sector, helping leaders build strong brands, influence behaviour, and drive long term impact.",
-    image: team4,
+    image: getCloudinaryUrl(IMAGES.STYLISH_OFFICE),
   },
   {
     name: "Mr. Tunde Lawanson",
     description: "Tunde Lawanson is Head of Marketing and Corporate Communications at First HoldCo Plc, with nearly three decades of experience spanning media, banking, insurance, and integrated marketing communications. He brings practical expertise in brand management, reputation strategy, and executive communication for organisations operating in complex markets.",
-    image: team4,
+    image: getCloudinaryUrl(IMAGES.STYLISH_OFFICE),
   },
   {
     name: "Mrs. Edith Udeagu",
     description: "An IT and management consultant, Mrs. Udeagu is a former Executive Secretary of the Nigeria Internet Registration Association and a retired Central Bank of Nigeria professional. With strong expertise in IT security and digital governance, she equips leaders and business owners to manage technology risks and digital transformation effectively.",
-    image: team4,
+    image: getCloudinaryUrl(IMAGES.STYLISH_OFFICE),
   },
   {
     name: "Mr. Adekunle Joseph Omodunni, ACA",
     description: "Adekunle Omodunni is a Chartered Accountant and educator with a first class degree in Accounting. Passionate about teaching, he focuses on building strong financial foundations for students, entrepreneurs, and young professionals, helping them understand accounting beyond theory and apply it confidently in business decision making.",
-    image: team4,
+    image: getCloudinaryUrl(IMAGES.STYLISH_OFFICE),
   },
   {
     name: "Dr. Taiwo Sonubi, FCA",
     description: "Dr. Sonubi is a highly experienced professional accountant with over 30 years of leadership experience across multiple management levels. He brings real world insight into financial control, governance, and strategic decision making for executives and growing organisations.",
-    image: team4,
+    image: getCloudinaryUrl(IMAGES.STYLISH_OFFICE),
   },
   {
     name: "Mrs. Ifeoma Patience Adeniyi, FCIPM",
     description: "A leading professional in human resource management, corporate governance, and compliance, Mrs. Adeniyi serves as Vice President HR and Chief Compliance Officer at SMADAC Securities Limited. Her expertise supports organisations and family owned businesses in building strong people systems, ethical leadership, and effective governance structures.",
-    image: team4,
+    image: getCloudinaryUrl(IMAGES.STYLISH_OFFICE),
   },
   {
     name: "Mr. Steve Olayinka",
     description: "Steve Olayinka is a seasoned management professional with over 20 years of leadership experience across Nigeria's service and manufacturing sectors. A former General Manager at Seven Up Bottling Company Plc, he facilitates practical learning in leadership, sales, change management, and organisational effectiveness for executives and entrepreneurs.",
-    image: team4,
+    image: getCloudinaryUrl(IMAGES.STYLISH_OFFICE),
   },
   {
     name: "Mrs. Edith Eziukwu Udeagu",
     description: "Mrs. Udeagu is a respected ICT leader with close to 30 years of experience in national financial and digital systems. A former Acting Deputy Director at the Central Bank of Nigeria, she brings board level insight into technology governance, cybersecurity, and digital strategy for senior leaders navigating today's tech driven economy.",
-    image: team4,
+    image: getCloudinaryUrl(IMAGES.STYLISH_OFFICE),
   },
   {
     name: "Mr. Abiodun Adewusi, FCA",
     description: "Abiodun Adewusi is a finance and operations executive with nearly three decades of cross sector experience spanning banking, telecoms, oil and gas, manufacturing, and public sector consulting. He is known for strategic financial management, business turnaround, and revenue optimisation for organisations and government institutions.",
-    image: team4,
+    image: getCloudinaryUrl(IMAGES.STYLISH_OFFICE),
   },
   {
     name: "Dr. Adedoyin Talabi, FNCS, FITD, Ph.D",
     description: "Dr. Talabi is a cybersecurity scholar and management consultant specialising in risk management, digital identity, and data protection. With strong academic and industry experience, he helps organisations and leaders strengthen cybersecurity governance and manage technology related risks in an increasingly digital business environment.",
-    image: adedoyinTalabi,
+    image: getCloudinaryUrl(IMAGES.TEAM.ADEDOYIN),
   },
   {
     name: "Mr. 'Wumi Adeniyi, FCIB",
     description: "Adewumi Adeniyi is a seasoned banker and compliance expert with over 30 years of experience in banking operations, risk management, and anti money laundering. His practical leadership experience supports organisations in strengthening controls, governance, and operational discipline.",
-    image: team4,
+    image: getCloudinaryUrl(IMAGES.STYLISH_OFFICE),
   },
   {
     name: "Rev. Myke A. Ola, Ph.D, FCA",
     description: "Rev. Myke Ola is a former Assistant General Manager at FirstBank of Nigeria with deep experience across core banking functions. As a chartered accountant and consultant, he advises businesses, SMEs, and family owned enterprises on financial discipline, risk management, restructuring, and sustainable growth.",
-    image: team4,
+    image: getCloudinaryUrl(IMAGES.STYLISH_OFFICE),
   },
   {
     name: "Hon. Dr. Kehinde Sogunle, FCA",
     description: "Dr. Anthony Kehinde Sogunle is a seasoned management consultant and transformational leader with over three decades of experience across public governance, enterprise development, and financial consulting. Currently Chief Solutions Architect at LEAD Resources Nigeria, he designs solutions that drive institutional growth, digital transformation, and community impact. He began his career with Deloitte and Touché and Ernst & Young, later serving the Ogun State Government as Director General, Bureau of Management and Budget, and Honourable Commissioner for Finance, where he led major fiscal reforms. Widely respected for his integrity and strategic foresight, he continues advancing Nigeria's development through advisory, innovation consulting.",
-    image: kehindeSogunle,
+    image: getCloudinaryUrl(IMAGES.TEAM.KEHINDE_SOGUNLE),
   },
   {
     name: "Gbolahan Bilewu, D.G.",
     description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
-    image: team4,
+    image: getCloudinaryUrl(IMAGES.STYLISH_OFFICE),
   },
 ];
+
 
 const advisoryBoardMembers = [
   {
     name: "Adefisayo Awogbade, M.Phil, FCTI, FCA",
-    image: adefisayoAwogbade,
+    image: getCloudinaryUrl(IMAGES.TEAM.ADEFISAYO),
+
   },
   {
     name: "Mrs. Lucy Nworah",
-    image: team4,
+    image: getCloudinaryUrl(IMAGES.STYLISH_OFFICE),
+
   },
   {
     name: "Dr. Adedoyin Talabi, FNCS, FITD, Ph.D",
-    image: adedoyinTalabi,
+    image: getCloudinaryUrl(IMAGES.TEAM.ADEDOYIN),
+
   },
 
   {
     name: "Mr. Ademola O. Adeniyi, B.Sc., ACIPM",
-    image: ademolaAdeniyi,
+    image: getCloudinaryUrl(IMAGES.TEAM.ADEMOLA),
+
   },
   {
     name: "Amb Wale Ojo Lanre",
-    image: team4,
+    image: getCloudinaryUrl(IMAGES.STYLISH_OFFICE),
+
   },
 ];
 
@@ -155,7 +159,8 @@ const About = () => {
       {/* About MMBS Section with Background */}
       <section
         className="py-20 bg-cover bg-center relative"
-        style={{ backgroundImage: `url(${aboutMMBSImage})` }}
+        style={{ backgroundImage: `url(${getCloudinaryUrl(IMAGES.ABOUT_MMBS)})` }}
+
       >
         <div className="absolute inset-0 bg-black/40"></div>
         <div className="container relative z-10">

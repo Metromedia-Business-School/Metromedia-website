@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import logo from "@/assets/images/logo.webp";
+import { getCloudinaryUrl, IMAGES } from "@/lib/cloudinary";
+
 
 const navLinks = [
   { name: "Home", href: "/" },
@@ -38,7 +39,8 @@ export const Header = () => {
             {/* Logo */}
             <Link to="/" className="flex items-center">
               <img
-                src={logo}
+                src={getCloudinaryUrl(IMAGES.LOGO)}
+
                 alt="Metromedia Business School"
                 className="h-10 sm:h-12 md:h-14 lg:h-16 w-auto object-contain"
                 style={{ backgroundColor: "transparent" }}

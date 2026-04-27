@@ -1,5 +1,5 @@
-import event1 from "@/assets/images/event-1.webp";
-import event2 from "@/assets/images/event-2.webp";
+import { getCloudinaryUrl, IMAGES } from "@/lib/cloudinary";
+
 
 export interface ContentBlock {
     type: "paragraph" | "image-pair";
@@ -28,7 +28,7 @@ export const newsArticles: NewsArticle[] = [
         category: "Webinar",
         description:
             "A webinar training on effective written communication skills.",
-        heroImage: event1,
+        heroImage: getCloudinaryUrl(IMAGES.EVENTS.EVENT_1),
         body: [
             {
                 type: "paragraph",
@@ -41,8 +41,8 @@ export const newsArticles: NewsArticle[] = [
             {
                 type: "image-pair",
                 images: [
-                    { src: event1, alt: "Webinar session on written communication" },
-                    { src: event2, alt: "Participants engaging in writing exercises" },
+                    { src: getCloudinaryUrl(IMAGES.EVENTS.EVENT_1), alt: "Webinar session on written communication" },
+                    { src: getCloudinaryUrl(IMAGES.EVENTS.EVENT_2), alt: "Participants engaging in writing exercises" },
                 ],
             },
             {
@@ -62,7 +62,7 @@ export const newsArticles: NewsArticle[] = [
         category: "Training",
         description:
             "A webinar training on effective written communication skills.",
-        heroImage: event1,
+        heroImage: getCloudinaryUrl(IMAGES.EVENTS.EVENT_1),
         body: [
             {
                 type: "paragraph",
@@ -75,8 +75,8 @@ export const newsArticles: NewsArticle[] = [
             {
                 type: "image-pair",
                 images: [
-                    { src: event1, alt: "Training session on communication skills" },
-                    { src: event2, alt: "Group discussion during the training" },
+                    { src: getCloudinaryUrl(IMAGES.EVENTS.EVENT_1), alt: "Training session on communication skills" },
+                    { src: getCloudinaryUrl(IMAGES.EVENTS.EVENT_2), alt: "Group discussion during the training" },
                 ],
             },
             {
@@ -96,7 +96,7 @@ export const newsArticles: NewsArticle[] = [
         category: "Webinar",
         description:
             "A webinar training on handling customers professionally.",
-        heroImage: event2,
+        heroImage: getCloudinaryUrl(IMAGES.EVENTS.EVENT_2),
         body: [
             {
                 type: "paragraph",
@@ -109,8 +109,8 @@ export const newsArticles: NewsArticle[] = [
             {
                 type: "image-pair",
                 images: [
-                    { src: event2, alt: "Customer service training session" },
-                    { src: event1, alt: "Role-play exercise during the webinar" },
+                    { src: getCloudinaryUrl(IMAGES.EVENTS.EVENT_2), alt: "Customer service training session" },
+                    { src: getCloudinaryUrl(IMAGES.EVENTS.EVENT_1), alt: "Role-play exercise during the webinar" },
                 ],
             },
             {
@@ -130,7 +130,7 @@ export const newsArticles: NewsArticle[] = [
         category: "Workshop",
         description:
             "An interactive workshop exploring adaptive leadership strategies for volatile business environments.",
-        heroImage: event1,
+        heroImage: getCloudinaryUrl(IMAGES.EVENTS.EVENT_1),
         body: [
             {
                 type: "paragraph",
@@ -143,8 +143,8 @@ export const newsArticles: NewsArticle[] = [
             {
                 type: "image-pair",
                 images: [
-                    { src: event1, alt: "Workshop on adaptive leadership" },
-                    { src: event2, alt: "Participants in breakout discussions" },
+                    { src: getCloudinaryUrl(IMAGES.EVENTS.EVENT_1), alt: "Workshop on adaptive leadership" },
+                    { src: getCloudinaryUrl(IMAGES.EVENTS.EVENT_2), alt: "Participants in breakout discussions" },
                 ],
             },
             {
@@ -164,7 +164,7 @@ export const newsArticles: NewsArticle[] = [
         category: "Training",
         description:
             "A comprehensive training on digital marketing strategies for business growth and brand visibility.",
-        heroImage: event1,
+        heroImage: getCloudinaryUrl(IMAGES.EVENTS.EVENT_1),
         body: [
             {
                 type: "paragraph",
@@ -177,8 +177,8 @@ export const newsArticles: NewsArticle[] = [
             {
                 type: "image-pair",
                 images: [
-                    { src: event2, alt: "Digital marketing training session" },
-                    { src: event1, alt: "Participants learning about SEO strategies" },
+                    { src: getCloudinaryUrl(IMAGES.EVENTS.EVENT_2), alt: "Digital marketing training session" },
+                    { src: getCloudinaryUrl(IMAGES.EVENTS.EVENT_1), alt: "Participants learning about SEO strategies" },
                 ],
             },
             {
@@ -198,7 +198,7 @@ export const newsArticles: NewsArticle[] = [
         category: "Seminar",
         description:
             "A seminar on financial literacy and management practices for entrepreneurs and small business owners.",
-        heroImage: event2,
+        heroImage: getCloudinaryUrl(IMAGES.EVENTS.EVENT_2),
         body: [
             {
                 type: "paragraph",
@@ -211,8 +211,8 @@ export const newsArticles: NewsArticle[] = [
             {
                 type: "image-pair",
                 images: [
-                    { src: event1, alt: "Financial management seminar" },
-                    { src: event2, alt: "Entrepreneurs discussing financial strategies" },
+                    { src: getCloudinaryUrl(IMAGES.EVENTS.EVENT_1), alt: "Financial management seminar" },
+                    { src: getCloudinaryUrl(IMAGES.EVENTS.EVENT_2), alt: "Entrepreneurs discussing financial strategies" },
                 ],
             },
             {

@@ -2,8 +2,8 @@ import { Link } from "react-router-dom";
 import { Phone, Mail, MapPin, Facebook, Twitter, Instagram, Linkedin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import logo from "@/assets/images/logo.webp";
-import ctaBg from "@/assets/images/cta-bg.webp";
+import { getCloudinaryUrl, IMAGES } from "@/lib/cloudinary";
+
 import { useState } from "react";
 
 export const Footer = () => {
@@ -18,7 +18,8 @@ export const Footer = () => {
       {/* CTA Section */}
       <section
         className="relative py-20 bg-cover bg-center"
-        style={{ backgroundImage: `url(${ctaBg})` }}
+        style={{ backgroundImage: `url(${getCloudinaryUrl(IMAGES.CTA_BG)})` }}
+
       >
         <div className="container relative z-10 text-center">
           <h2 className="font-heading text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">
@@ -54,7 +55,8 @@ export const Footer = () => {
             <div>
               <Link to="/" className="flex items-center mb-4">
                 <img
-                  src={logo}
+                  src={getCloudinaryUrl(IMAGES.LOGO)}
+
                   alt="Metromedia Business School"
                   className="h-10 sm:h-12 md:h-14 lg:h-20 w-auto object-contain"
                   loading="lazy"

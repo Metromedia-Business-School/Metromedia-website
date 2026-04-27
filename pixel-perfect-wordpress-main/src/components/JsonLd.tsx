@@ -6,7 +6,8 @@ const organizationSchema = {
     name: "Metromedia Business School",
     alternateName: "MMBS",
     url: "https://mmbs.com.ng",
-    logo: "https://mmbs.com.ng/assets/images/logo.webp",
+    logo: "https://res.cloudinary.com/dxvcefhgg/image/upload/f_auto,q_auto/mmbs/logo",
+
     description:
         "Metromedia Business School offers executive training and professional development programmes in Lagos, Nigeria.",
     address: {
@@ -65,7 +66,8 @@ export const ArticleJsonLd = ({
         publisher: {
             "@type": "Organization",
             name: "Metromedia Business School",
-            logo: { "@type": "ImageObject", url: "https://mmbs.com.ng/assets/images/logo.webp" },
+            logo: { "@type": "ImageObject", url: "https://res.cloudinary.com/dxvcefhgg/image/upload/f_auto,q_auto/mmbs/logo" },
+
         },
     };
 
