@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "prepare": "husky"
+    "prepare": "husky",
+    "upload:images": "node scripts/upload-to-cloudinary.js"
   },
   "lint-staged": {
     "*.{ts,tsx}": [

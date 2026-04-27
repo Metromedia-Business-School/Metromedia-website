@@ -54,10 +54,18 @@ async function uploadImages() {
     // Skip if it's a directory
     if (fs.statSync(filePath).isDirectory()) continue;
     
-    // Only upload webp or common image formats
-    if (!file.match(/\.(webp|jpg|jpeg|png)$/i)) continue;
+    // Only upload common image formats
+    if (!file.match(/\.(webp|jpg|jpeg|png|svg)$/i)) continue;
 
-    let publicId = imageMapping[file] || file.split('.')[0].replace(/\s+/g, '_');
+    // Use path.parse to get the name without extension (handles multiple dots correctly)
+    const fileNameWithoutExt = path.parse(file).name.trim();
+    
+    // Check mapping first, then fallback to normalized filename
+    let publicId = imageMapping[file] || 
+                   imageMapping[file.trim()] ||
+                   imageMapping[fileNameWithoutExt + '.webp'] || 
+                   imageMapping[fileNameWithoutExt + '.jpg'] || 
+                   fileNameWithoutExt.replace(/\s+/g, '_').replace(/\./g, '_');
     
     try {
       console.log(`Uploading ${file} as ${CLOUDINARY_FOLDER}/${publicId}...`);

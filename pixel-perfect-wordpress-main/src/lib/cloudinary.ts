@@ -20,9 +20,14 @@ export type ImageTransformations = {
  * Generates a Cloudinary URL for a given public ID and optional transformations
  */
 export const getCloudinaryUrl = (
-  publicId: string,
+  publicId: string | undefined | null,
   transformations: ImageTransformations = {}
 ): string => {
+  if (!publicId) {
+    console.warn("getCloudinaryUrl called with null/undefined publicId");
+    return "/placeholder.svg";
+  }
+
   if (publicId.startsWith("http")) return publicId;
 
   const {
@@ -45,9 +50,11 @@ export const getCloudinaryUrl = (
 
   const transformationString = parts.length > 0 ? parts.join(",") + "/" : "";
   
-  // Clean up the publicId - remove folder if it's already there or handle as needed
-  // We assume publicId is something like "mmbs/logo"
-  return `${BASE_URL}/${transformationString}${publicId}`;
+  // Clean up the cloud name to ensure no quotes
+  const cleanCloudName = CLOUD_NAME.replace(/['"]/g, "");
+  const baseUrl = `https://res.cloudinary.com/${cleanCloudName}/image/upload`;
+  
+  return `${baseUrl}/${transformationString}${publicId}`;
 };
 
 /**
