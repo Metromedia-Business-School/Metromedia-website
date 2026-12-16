@@ -47,8 +47,8 @@ export function AdminSidebar({
     <div className="flex h-full flex-col justify-between p-4">
       <div className="space-y-6">
         <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-          <div className="flex items-center">
-            <img src={logoImg} alt="Metromedia Business School" className="h-8 w-auto object-contain" />
+          <div className="flex w-full items-center">
+            <img src={logoImg} alt="Metromedia Business School" className="h-auto max-h-14 w-full object-contain object-left" />
           </div>
           <button
             type="button"
