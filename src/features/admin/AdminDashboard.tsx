@@ -4,6 +4,9 @@ import { AdminLogin } from "./AdminLogin";
 import { AdminSidebar, type AdminTab } from "./AdminSidebar";
 import { ImageManager } from "./ImageManager";
 import { NewsManager } from "./NewsManager";
+import { LeadershipManager } from "./LeadershipManager";
+import { FacultyManager } from "./FacultyManager";
+import { BannerManager } from "./BannerManager";
 
 export function AdminDashboard() {
   const [tab, setTab] = useState<AdminTab>("overview");
@@ -100,6 +103,9 @@ export function AdminDashboard() {
 
           {tab === "images" && <ImageManager />}
           {tab === "news" && <NewsManager />}
+          {tab === "leadership" && <LeadershipManager />}
+          {tab === "faculty" && <FacultyManager />}
+          {tab === "banner" && <BannerManager />}
         </div>
       </main>
     </div>

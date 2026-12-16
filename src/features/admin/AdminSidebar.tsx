@@ -3,6 +3,9 @@ import {
   LayoutDashboard,
   Image as ImageIcon,
   Newspaper,
+  Users,
+  GraduationCap,
+  Megaphone,
   LogOut,
   Menu,
   X,
@@ -10,7 +13,7 @@ import {
 } from "lucide-react";
 import logoImg from "@/assets/images/logo.webp";
 
-export type AdminTab = "overview" | "images" | "news";
+export type AdminTab = "overview" | "images" | "news" | "leadership" | "faculty" | "banner";
 
 interface AdminSidebarProps {
   activeTab: AdminTab;
@@ -23,7 +26,10 @@ interface AdminSidebarProps {
 const NAV_ITEMS: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "images", label: "Site Images", icon: ImageIcon },
-  { id: "news", label: "News Articles", icon: Newspaper },
+  { id: "news", label: "News", icon: Newspaper },
+  { id: "leadership", label: "Leadership", icon: Users },
+  { id: "faculty", label: "Faculty", icon: GraduationCap },
+  { id: "banner", label: "Banner", icon: Megaphone },
 ];
 
 export function AdminSidebar({
