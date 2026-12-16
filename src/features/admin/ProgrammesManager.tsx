@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import {
   deleteProgramme,
   listProgrammes,
@@ -6,8 +7,18 @@ import {
   type ProgrammeRecord,
 } from "@/services/programmes.service";
 
+const FALLBACK_PROGRAMMES: ProgrammeRecord[] = [
+  { id: "p1", title: "Management Development Programme (MDP)", subtitle: "For senior executives, directors, and business leaders", description: "", duration: "Short term executive format", delivery: "In person, hybrid, or executive sessions", certification: "Certificate of Completion", ideal_for: "CEOs, senior managers, founders" },
+  { id: "p2", title: "Management Skills Programme (MSP)", subtitle: "For middle level managers and growth focused entrepreneurs", description: "", duration: "Modular short course", delivery: "Classroom, hybrid, or weekend format", certification: "Certificate of Completion", ideal_for: "Middle managers, unit heads, supervisors" },
+  { id: "p3", title: "Business Skills Programme (BSP)", subtitle: "For young professionals and small business owners", description: "", duration: "Short term foundational programme", delivery: "In person or blended learning", certification: "Certificate of Completion", ideal_for: "Early career professionals, freelancers" },
+  { id: "p4", title: "Executive and Corporate Training", subtitle: "Customized Training Programmes", description: "", duration: "Short term training", delivery: "On site, off site, or hybrid", certification: "Certificate of Completion", ideal_for: "Private & public organisations" },
+  { id: "p5", title: "Executive Masterclasses", subtitle: "Fast track insights for senior leaders", description: "", duration: "1–3 days", delivery: "In person or hybrid", certification: "Certificate of Participation", ideal_for: "Senior executives & business owners" },
+  { id: "p6", title: "Premium Webinars", subtitle: "Learn anytime, anywhere", description: "", duration: "60–90 minutes", delivery: "Online, live with Q&A", certification: "Certificate of Participation", ideal_for: "Busy executives & managers" },
+];
+
 export function ProgrammesManager() {
-  const [items, setItems] = useState<ProgrammeRecord[]>([]);
+  const [items, setItems] = useState<ProgrammeRecord[]>(FALLBACK_PROGRAMMES);
+  const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [description, setDescription] = useState("");
@@ -19,15 +30,27 @@ export function ProgrammesManager() {
 
   const refresh = async () => {
     try {
-      setItems(await listProgrammes());
-    } catch (err) {
-      setStatus(err instanceof Error ? err.message : "Failed to load programmes");
+      const data = await listProgrammes();
+      if (data.length > 0) setItems(data);
+    } catch {
+      // Keep fallback list when Supabase is not yet connected
     }
   };
 
   useEffect(() => {
     refresh();
   }, []);
+
+  const openForm = (prog?: ProgrammeRecord) => {
+    setTitle(prog?.title ?? "");
+    setSubtitle(prog?.subtitle ?? "");
+    setDescription(prog?.description ?? "");
+    setDuration(prog?.duration ?? "");
+    setDelivery(prog?.delivery ?? "");
+    setCertification(prog?.certification ?? "");
+    setIdealFor(prog?.ideal_for ?? "");
+    setEditing(true);
+  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,13 +66,7 @@ export function ProgrammesManager() {
         certification,
         ideal_for: idealFor,
       });
-      setTitle("");
-      setSubtitle("");
-      setDescription("");
-      setDuration("");
-      setDelivery("");
-      setCertification("");
-      setIdealFor("");
+      setEditing(false);
       setStatus("Programme saved.");
       await refresh();
     } catch (err) {
@@ -60,101 +77,147 @@ export function ProgrammesManager() {
   const handleDelete = async (id: string) => {
     try {
       await deleteProgramme(id);
-      await refresh();
+      setItems((prev) => prev.filter((p) => p.id !== id));
     } catch (err) {
       setStatus(err instanceof Error ? err.message : "Delete failed");
     }
   };
 
-  return (
-    <section className="space-y-6 rounded-lg border bg-card p-6">
-      <div>
-        <h2 className="text-xl font-semibold">Programmes</h2>
-        <p className="text-sm text-muted-foreground">
-          Manage MDP, MSP, BSP, Executive Training, Masterclasses, and Webinars.
-        </p>
-      </div>
-
-      <form onSubmit={handleSave} className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <input
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Programme title (e.g. Management Development Programme (MDP))"
-            className="rounded-md border px-3 py-2 text-sm"
-            required
-          />
-          <input
-            type="text"
-            value={subtitle}
-            onChange={(e) => setSubtitle(e.target.value)}
-            placeholder="Subtitle (e.g. For senior executives...)"
-            className="rounded-md border px-3 py-2 text-sm"
-          />
-          <input
-            type="text"
-            value={duration}
-            onChange={(e) => setDuration(e.target.value)}
-            placeholder="Duration"
-            className="rounded-md border px-3 py-2 text-sm"
-          />
-          <input
-            type="text"
-            value={delivery}
-            onChange={(e) => setDelivery(e.target.value)}
-            placeholder="Delivery format"
-            className="rounded-md border px-3 py-2 text-sm"
-          />
-          <input
-            type="text"
-            value={certification}
-            onChange={(e) => setCertification(e.target.value)}
-            placeholder="Certification"
-            className="rounded-md border px-3 py-2 text-sm"
-          />
-          <input
-            type="text"
-            value={idealFor}
-            onChange={(e) => setIdealFor(e.target.value)}
-            placeholder="Ideal for"
-            className="rounded-md border px-3 py-2 text-sm"
-          />
+  if (editing) {
+    return (
+      <section className="space-y-6 rounded-lg border bg-card p-6">
+        <div className="flex items-center justify-between border-b pb-4">
+          <h2 className="text-lg font-semibold">Programme Details</h2>
+          <button
+            type="button"
+            onClick={() => setEditing(false)}
+            className="rounded-md border px-3 py-1.5 text-xs font-medium"
+          >
+            Cancel
+          </button>
         </div>
-        <textarea
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          placeholder="Programme description"
-          rows={3}
-          className="w-full rounded-md border px-3 py-2 text-sm"
-        />
+
+        <form onSubmit={handleSave} className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Programme title"
+              className="rounded-md border px-3 py-2 text-sm"
+              required
+            />
+            <input
+              type="text"
+              value={subtitle}
+              onChange={(e) => setSubtitle(e.target.value)}
+              placeholder="Subtitle"
+              className="rounded-md border px-3 py-2 text-sm"
+            />
+            <input
+              type="text"
+              value={duration}
+              onChange={(e) => setDuration(e.target.value)}
+              placeholder="Duration"
+              className="rounded-md border px-3 py-2 text-sm"
+            />
+            <input
+              type="text"
+              value={delivery}
+              onChange={(e) => setDelivery(e.target.value)}
+              placeholder="Delivery format"
+              className="rounded-md border px-3 py-2 text-sm"
+            />
+            <input
+              type="text"
+              value={certification}
+              onChange={(e) => setCertification(e.target.value)}
+              placeholder="Certification"
+              className="rounded-md border px-3 py-2 text-sm"
+            />
+            <input
+              type="text"
+              value={idealFor}
+              onChange={(e) => setIdealFor(e.target.value)}
+              placeholder="Ideal for"
+              className="rounded-md border px-3 py-2 text-sm"
+            />
+          </div>
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Programme description"
+            rows={4}
+            className="w-full rounded-md border px-3 py-2 text-sm"
+          />
+          <button
+            type="submit"
+            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+          >
+            Save Programme
+          </button>
+        </form>
+      </section>
+    );
+  }
+
+  return (
+    <section className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-semibold">Programmes</h2>
+          <p className="text-sm text-muted-foreground">
+            Manage MDP, MSP, BSP, Executive Training, Masterclasses, and Webinars.
+          </p>
+        </div>
         <button
-          type="submit"
-          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+          type="button"
+          onClick={() => openForm()}
+          className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
         >
-          Save Programme
+          <Plus size={16} />
+          <span>Add New Programme</span>
         </button>
-      </form>
+      </div>
 
       {status && <p className="text-sm text-muted-foreground">{status}</p>}
 
-      <ul className="divide-y">
+      <div className="grid gap-4 sm:grid-cols-2">
         {items.map((prog) => (
-          <li key={prog.id} className="flex items-center justify-between py-3">
+          <div
+            key={prog.id}
+            className="flex flex-col justify-between rounded-lg border bg-card p-5"
+          >
             <div>
-              <div className="font-medium">{prog.title}</div>
-              <div className="text-xs text-muted-foreground">{prog.subtitle}</div>
+              <div className="font-semibold">{prog.title}</div>
+              <div className="mt-0.5 text-xs text-muted-foreground">
+                {prog.subtitle}
+              </div>
+              <div className="mt-2 text-xs text-muted-foreground">
+                {prog.duration} · {prog.delivery}
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => handleDelete(prog.id)}
-              className="text-xs font-medium text-red-600 hover:underline"
-            >
-              Delete
-            </button>
-          </li>
+            <div className="mt-4 flex items-center gap-3 border-t pt-3">
+              <button
+                type="button"
+                onClick={() => openForm(prog)}
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+              >
+                <Pencil size={12} />
+                <span>Edit Programme</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDelete(prog.id)}
+                className="rounded p-1 text-red-600 hover:bg-red-50"
+                title="Delete"
+              >
+                <Trash2 size={14} />
+              </button>
+            </div>
+          </div>
         ))}
-      </ul>
+      </div>
     </section>
   );
 }

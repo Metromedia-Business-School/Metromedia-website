@@ -10,7 +10,8 @@ export function BannerManager() {
     "Admissions For January 2026 Cohort Is Ongoing. Apply Now!"
   );
   const [applyUrl, setApplyUrl] = useState("https://mmbs.com.ng/contact");
-  const [status, setStatus] = useState("");
+  const [bannerStatus, setBannerStatus] = useState("");
+  const [applyStatus, setApplyStatus] = useState("");
 
   useEffect(() => {
     getBannerSettings().then((data) => {
@@ -20,73 +21,112 @@ export function BannerManager() {
     });
   }, []);
 
-  const handleSave = async (e: React.FormEvent) => {
+  const handleSaveBanner = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatus("Saving...");
+    setBannerStatus("Saving...");
     try {
       await saveBannerSettings({ enabled, text, apply_url: applyUrl });
-      setStatus("Banner & Apply Now link saved.");
+      setBannerStatus("Banner settings saved.");
     } catch (err) {
-      setStatus(err instanceof Error ? err.message : "Save failed");
+      setBannerStatus(err instanceof Error ? err.message : "Save failed");
+    }
+  };
+
+  const handleSaveApplyUrl = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setApplyStatus("Saving...");
+    try {
+      await saveBannerSettings({ enabled, text, apply_url: applyUrl });
+      setApplyStatus("Apply Now link saved.");
+    } catch (err) {
+      setApplyStatus(err instanceof Error ? err.message : "Save failed");
     }
   };
 
   return (
-    <section className="space-y-6 rounded-lg border bg-card p-6">
-      <div>
-        <h2 className="text-xl font-semibold">Announcement Banner</h2>
-        <p className="text-sm text-muted-foreground">
-          Toggle the top announcement banner on or off and edit its message.
-        </p>
-      </div>
-
-      <form onSubmit={handleSave} className="space-y-4">
-        <label className="flex items-center gap-3 text-sm font-medium">
-          <input
-            type="checkbox"
-            checked={enabled}
-            onChange={(e) => setEnabled(e.target.checked)}
-            className="h-4 w-4"
-          />
-          <span>Show announcement banner on website</span>
-        </label>
-
+    <div className="space-y-6">
+      {/* 1. Announcement Banner Card */}
+      <section className="space-y-5 rounded-lg border bg-card p-6">
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Banner Text
-          </label>
-          <input
-            type="text"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            className="mt-1.5 w-full rounded-md border px-3 py-2 text-sm"
-            required
-          />
+          <h2 className="text-xl font-semibold">Announcement Banner</h2>
+          <p className="text-sm text-muted-foreground">
+            Toggle the top announcement banner on or off and edit its message.
+          </p>
         </div>
 
-        <div>
-          <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Apply Now Link URL
+        <form onSubmit={handleSaveBanner} className="space-y-4">
+          <label className="flex items-center gap-3 text-sm font-medium">
+            <input
+              type="checkbox"
+              checked={enabled}
+              onChange={(e) => setEnabled(e.target.checked)}
+              className="h-4 w-4"
+            />
+            <span>Show announcement banner on website</span>
           </label>
-          <input
-            type="url"
-            value={applyUrl}
-            onChange={(e) => setApplyUrl(e.target.value)}
-            placeholder="https://mmbs.com.ng/contact"
-            className="mt-1.5 w-full rounded-md border px-3 py-2 text-sm"
-            required
-          />
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Banner Text
+            </label>
+            <input
+              type="text"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              className="mt-1.5 w-full rounded-md border px-3 py-2 text-sm"
+              required
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+          >
+            Save Banner
+          </button>
+        </form>
+
+        {bannerStatus && (
+          <p className="text-sm text-muted-foreground">{bannerStatus}</p>
+        )}
+      </section>
+
+      {/* 2. Separate Apply Now Link Card */}
+      <section className="space-y-5 rounded-lg border bg-card p-6">
+        <div>
+          <h2 className="text-xl font-semibold">Apply Now Link</h2>
+          <p className="text-sm text-muted-foreground">
+            Set the destination URL for Apply Now buttons across the website.
+          </p>
         </div>
 
-        <button
-          type="submit"
-          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
-        >
-          Save Banner
-        </button>
-      </form>
+        <form onSubmit={handleSaveApplyUrl} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Apply Now URL
+            </label>
+            <input
+              type="url"
+              value={applyUrl}
+              onChange={(e) => setApplyUrl(e.target.value)}
+              placeholder="https://mmbs.com.ng/contact"
+              className="mt-1.5 w-full rounded-md border px-3 py-2 text-sm"
+              required
+            />
+          </div>
 
-      {status && <p className="text-sm text-muted-foreground">{status}</p>}
-    </section>
+          <button
+            type="submit"
+            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+          >
+            Save Apply Link
+          </button>
+        </form>
+
+        {applyStatus && (
+          <p className="text-sm text-muted-foreground">{applyStatus}</p>
+        )}
+      </section>
+    </div>
   );
 }
