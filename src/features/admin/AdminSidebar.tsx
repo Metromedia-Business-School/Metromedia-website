@@ -6,6 +6,7 @@ import {
   Users,
   GraduationCap,
   Megaphone,
+  BookOpen,
   LogOut,
   Menu,
   X,
@@ -13,7 +14,7 @@ import {
 } from "lucide-react";
 import logoImg from "@/assets/images/logo.webp";
 
-export type AdminTab = "overview" | "images" | "news" | "leadership" | "faculty" | "banner";
+export type AdminTab = "overview" | "images" | "news" | "leadership" | "faculty" | "programmes" | "banner";
 
 interface AdminSidebarProps {
   activeTab: AdminTab;
@@ -29,6 +30,7 @@ const NAV_ITEMS: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[]
   { id: "news", label: "News", icon: Newspaper },
   { id: "leadership", label: "Leadership", icon: Users },
   { id: "faculty", label: "Faculty", icon: GraduationCap },
+  { id: "programmes", label: "Programmes", icon: BookOpen },
   { id: "banner", label: "Banner", icon: Megaphone },
 ];
 

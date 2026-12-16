@@ -6,6 +6,7 @@ import { ImageManager } from "./ImageManager";
 import { NewsManager } from "./NewsManager";
 import { LeadershipManager } from "./LeadershipManager";
 import { FacultyManager } from "./FacultyManager";
+import { ProgrammesManager } from "./ProgrammesManager";
 import { BannerManager } from "./BannerManager";
 
 export function AdminDashboard() {
@@ -105,6 +106,7 @@ export function AdminDashboard() {
           {tab === "news" && <NewsManager />}
           {tab === "leadership" && <LeadershipManager />}
           {tab === "faculty" && <FacultyManager />}
+          {tab === "programmes" && <ProgrammesManager />}
           {tab === "banner" && <BannerManager />}
         </div>
       </main>
