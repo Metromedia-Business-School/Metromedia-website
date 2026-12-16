@@ -152,6 +152,7 @@ export function NewsManager() {
                 required
               />
             </div>
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-semibold uppercase text-muted-foreground">
@@ -208,6 +209,7 @@ export function NewsManager() {
                 />
               </label>
             </div>
+          </div>
 
           <div>
             <label className="block text-xs font-semibold uppercase text-muted-foreground">
