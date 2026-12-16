@@ -37,9 +37,8 @@ export function AdminSidebar({
     <div className="flex h-full flex-col justify-between p-4">
       <div className="space-y-6">
         <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-          <div className="flex items-center gap-2.5">
-            <img src={logoImg} alt="MMBS" className="h-8 w-auto object-contain" />
-            <span className="text-sm font-bold text-slate-900">MMBS Admin</span>
+          <div className="flex items-center">
+            <img src={logoImg} alt="Metromedia Business School" className="h-8 w-auto object-contain" />
           </div>
           <button
             type="button"
@@ -109,7 +108,7 @@ export function AdminSidebar({
         >
           <Menu size={18} />
         </button>
-        <span className="text-sm font-bold text-slate-900">MMBS Admin</span>
+        <img src={logoImg} alt="Metromedia Business School" className="h-7 w-auto object-contain" />
         <div className="w-9" />
       </header>
 
