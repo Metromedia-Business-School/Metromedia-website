@@ -208,7 +208,6 @@ export function NewsManager() {
                 />
               </label>
             </div>
-          </div>
 
           <div>
             <label className="block text-xs font-semibold uppercase text-muted-foreground">
