@@ -6,7 +6,6 @@ import { listProgrammes } from "@/services/programmes.service";
 import { listSiteImages } from "@/services/images.service";
 import { AdminLogin } from "./AdminLogin";
 import { AdminSidebar, type AdminTab } from "./AdminSidebar";
-import { ImageManager } from "./ImageManager";
 import { NewsManager } from "./NewsManager";
 import { LeadershipManager } from "./LeadershipManager";
 import { AdvisoryManager } from "./AdvisoryManager";
@@ -99,7 +98,7 @@ export function AdminDashboard() {
                 </p>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <button
                   type="button"
                   onClick={() => setTab("news")}
@@ -140,21 +139,10 @@ export function AdminDashboard() {
                   </div>
                   <div className="mt-2 text-2xl font-bold tabular-nums">{counts.programmes}</div>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setTab("images")}
-                  className="rounded-lg border border-border bg-card p-5 text-left hover:opacity-90"
-                >
-                  <div className="text-xs font-semibold uppercase text-muted-foreground">
-                    Site Images
-                  </div>
-                  <div className="mt-2 text-2xl font-bold tabular-nums">{counts.images}</div>
-                </button>
               </div>
             </div>
           )}
 
-          {tab === "images" && <ImageManager />}
           {tab === "news" && <NewsManager />}
           {tab === "leadership" && <LeadershipManager />}
           {tab === "advisory" && <AdvisoryManager />}

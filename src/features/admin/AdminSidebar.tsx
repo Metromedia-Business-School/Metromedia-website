@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import {
   LayoutDashboard,
-  Image as ImageIcon,
   Newspaper,
   Users,
   GraduationCap,
@@ -16,7 +15,7 @@ import {
 } from "lucide-react";
 import logoImg from "@/assets/images/logo.webp";
 
-export type AdminTab = "overview" | "images" | "news" | "leadership" | "advisory" | "faculty" | "programmes" | "messages" | "banner";
+export type AdminTab = "overview" | "news" | "leadership" | "advisory" | "faculty" | "programmes" | "messages" | "banner";
 
 interface AdminSidebarProps {
   activeTab: AdminTab;
@@ -28,7 +27,6 @@ interface AdminSidebarProps {
 
 const NAV_ITEMS: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "images", label: "Site Images", icon: ImageIcon },
   { id: "news", label: "News", icon: Newspaper },
   { id: "leadership", label: "Leadership", icon: Users },
   { id: "advisory", label: "Advisory Board", icon: Award },
