@@ -33,7 +33,7 @@ export function AdminDashboard() {
   };
 
   return (
-    <div className="flex min-h-dvh bg-slate-50">
+    <div className="flex min-h-dvh bg-background">
       <AdminSidebar
         activeTab={tab}
         setActiveTab={setTab}

@@ -29,14 +29,14 @@ export function AdminLogin({ onDevBypass }: AdminLoginProps) {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-slate-50 px-4 py-12">
-      <div className="w-full max-w-md space-y-6 rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-background px-4 py-12">
+      <div className="w-full max-w-md space-y-6 rounded-xl border border-border bg-card p-8 shadow-sm">
         <div className="flex flex-col items-center text-center">
           <img src={logoImg} alt="Metromedia Business School" className="h-12 w-auto object-contain" />
-          <h1 className="mt-4 text-xl font-bold text-slate-900">
+          <h1 className="mt-4 text-xl font-bold text-foreground">
             Admin Portal Sign In
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             Sign in to manage site images and news articles.
           </p>
         </div>
@@ -88,7 +88,7 @@ export function AdminLogin({ onDevBypass }: AdminLoginProps) {
           <button
             type="submit"
             disabled={!isSupabaseConfigured || loading}
-            className="w-full rounded-md bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+            className="w-full rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
           >
             {loading ? "Signing in..." : "Sign In"}
           </button>
