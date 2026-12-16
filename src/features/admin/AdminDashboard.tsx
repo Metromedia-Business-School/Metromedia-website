@@ -70,7 +70,7 @@ export function AdminDashboard() {
   };
 
   return (
-    <div className="flex min-h-dvh bg-background">
+    <div className="flex h-dvh overflow-hidden bg-background">
       <AdminSidebar
         activeTab={tab}
         setActiveTab={setTab}
@@ -79,7 +79,7 @@ export function AdminDashboard() {
         onSignOut={handleSignOut}
       />
 
-      <main className="flex-1 px-4 pt-20 pb-10 sm:px-8 lg:pt-8">
+      <main className="flex-1 overflow-y-auto px-4 pt-20 pb-10 sm:px-8 lg:pt-8">
         <div className="mx-auto max-w-5xl space-y-6">
           {!isSupabaseConfigured && (
             <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
