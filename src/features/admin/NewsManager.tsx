@@ -14,9 +14,17 @@ export function NewsManager() {
   const [summary, setSummary] = useState("");
   const [headerImage, setHeaderImage] = useState("");
   const [thumbnailImage, setThumbnailImage] = useState("");
-  const [insideImages, setInsideImages] = useState("");
+  const [insideImages, setInsideImages] = useState<string[]>([]);
   const [status, setStatus] = useState("");
   const editorRef = useRef<HTMLDivElement | null>(null);
+
+  const handleImagePick = (
+    file: File | null,
+    onDone: (previewUrl: string) => void
+  ) => {
+    if (!file) return;
+    onDone(URL.createObjectURL(file));
+  };
 
   const refresh = async () => {
     try {
@@ -56,7 +64,7 @@ export function NewsManager() {
       setSummary("");
       setHeaderImage("");
       setThumbnailImage("");
-      setInsideImages("");
+      setInsideImages([]);
       if (editorRef.current) editorRef.current.innerHTML = "";
       setCreating(false);
       setStatus("News published.");
@@ -146,41 +154,72 @@ export function NewsManager() {
             </div>
             <div>
               <label className="block text-xs font-semibold uppercase text-muted-foreground">
-                Header Image URL
+                Header Image
               </label>
               <input
-                type="url"
-                value={headerImage}
-                onChange={(e) => setHeaderImage(e.target.value)}
-                placeholder="https://..."
-                className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+                type="file"
+                accept="image/*"
+                onChange={(e) =>
+                  handleImagePick(e.target.files?.[0] ?? null, setHeaderImage)
+                }
+                className="mt-1 block w-full text-xs"
               />
+              {headerImage && (
+                <img
+                  src={headerImage}
+                  alt="Header preview"
+                  className="mt-2 h-28 w-full rounded-md border object-cover"
+                />
+              )}
             </div>
             <div>
               <label className="block text-xs font-semibold uppercase text-muted-foreground">
-                Thumbnail Image URL
+                Thumbnail Image
               </label>
               <input
-                type="url"
-                value={thumbnailImage}
-                onChange={(e) => setThumbnailImage(e.target.value)}
-                placeholder="https://..."
-                className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+                type="file"
+                accept="image/*"
+                onChange={(e) =>
+                  handleImagePick(e.target.files?.[0] ?? null, setThumbnailImage)
+                }
+                className="mt-1 block w-full text-xs"
               />
+              {thumbnailImage && (
+                <img
+                  src={thumbnailImage}
+                  alt="Thumbnail preview"
+                  className="mt-2 h-28 w-full rounded-md border object-cover"
+                />
+              )}
             </div>
           </div>
 
           <div>
             <label className="block text-xs font-semibold uppercase text-muted-foreground">
-              Inside News Images (comma-separated URLs)
+              Inside News Images (up to 5)
             </label>
             <input
-              type="text"
-              value={insideImages}
-              onChange={(e) => setInsideImages(e.target.value)}
-              placeholder="https://..., https://..."
-              className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={(e) => {
+                const files = Array.from(e.target.files ?? []).slice(0, 5);
+                setInsideImages(files.map((f) => URL.createObjectURL(f)));
+              }}
+              className="mt-1 block w-full text-xs"
             />
+            {insideImages.length > 0 && (
+              <div className="mt-2 grid grid-cols-5 gap-2">
+                {insideImages.map((src, i) => (
+                  <img
+                    key={i}
+                    src={src}
+                    alt={`Inside preview ${i + 1}`}
+                    className="h-16 w-full rounded border object-cover"
+                  />
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Rich Text Editor */}
