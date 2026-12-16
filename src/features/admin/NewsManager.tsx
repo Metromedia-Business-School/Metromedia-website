@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Plus, Trash2, Bold, Italic, Underline, List, Heading2 } from "lucide-react";
+import { Plus, Trash2, Bold, Italic, Underline, List, Heading2, Upload } from "lucide-react";
 import {
   createNewsArticle,
   deleteNewsArticle,
@@ -152,45 +152,61 @@ export function NewsManager() {
                 required
               />
             </div>
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-semibold uppercase text-muted-foreground">
-                Header Image
+                Header Image (16:9 · Shown inside article)
               </label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) =>
-                  handleImagePick(e.target.files?.[0] ?? null, setHeaderImage)
-                }
-                className="mt-1 block w-full text-xs"
-              />
-              {headerImage && (
-                <img
-                  src={headerImage}
-                  alt="Header preview"
-                  className="mt-2 h-28 w-full rounded-md border object-cover"
+              <label className="mt-1.5 flex aspect-[16/9] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-lg border-2 border-dashed border-border bg-muted/20 hover:bg-muted/40">
+                {headerImage ? (
+                  <img
+                    src={headerImage}
+                    alt="Header preview"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex flex-col items-center gap-1.5 text-muted-foreground">
+                    <Upload size={20} />
+                    <span className="text-xs font-medium">Upload Header Image</span>
+                  </div>
+                )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) =>
+                    handleImagePick(e.target.files?.[0] ?? null, setHeaderImage)
+                  }
+                  className="hidden"
                 />
-              )}
+              </label>
             </div>
+
             <div>
               <label className="block text-xs font-semibold uppercase text-muted-foreground">
-                Thumbnail Image
+                Thumbnail Image (4:3 · Shown on news card)
               </label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) =>
-                  handleImagePick(e.target.files?.[0] ?? null, setThumbnailImage)
-                }
-                className="mt-1 block w-full text-xs"
-              />
-              {thumbnailImage && (
-                <img
-                  src={thumbnailImage}
-                  alt="Thumbnail preview"
-                  className="mt-2 h-28 w-full rounded-md border object-cover"
+              <label className="mt-1.5 flex aspect-[4/3] max-h-48 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-lg border-2 border-dashed border-border bg-muted/20 hover:bg-muted/40">
+                {thumbnailImage ? (
+                  <img
+                    src={thumbnailImage}
+                    alt="Thumbnail preview"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex flex-col items-center gap-1.5 text-muted-foreground">
+                    <Upload size={20} />
+                    <span className="text-xs font-medium">Upload Thumbnail</span>
+                  </div>
+                )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) =>
+                    handleImagePick(e.target.files?.[0] ?? null, setThumbnailImage)
+                  }
+                  className="hidden"
                 />
-              )}
+              </label>
             </div>
           </div>
 
@@ -198,24 +214,28 @@ export function NewsManager() {
             <label className="block text-xs font-semibold uppercase text-muted-foreground">
               Inside News Images (up to 5)
             </label>
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={(e) => {
-                const files = Array.from(e.target.files ?? []).slice(0, 5);
-                setInsideImages(files.map((f) => URL.createObjectURL(f)));
-              }}
-              className="mt-1 block w-full text-xs"
-            />
+            <label className="mt-1.5 flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border bg-muted/20 px-4 py-4 text-xs font-medium text-muted-foreground hover:bg-muted/40">
+              <Upload size={16} />
+              <span>Select up to 5 images</span>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={(e) => {
+                  const files = Array.from(e.target.files ?? []).slice(0, 5);
+                  setInsideImages(files.map((f) => URL.createObjectURL(f)));
+                }}
+                className="hidden"
+              />
+            </label>
             {insideImages.length > 0 && (
-              <div className="mt-2 grid grid-cols-5 gap-2">
+              <div className="mt-3 grid grid-cols-5 gap-2">
                 {insideImages.map((src, i) => (
                   <img
                     key={i}
                     src={src}
                     alt={`Inside preview ${i + 1}`}
-                    className="h-16 w-full rounded border object-cover"
+                    className="aspect-square w-full rounded-md border object-cover"
                   />
                 ))}
               </div>
