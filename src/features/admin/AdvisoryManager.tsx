@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2, User } from "lucide-react";
 import {
   deletePerson,
   listPeople,
@@ -102,10 +102,19 @@ export function AdvisoryManager() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((person) => (
           <div key={person.id} className="flex flex-col justify-between rounded-lg border p-4">
-            <div>
-              <div className="font-semibold">{person.name}</div>
-              <div className="mt-1 text-xs text-muted-foreground line-clamp-2">
-                {person.bio}
+            <div className="flex items-center gap-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border bg-muted/40 text-muted-foreground">
+                {person.image_url ? (
+                  <img src={person.image_url} alt={person.name} className="h-full w-full rounded-lg object-cover" />
+                ) : (
+                  <User size={20} />
+                )}
+              </div>
+              <div>
+                <div className="font-semibold">{person.name}</div>
+                <div className="mt-1 text-xs text-muted-foreground line-clamp-2">
+                  {person.bio}
+                </div>
               </div>
             </div>
             <div className="mt-4 flex items-center justify-end gap-2 border-t pt-3">
@@ -119,7 +128,7 @@ export function AdvisoryManager() {
                 className="inline-flex items-center gap-1 rounded border px-2.5 py-1 text-xs font-medium hover:bg-muted"
               >
                 <Pencil size={12} />
-                <span>Edit</span>
+                <span>Edit Profile Details</span>
               </button>
               <button
                 type="button"

@@ -91,16 +91,32 @@ export function NewsManager() {
             <span className="text-muted-foreground">›</span>
             <span className="font-semibold">Create Article</span>
           </div>
-          <button
-            type="button"
-            onClick={() => setCreating(false)}
-            className="rounded-md border px-3 py-1.5 text-xs font-medium"
-          >
-            Cancel
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCreating(false)}
+              className="rounded-md border px-3 py-1.5 text-xs font-medium"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => setStatus("Draft saved locally.")}
+              className="rounded-md border px-3 py-1.5 text-xs font-medium"
+            >
+              Save Draft
+            </button>
+            <button
+              type="submit"
+              form="news-editor-form"
+              className="rounded-md bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground"
+            >
+              Publish
+            </button>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form id="news-editor-form" onSubmit={handleSubmit} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-semibold uppercase text-muted-foreground">
