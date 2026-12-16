@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+import { listNewsArticles } from "@/services/news.service";
+import { listPeople } from "@/services/people.service";
+import { listProgrammes } from "@/services/programmes.service";
+import { listSiteImages } from "@/services/images.service";
 import { AdminLogin } from "./AdminLogin";
 import { AdminSidebar, type AdminTab } from "./AdminSidebar";
 import { ImageManager } from "./ImageManager";
@@ -13,6 +17,34 @@ export function AdminDashboard() {
   const [tab, setTab] = useState<AdminTab>("overview");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
+  const [counts, setCounts] = useState({
+    news: 0,
+    leadership: 0,
+    faculty: 0,
+    programmes: 0,
+    images: 0,
+  });
+
+  useEffect(() => {
+    if (!authenticated || !isSupabaseConfigured) return;
+    Promise.all([
+      listNewsArticles(),
+      listPeople("leadership"),
+      listPeople("faculty"),
+      listProgrammes(),
+      listSiteImages(),
+    ])
+      .then(([news, leadership, faculty, programmes, images]) => {
+        setCounts({
+          news: news.length,
+          leadership: leadership.length,
+          faculty: faculty.length,
+          programmes: programmes.length,
+          images: images.length,
+        });
+      })
+      .catch(() => {});
+  }, [authenticated]);
 
   useEffect(() => {
     if (!supabase) return;
@@ -65,39 +97,57 @@ export function AdminDashboard() {
                 </p>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-3">
-                <button
-                  type="button"
-                  onClick={() => setTab("images")}
-                  className="rounded-lg border border-slate-200 bg-white p-5 text-left hover:border-slate-300"
-                >
-                  <div className="text-xs font-semibold uppercase text-slate-500">
-                    Site Images
-                  </div>
-                  <div className="mt-2 text-lg font-bold text-slate-900">
-                    Manage Slots →
-                  </div>
-                </button>
+              <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
                 <button
                   type="button"
                   onClick={() => setTab("news")}
-                  className="rounded-lg border border-slate-200 bg-white p-5 text-left hover:border-slate-300"
+                  className="rounded-lg border border-border bg-card p-5 text-left hover:opacity-90"
                 >
-                  <div className="text-xs font-semibold uppercase text-slate-500">
-                    News Articles
+                  <div className="text-xs font-semibold uppercase text-muted-foreground">
+                    News
                   </div>
-                  <div className="mt-2 text-lg font-bold text-slate-900">
-                    Publish News →
-                  </div>
+                  <div className="mt-2 text-2xl font-bold tabular-nums">{counts.news}</div>
                 </button>
-                <div className="rounded-lg border border-slate-200 bg-white p-5">
-                  <div className="text-xs font-semibold uppercase text-slate-500">
-                    Supabase Status
+                <button
+                  type="button"
+                  onClick={() => setTab("leadership")}
+                  className="rounded-lg border border-border bg-card p-5 text-left hover:opacity-90"
+                >
+                  <div className="text-xs font-semibold uppercase text-muted-foreground">
+                    Leadership
                   </div>
-                  <div className="mt-2 text-lg font-bold text-slate-900">
-                    {isSupabaseConfigured ? "Connected" : "Pending Env"}
+                  <div className="mt-2 text-2xl font-bold tabular-nums">{counts.leadership}</div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTab("faculty")}
+                  className="rounded-lg border border-border bg-card p-5 text-left hover:opacity-90"
+                >
+                  <div className="text-xs font-semibold uppercase text-muted-foreground">
+                    Faculty
                   </div>
-                </div>
+                  <div className="mt-2 text-2xl font-bold tabular-nums">{counts.faculty}</div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTab("programmes")}
+                  className="rounded-lg border border-border bg-card p-5 text-left hover:opacity-90"
+                >
+                  <div className="text-xs font-semibold uppercase text-muted-foreground">
+                    Programmes
+                  </div>
+                  <div className="mt-2 text-2xl font-bold tabular-nums">{counts.programmes}</div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTab("images")}
+                  className="rounded-lg border border-border bg-card p-5 text-left hover:opacity-90"
+                >
+                  <div className="text-xs font-semibold uppercase text-muted-foreground">
+                    Site Images
+                  </div>
+                  <div className="mt-2 text-2xl font-bold tabular-nums">{counts.images}</div>
+                </button>
               </div>
             </div>
           )}
