@@ -1,0 +1,135 @@
+import { Link } from "react-router-dom";
+import {
+  LayoutDashboard,
+  Image as ImageIcon,
+  Newspaper,
+  LogOut,
+  Menu,
+  X,
+  ExternalLink,
+} from "lucide-react";
+import logoImg from "@/assets/images/logo.webp";
+
+export type AdminTab = "overview" | "images" | "news";
+
+interface AdminSidebarProps {
+  activeTab: AdminTab;
+  setActiveTab: (tab: AdminTab) => void;
+  mobileOpen: boolean;
+  setMobileOpen: (open: boolean) => void;
+  onSignOut: () => void;
+}
+
+const NAV_ITEMS: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[] = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "images", label: "Site Images", icon: ImageIcon },
+  { id: "news", label: "News Articles", icon: Newspaper },
+];
+
+export function AdminSidebar({
+  activeTab,
+  setActiveTab,
+  mobileOpen,
+  setMobileOpen,
+  onSignOut,
+}: AdminSidebarProps) {
+  const navContent = (
+    <div className="flex h-full flex-col justify-between p-4">
+      <div className="space-y-6">
+        <div className="flex items-center justify-between border-b border-slate-200 pb-4">
+          <div className="flex items-center gap-2.5">
+            <img src={logoImg} alt="MMBS" className="h-8 w-auto object-contain" />
+            <span className="text-sm font-bold text-slate-900">MMBS Admin</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileOpen(false)}
+            className="rounded p-1 text-slate-500 hover:bg-slate-100 lg:hidden"
+            aria-label="Close menu"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <nav className="space-y-1">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setActiveTab(item.id);
+                  setMobileOpen(false);
+                }}
+                className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
+                  isActive
+                    ? "bg-slate-900 text-white"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                }`}
+              >
+                <Icon size={18} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
+      <div className="space-y-2 border-t border-slate-200 pt-4">
+        <Link
+          to="/"
+          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+        >
+          <ExternalLink size={16} />
+          <span>View Website</span>
+        </Link>
+        <button
+          type="button"
+          onClick={onSignOut}
+          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
+        >
+          <LogOut size={16} />
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Mobile Topbar */}
+      <header className="fixed top-0 right-0 left-0 z-40 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          className="rounded-md border border-slate-200 p-2 text-slate-700"
+          aria-label="Open menu"
+        >
+          <Menu size={18} />
+        </button>
+        <span className="text-sm font-bold text-slate-900">MMBS Admin</span>
+        <div className="w-9" />
+      </header>
+
+      {/* Mobile Drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-black/50"
+            onClick={() => setMobileOpen(false)}
+          />
+          <aside className="relative z-10 h-full w-64 bg-white shadow-xl">
+            {navContent}
+          </aside>
+        </div>
+      )}
+
+      {/* Desktop Sidebar */}
+      <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white lg:block">
+        {navContent}
+      </aside>
+    </>
+  );
+}
