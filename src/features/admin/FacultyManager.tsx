@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Pencil, Trash2, User } from "lucide-react";
+import { Pencil, Plus, Trash2, User } from "lucide-react";
 import {
   deletePerson,
   listPeople,
@@ -7,25 +7,42 @@ import {
   type PersonRecord,
 } from "@/services/people.service";
 
+const FALLBACK_FACULTY: PersonRecord[] = [
+  { id: "f1", category: "faculty", name: "Adefisayo Awogbade, M.Phil, FCTI, FCA", role: "Faculty Member", bio: "Former Registrar and Chief Executive of the Chartered Institute of Taxation of Nigeria." },
+  { id: "f2", category: "faculty", name: "Rev. Tunde Ojo", role: "Faculty Member", bio: "Branding and communication consultant, entrepreneur, and leadership coach." },
+  { id: "f3", category: "faculty", name: "Mr. Tunde Lawanson", role: "Faculty Member", bio: "Head of Marketing and Corporate Communications at First HoldCo Plc." },
+  { id: "f4", category: "faculty", name: "Mrs. Edith Udeagu", role: "Faculty Member", bio: "IT and management consultant, former Executive Secretary of NIRA." },
+];
+
 export function FacultyManager() {
-  const [items, setItems] = useState<PersonRecord[]>([]);
+  const [items, setItems] = useState<PersonRecord[]>(FALLBACK_FACULTY);
+  const [editing, setEditing] = useState(false);
   const [name, setName] = useState("");
   const [role, setRole] = useState("");
   const [bio, setBio] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
+  const [imagePreview, setImagePreview] = useState("");
   const [status, setStatus] = useState("");
 
   const refresh = async () => {
     try {
-      setItems(await listPeople("faculty"));
-    } catch (err) {
-      setStatus(err instanceof Error ? err.message : "Failed to load faculty");
+      const data = await listPeople("faculty");
+      if (data.length > 0) setItems(data);
+    } catch {
+      // Keep fallback list when Supabase is not yet connected
     }
   };
 
   useEffect(() => {
     refresh();
   }, []);
+
+  const openForm = (person?: PersonRecord) => {
+    setName(person?.name ?? "");
+    setRole(person?.role ?? "Faculty Member");
+    setBio(person?.bio ?? "");
+    setImagePreview(person?.image_url ?? "");
+    setEditing(true);
+  };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,12 +54,9 @@ export function FacultyManager() {
         name,
         role: role || "Faculty Member",
         bio,
-        image_url: imageUrl || undefined,
+        image_url: imagePreview || undefined,
       });
-      setName("");
-      setRole("");
-      setBio("");
-      setImageUrl("");
+      setEditing(false);
       setStatus("Faculty member saved.");
       await refresh();
     } catch (err) {
@@ -53,70 +67,121 @@ export function FacultyManager() {
   const handleDelete = async (id: string) => {
     try {
       await deletePerson(id);
-      await refresh();
+      setItems((prev) => prev.filter((p) => p.id !== id));
     } catch (err) {
       setStatus(err instanceof Error ? err.message : "Delete failed");
     }
   };
 
-  return (
-    <section className="space-y-6 rounded-lg border bg-card p-6">
-      <div>
-        <h2 className="text-xl font-semibold">Faculty Members</h2>
-        <p className="text-sm text-muted-foreground">
-          Add, update, or remove faculty members.
-        </p>
-      </div>
-
-      <form onSubmit={handleSave} className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Full name & credentials"
-            className="rounded-md border px-3 py-2 text-sm"
-            required
-          />
-          <input
-            type="text"
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
-            placeholder="Title / Specialization (optional)"
-            className="rounded-md border px-3 py-2 text-sm"
-          />
+  if (editing) {
+    return (
+      <section className="space-y-6 rounded-lg border bg-card p-6">
+        <div className="flex items-center justify-between border-b pb-4">
+          <h2 className="text-lg font-semibold">Faculty Profile Details</h2>
+          <button
+            type="button"
+            onClick={() => setEditing(false)}
+            className="rounded-md border px-3 py-1.5 text-xs font-medium"
+          >
+            Cancel
+          </button>
         </div>
-        <input
-          type="url"
-          value={imageUrl}
-          onChange={(e) => setImageUrl(e.target.value)}
-          placeholder="Photo URL (optional)"
-          className="w-full rounded-md border px-3 py-2 text-sm"
-        />
-        <textarea
-          value={bio}
-          onChange={(e) => setBio(e.target.value)}
-          placeholder="Biography"
-          rows={3}
-          className="w-full rounded-md border px-3 py-2 text-sm"
-        />
+
+        <form onSubmit={handleSave} className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Full name & credentials"
+              className="rounded-md border px-3 py-2 text-sm"
+              required
+            />
+            <input
+              type="text"
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+              placeholder="Title / Specialization"
+              className="rounded-md border px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase text-muted-foreground">
+              Photo Upload
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) setImagePreview(URL.createObjectURL(file));
+              }}
+              className="mt-1 block text-xs"
+            />
+            {imagePreview && (
+              <img
+                src={imagePreview}
+                alt="Preview"
+                className="mt-2 h-20 w-20 rounded-lg border object-cover"
+              />
+            )}
+          </div>
+
+          <textarea
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
+            placeholder="Biography"
+            rows={4}
+            className="w-full rounded-md border px-3 py-2 text-sm"
+          />
+
+          <button
+            type="submit"
+            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+          >
+            Save Faculty Member
+          </button>
+        </form>
+      </section>
+    );
+  }
+
+  return (
+    <section className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-semibold">Faculty Members</h2>
+          <p className="text-sm text-muted-foreground">
+            Manage faculty information and public profile details.
+          </p>
+        </div>
         <button
-          type="submit"
-          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+          type="button"
+          onClick={() => openForm()}
+          className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
         >
-          Save Faculty Member
+          <Plus size={16} />
+          <span>Add New Faculty</span>
         </button>
-      </form>
+      </div>
 
       {status && <p className="text-sm text-muted-foreground">{status}</p>}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         {items.map((person) => (
-          <div key={person.id} className="flex flex-col justify-between rounded-lg border p-4">
+          <div
+            key={person.id}
+            className="flex flex-col justify-between rounded-lg border bg-card p-5"
+          >
             <div className="flex items-center gap-3">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border bg-muted/40 text-muted-foreground">
                 {person.image_url ? (
-                  <img src={person.image_url} alt={person.name} className="h-full w-full rounded-lg object-cover" />
+                  <img
+                    src={person.image_url}
+                    alt={person.name}
+                    className="h-full w-full rounded-lg object-cover"
+                  />
                 ) : (
                   <User size={20} />
                 )}
@@ -126,16 +191,11 @@ export function FacultyManager() {
                 <div className="text-xs text-muted-foreground">{person.role}</div>
               </div>
             </div>
-            <div className="mt-4 flex items-center justify-end gap-2 border-t pt-3">
+            <div className="mt-4 flex items-center gap-3 border-t pt-3">
               <button
                 type="button"
-                onClick={() => {
-                  setName(person.name);
-                  setRole(person.role);
-                  setBio(person.bio);
-                  setImageUrl(person.image_url || "");
-                }}
-                className="inline-flex items-center gap-1 rounded border px-2.5 py-1 text-xs font-medium hover:bg-muted"
+                onClick={() => openForm(person)}
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
               >
                 <Pencil size={12} />
                 <span>Edit Profile Details</span>
@@ -143,7 +203,7 @@ export function FacultyManager() {
               <button
                 type="button"
                 onClick={() => handleDelete(person.id)}
-                className="rounded p-1.5 text-red-600 hover:bg-red-50"
+                className="rounded p-1 text-red-600 hover:bg-red-50"
                 title="Delete"
               >
                 <Trash2 size={14} />
