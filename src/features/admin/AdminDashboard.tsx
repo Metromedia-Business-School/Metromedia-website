@@ -1,10 +1,34 @@
-import { useState } from "react";
-import { isSupabaseConfigured } from "@/lib/supabase";
+import { useEffect, useState } from "react";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+import { AdminLogin } from "./AdminLogin";
 import { ImageManager } from "./ImageManager";
 import { NewsManager } from "./NewsManager";
 
 export function AdminDashboard() {
   const [tab, setTab] = useState<"images" | "news">("images");
+  const [authenticated, setAuthenticated] = useState(false);
+
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => {
+      setAuthenticated(Boolean(data.session));
+    });
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setAuthenticated(Boolean(session));
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  if (!authenticated) {
+    return <AdminLogin onDevBypass={() => setAuthenticated(true)} />;
+  }
+
+  const handleSignOut = async () => {
+    if (supabase) await supabase.auth.signOut();
+    setAuthenticated(false);
+  };
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-10">
@@ -16,7 +40,7 @@ export function AdminDashboard() {
           </p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setTab("images")}
@@ -38,6 +62,13 @@ export function AdminDashboard() {
             }`}
           >
             News
+          </button>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="rounded-md border bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Sign out
           </button>
         </div>
       </header>
