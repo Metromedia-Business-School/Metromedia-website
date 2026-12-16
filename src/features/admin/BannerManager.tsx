@@ -9,12 +9,14 @@ export function BannerManager() {
   const [text, setText] = useState(
     "Admissions For January 2026 Cohort Is Ongoing. Apply Now!"
   );
+  const [applyUrl, setApplyUrl] = useState("https://mmbs.com.ng/contact");
   const [status, setStatus] = useState("");
 
   useEffect(() => {
     getBannerSettings().then((data) => {
       setEnabled(data.enabled);
       setText(data.text);
+      setApplyUrl(data.apply_url || "https://mmbs.com.ng/contact");
     });
   }, []);
 
@@ -22,8 +24,8 @@ export function BannerManager() {
     e.preventDefault();
     setStatus("Saving...");
     try {
-      await saveBannerSettings({ enabled, text });
-      setStatus("Banner settings saved.");
+      await saveBannerSettings({ enabled, text, apply_url: applyUrl });
+      setStatus("Banner & Apply Now link saved.");
     } catch (err) {
       setStatus(err instanceof Error ? err.message : "Save failed");
     }
@@ -57,6 +59,20 @@ export function BannerManager() {
             type="text"
             value={text}
             onChange={(e) => setText(e.target.value)}
+            className="mt-1.5 w-full rounded-md border px-3 py-2 text-sm"
+            required
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Apply Now Link URL
+          </label>
+          <input
+            type="url"
+            value={applyUrl}
+            onChange={(e) => setApplyUrl(e.target.value)}
+            placeholder="https://mmbs.com.ng/contact"
             className="mt-1.5 w-full rounded-md border px-3 py-2 text-sm"
             required
           />

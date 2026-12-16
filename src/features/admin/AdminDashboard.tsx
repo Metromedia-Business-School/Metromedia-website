@@ -9,8 +9,10 @@ import { AdminSidebar, type AdminTab } from "./AdminSidebar";
 import { ImageManager } from "./ImageManager";
 import { NewsManager } from "./NewsManager";
 import { LeadershipManager } from "./LeadershipManager";
+import { AdvisoryManager } from "./AdvisoryManager";
 import { FacultyManager } from "./FacultyManager";
 import { ProgrammesManager } from "./ProgrammesManager";
+import { MessagesManager } from "./MessagesManager";
 import { BannerManager } from "./BannerManager";
 
 export function AdminDashboard() {
@@ -155,8 +157,10 @@ export function AdminDashboard() {
           {tab === "images" && <ImageManager />}
           {tab === "news" && <NewsManager />}
           {tab === "leadership" && <LeadershipManager />}
+          {tab === "advisory" && <AdvisoryManager />}
           {tab === "faculty" && <FacultyManager />}
           {tab === "programmes" && <ProgrammesManager />}
+          {tab === "messages" && <MessagesManager />}
           {tab === "banner" && <BannerManager />}
         </div>
       </main>

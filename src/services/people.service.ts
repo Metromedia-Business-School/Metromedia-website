@@ -1,6 +1,6 @@
 import { supabase } from "@/lib/supabase";
 
-export type PersonCategory = "leadership" | "faculty";
+export type PersonCategory = "leadership" | "advisory" | "faculty";
 
 export interface PersonRecord {
   id: string;

@@ -4,12 +4,14 @@ export interface BannerSettings {
   id: string;
   enabled: boolean;
   text: string;
+  apply_url: string;
 }
 
 const DEFAULT_BANNER: BannerSettings = {
   id: "main",
   enabled: true,
   text: "Admissions For January 2026 Cohort Is Ongoing. Apply Now!",
+  apply_url: "https://mmbs.com.ng/contact",
 };
 
 export async function getBannerSettings(): Promise<BannerSettings> {
