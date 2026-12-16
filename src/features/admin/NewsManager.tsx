@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Plus, Trash2, Bold, Italic, Underline, List, Heading2 } from "lucide-react";
 import {
   createNewsArticle,
   deleteNewsArticle,
@@ -8,10 +9,14 @@ import {
 
 export function NewsManager() {
   const [articles, setArticles] = useState<NewsArticleRecord[]>([]);
+  const [creating, setCreating] = useState(false);
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
-  const [content, setContent] = useState("");
+  const [headerImage, setHeaderImage] = useState("");
+  const [thumbnailImage, setThumbnailImage] = useState("");
+  const [insideImages, setInsideImages] = useState("");
   const [status, setStatus] = useState("");
+  const editorRef = useRef<HTMLDivElement | null>(null);
 
   const refresh = async () => {
     try {
@@ -25,6 +30,11 @@ export function NewsManager() {
     refresh();
   }, []);
 
+  const execFormat = (cmd: string, value?: string) => {
+    document.execCommand(cmd, false, value);
+    editorRef.current?.focus();
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !summary.trim()) return;
@@ -34,10 +44,21 @@ export function NewsManager() {
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/(^-|-$)/g, "");
-      await createNewsArticle({ title, slug, summary, content });
+      const content = editorRef.current?.innerHTML || "";
+      await createNewsArticle({
+        title,
+        slug,
+        summary,
+        content,
+        image_url: headerImage || thumbnailImage || undefined,
+      });
       setTitle("");
       setSummary("");
-      setContent("");
+      setHeaderImage("");
+      setThumbnailImage("");
+      setInsideImages("");
+      if (editorRef.current) editorRef.current.innerHTML = "";
+      setCreating(false);
       setStatus("News published.");
       await refresh();
     } catch (err) {
@@ -54,66 +75,227 @@ export function NewsManager() {
     }
   };
 
-  return (
-    <section className="space-y-6 rounded-lg border bg-white p-6">
-      <div>
-        <h2 className="text-xl font-semibold">News Manager</h2>
-        <p className="text-sm text-muted-foreground">
-          Publish and manage news articles in Supabase.
-        </p>
-      </div>
-
-      <form onSubmit={handleSubmit} className="space-y-3">
-        <input
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Article title"
-          className="w-full rounded-md border px-3 py-2 text-sm"
-          required
-        />
-        <input
-          type="text"
-          value={summary}
-          onChange={(e) => setSummary(e.target.value)}
-          placeholder="Short summary"
-          className="w-full rounded-md border px-3 py-2 text-sm"
-          required
-        />
-        <textarea
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          placeholder="Full article content"
-          rows={4}
-          className="w-full rounded-md border px-3 py-2 text-sm"
-        />
-        <button
-          type="submit"
-          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white"
-        >
-          Publish News
-        </button>
-      </form>
-
-      {status && <p className="text-sm text-slate-600">{status}</p>}
-
-      <ul className="divide-y">
-        {articles.map((item) => (
-          <li key={item.id} className="flex items-center justify-between py-3">
-            <div>
-              <div className="font-medium">{item.title}</div>
-              <div className="text-xs text-slate-500">{item.summary}</div>
-            </div>
+  if (creating) {
+    return (
+      <section className="space-y-6 rounded-lg border bg-card p-6">
+        {/* Breadcrumb */}
+        <div className="flex items-center justify-between gap-4 border-b pb-4">
+          <div className="flex items-center gap-2 text-sm">
             <button
               type="button"
-              onClick={() => handleDelete(item.id)}
-              className="text-xs font-medium text-red-600 hover:underline"
+              onClick={() => setCreating(false)}
+              className="font-medium text-muted-foreground hover:text-foreground"
             >
-              Delete
+              News
             </button>
-          </li>
-        ))}
-      </ul>
+            <span className="text-muted-foreground">›</span>
+            <span className="font-semibold">Create Article</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setCreating(false)}
+            className="rounded-md border px-3 py-1.5 text-xs font-medium"
+          >
+            Cancel
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold uppercase text-muted-foreground">
+                Title
+              </label>
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Article title"
+                className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase text-muted-foreground">
+                Summary
+              </label>
+              <input
+                type="text"
+                value={summary}
+                onChange={(e) => setSummary(e.target.value)}
+                placeholder="Short summary"
+                className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase text-muted-foreground">
+                Header Image URL
+              </label>
+              <input
+                type="url"
+                value={headerImage}
+                onChange={(e) => setHeaderImage(e.target.value)}
+                placeholder="https://..."
+                className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase text-muted-foreground">
+                Thumbnail Image URL
+              </label>
+              <input
+                type="url"
+                value={thumbnailImage}
+                onChange={(e) => setThumbnailImage(e.target.value)}
+                placeholder="https://..."
+                className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase text-muted-foreground">
+              Inside News Images (comma-separated URLs)
+            </label>
+            <input
+              type="text"
+              value={insideImages}
+              onChange={(e) => setInsideImages(e.target.value)}
+              placeholder="https://..., https://..."
+              className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+            />
+          </div>
+
+          {/* Rich Text Editor */}
+          <div>
+            <label className="block text-xs font-semibold uppercase text-muted-foreground">
+              Article Content
+            </label>
+            <div className="mt-1 overflow-hidden rounded-md border">
+              <div className="flex flex-wrap items-center gap-1 border-b bg-muted/40 p-1.5">
+                <button
+                  type="button"
+                  onClick={() => execFormat("bold")}
+                  className="rounded p-1.5 hover:bg-muted"
+                  title="Bold"
+                >
+                  <Bold size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => execFormat("italic")}
+                  className="rounded p-1.5 hover:bg-muted"
+                  title="Italic"
+                >
+                  <Italic size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => execFormat("underline")}
+                  className="rounded p-1.5 hover:bg-muted"
+                  title="Underline"
+                >
+                  <Underline size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => execFormat("formatBlock", "H2")}
+                  className="rounded p-1.5 hover:bg-muted"
+                  title="Heading"
+                >
+                  <Heading2 size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => execFormat("insertUnorderedList")}
+                  className="rounded p-1.5 hover:bg-muted"
+                  title="Bullet List"
+                >
+                  <List size={15} />
+                </button>
+              </div>
+              <div
+                ref={editorRef}
+                contentEditable
+                className="min-h-[200px] bg-background p-3 text-sm focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            className="rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground"
+          >
+            Publish Article
+          </button>
+        </form>
+      </section>
+    );
+  }
+
+  return (
+    <section className="space-y-6 rounded-lg border bg-card p-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-semibold">News Articles</h2>
+          <p className="text-sm text-muted-foreground">
+            Manage published news and announcements.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setCreating(true)}
+          className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+        >
+          <Plus size={16} />
+          <span>Create News</span>
+        </button>
+      </div>
+
+      {status && <p className="text-sm text-muted-foreground">{status}</p>}
+
+      <div className="overflow-x-auto rounded-md border">
+        <table className="w-full text-left text-sm">
+          <thead className="border-b bg-muted/40 text-xs uppercase text-muted-foreground">
+            <tr>
+              <th className="px-4 py-3">Title</th>
+              <th className="px-4 py-3">Summary</th>
+              <th className="px-4 py-3">Published</th>
+              <th className="px-4 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {articles.length === 0 ? (
+              <tr>
+                <td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">
+                  No news articles yet.
+                </td>
+              </tr>
+            ) : (
+              articles.map((item) => (
+                <tr key={item.id}>
+                  <td className="px-4 py-3 font-medium">{item.title}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{item.summary}</td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground">
+                    {new Date(item.published_at).toLocaleDateString()}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(item.id)}
+                      className="rounded p-1.5 text-red-600 hover:bg-red-50"
+                      title="Delete"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }

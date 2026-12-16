@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Pencil, Trash2 } from "lucide-react";
 import {
   deletePerson,
   listPeople,
@@ -110,23 +111,39 @@ export function LeadershipManager() {
 
       {status && <p className="text-sm text-muted-foreground">{status}</p>}
 
-      <ul className="divide-y">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((person) => (
-          <li key={person.id} className="flex items-center justify-between py-3">
+          <div key={person.id} className="flex flex-col justify-between rounded-lg border p-4">
             <div>
-              <div className="font-medium">{person.name}</div>
+              <div className="font-semibold">{person.name}</div>
               <div className="text-xs text-muted-foreground">{person.role}</div>
             </div>
-            <button
-              type="button"
-              onClick={() => handleDelete(person.id)}
-              className="text-xs font-medium text-red-600 hover:underline"
-            >
-              Delete
-            </button>
-          </li>
+            <div className="mt-4 flex items-center justify-end gap-2 border-t pt-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setName(person.name);
+                  setRole(person.role);
+                  setBio(person.bio);
+                  setImageUrl(person.image_url || "");
+                }}
+                className="inline-flex items-center gap-1 rounded border px-2.5 py-1 text-xs font-medium hover:bg-muted"
+              >
+                <Pencil size={12} />
+                <span>Edit</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDelete(person.id)}
+                className="rounded p-1.5 text-red-600 hover:bg-red-50"
+                title="Delete"
+              >
+                <Trash2 size={14} />
+              </button>
+            </div>
+          </div>
         ))}
-      </ul>
+      </div>
     </section>
   );
 }
