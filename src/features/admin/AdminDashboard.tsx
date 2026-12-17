@@ -86,6 +86,61 @@ export function AdminDashboard() {
               Supabase is not configured yet. Add <code>VITE_SUPABASE_URL</code> and{" "}
               <code>VITE_SUPABASE_ANON_KEY</code> to <code>.env</code> (and Cloudflare
               environment variables).
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="rounded-lg border border-border bg-card p-5">
+                  <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                    Quick Actions
+                  </h2>
+                  <div className="mt-4 grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setTab("news")}
+                      className="rounded-md border px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"
+                    >
+                      + Publish News
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTab("leadership")}
+                      className="rounded-md border px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"
+                    >
+                      + Add Leader
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTab("banner")}
+                      className="rounded-md border px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"
+                    >
+                      Banner &amp; Links
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTab("messages")}
+                      className="rounded-md border px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"
+                    >
+                      View Messages
+                    </button>
+                  </div>
+                </div>
+
+                <div className="rounded-lg border border-border bg-card p-5">
+                  <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                    System Status
+                  </h2>
+                  <div className="mt-4 space-y-2.5 text-sm">
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">Database</span>
+                      <span className="font-medium">
+                        {isSupabaseConfigured ? "Connected" : "Pending .env"}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">Storage Bucket</span>
+                      <span className="font-medium">site-images</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           )}
 
@@ -139,6 +194,61 @@ export function AdminDashboard() {
                   </div>
                   <div className="mt-2 text-2xl font-bold tabular-nums">{counts.programmes}</div>
                 </button>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="rounded-lg border border-border bg-card p-5">
+                  <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                    Quick Actions
+                  </h2>
+                  <div className="mt-4 grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setTab("news")}
+                      className="rounded-md border px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"
+                    >
+                      + Publish News
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTab("leadership")}
+                      className="rounded-md border px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"
+                    >
+                      + Add Leader
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTab("banner")}
+                      className="rounded-md border px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"
+                    >
+                      Banner &amp; Links
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTab("messages")}
+                      className="rounded-md border px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"
+                    >
+                      View Messages
+                    </button>
+                  </div>
+                </div>
+
+                <div className="rounded-lg border border-border bg-card p-5">
+                  <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                    System Status
+                  </h2>
+                  <div className="mt-4 space-y-2.5 text-sm">
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">Database</span>
+                      <span className="font-medium">
+                        {isSupabaseConfigured ? "Connected" : "Pending .env"}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">Storage Bucket</span>
+                      <span className="font-medium">site-images</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           )}
