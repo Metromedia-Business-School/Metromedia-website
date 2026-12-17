@@ -10,6 +10,8 @@ const FALLBACK_BANNER: BannerSettings = {
   enabled: true,
   text: "Admissions For January 2026 Cohort Is Ongoing. Apply Now!",
   apply_url: "https://mmbs.com.ng/contact",
+  request_fees_url: "https://mmbs.com.ng/contact",
+  admissions_url: "https://mmbs.com.ng/contact",
 };
 
 export function useBannerSettings(): BannerSettings {

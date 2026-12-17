@@ -10,6 +10,8 @@ export function BannerManager() {
     "Admissions For January 2026 Cohort Is Ongoing. Apply Now!"
   );
   const [applyUrl, setApplyUrl] = useState("https://mmbs.com.ng/contact");
+  const [requestFeesUrl, setRequestFeesUrl] = useState("https://mmbs.com.ng/contact");
+  const [admissionsUrl, setAdmissionsUrl] = useState("https://mmbs.com.ng/contact");
   const [bannerStatus, setBannerStatus] = useState("");
   const [applyStatus, setApplyStatus] = useState("");
 
@@ -18,6 +20,8 @@ export function BannerManager() {
       setEnabled(data.enabled);
       setText(data.text);
       setApplyUrl(data.apply_url || "https://mmbs.com.ng/contact");
+      setRequestFeesUrl(data.request_fees_url || "https://mmbs.com.ng/contact");
+      setAdmissionsUrl(data.admissions_url || "https://mmbs.com.ng/contact");
     });
   }, []);
 
@@ -25,7 +29,13 @@ export function BannerManager() {
     e.preventDefault();
     setBannerStatus("Saving...");
     try {
-      await saveBannerSettings({ enabled, text, apply_url: applyUrl });
+      await saveBannerSettings({
+        enabled,
+        text,
+        apply_url: applyUrl,
+        request_fees_url: requestFeesUrl,
+        admissions_url: admissionsUrl,
+      });
       setBannerStatus("Banner settings saved.");
     } catch (err) {
       setBannerStatus(err instanceof Error ? err.message : "Save failed");
@@ -36,8 +46,14 @@ export function BannerManager() {
     e.preventDefault();
     setApplyStatus("Saving...");
     try {
-      await saveBannerSettings({ enabled, text, apply_url: applyUrl });
-      setApplyStatus("Apply Now link saved.");
+      await saveBannerSettings({
+        enabled,
+        text,
+        apply_url: applyUrl,
+        request_fees_url: requestFeesUrl,
+        admissions_url: admissionsUrl,
+      });
+      setApplyStatus("Action links saved.");
     } catch (err) {
       setApplyStatus(err instanceof Error ? err.message : "Save failed");
     }
@@ -103,13 +119,41 @@ export function BannerManager() {
         <form onSubmit={handleSaveApplyUrl} className="space-y-4">
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Apply Now URL
+              Apply Now / Get Started URL
             </label>
             <input
               type="url"
               value={applyUrl}
               onChange={(e) => setApplyUrl(e.target.value)}
               placeholder="https://mmbs.com.ng/contact"
+              className="mt-1.5 w-full rounded-md border px-3 py-2 text-sm"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Request Fees URL (e.g. WhatsApp link)
+            </label>
+            <input
+              type="url"
+              value={requestFeesUrl}
+              onChange={(e) => setRequestFeesUrl(e.target.value)}
+              placeholder="https://wa.me/234..."
+              className="mt-1.5 w-full rounded-md border px-3 py-2 text-sm"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Speak to Admissions Team URL (e.g. WhatsApp link)
+            </label>
+            <input
+              type="url"
+              value={admissionsUrl}
+              onChange={(e) => setAdmissionsUrl(e.target.value)}
+              placeholder="https://wa.me/234..."
               className="mt-1.5 w-full rounded-md border px-3 py-2 text-sm"
               required
             />
