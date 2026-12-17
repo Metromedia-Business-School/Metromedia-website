@@ -1,11 +1,14 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import { useBannerSettings } from "@/hooks/useBannerSettings";
 import { getCloudinaryUrl, IMAGES } from "@/lib/cloudinary";
 
 import { useState } from "react";
 
 export const HeroSection = () => {
   const [heroButtonHover, setHeroButtonHover] = useState(false);
+  const { apply_url } = useBannerSettings();
+
   return (
     <section className="relative min-h-[600px] lg:min-h-[700px] flex items-center overflow-hidden">
       {/* Optimized Background Image for LCP */}
@@ -50,7 +53,11 @@ export const HeroSection = () => {
             transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
             className="flex flex-col sm:flex-row gap-4"
           >
-            <Button className="btn-primary">Get Started</Button>
+            <Button asChild className="btn-primary">
+              <a href={apply_url} target="_blank" rel="noreferrer">
+                Get Started
+              </a>
+            </Button>
             <Button
               style={{
                 backgroundColor: heroButtonHover ? "white" : "#1B073B",

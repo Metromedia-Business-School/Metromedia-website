@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { GraduationCap, Briefcase, Users, Lightbulb } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useBannerSettings } from "@/hooks/useBannerSettings";
 
 const programmes = [
   {
@@ -49,6 +50,8 @@ const itemVariants = {
 };
 
 export const ProgrammesOverview = () => {
+  const { apply_url } = useBannerSettings();
+
   return (
     <section className="py-20 bg-muted">
       <div className="container">
@@ -107,7 +110,11 @@ export const ProgrammesOverview = () => {
           transition={{ duration: 0.5, delay: 0.4 }}
           className="text-center mt-8"
         >
-          <Button className="btn-secondary">Apply Now</Button>
+          <Button asChild className="btn-secondary">
+            <a href={apply_url} target="_blank" rel="noreferrer">
+              Apply Now
+            </a>
+          </Button>
         </motion.div>
       </div>
     </section>

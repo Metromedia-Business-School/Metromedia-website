@@ -5,6 +5,7 @@ import { NewsSection } from "@/components/home/NewsSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { useBannerSettings } from "@/hooks/useBannerSettings";
 import { CheckCircle, Clock, MapPin, Award, Users, BookOpen, Briefcase, TrendingUp, Star, GraduationCap } from "lucide-react";
 import { getCloudinaryUrl, IMAGES } from "@/lib/cloudinary";
 
@@ -144,11 +145,16 @@ const programmes = [
 // ─────────────────────────────────────────────────────────────────────────────
 
 // Reusable Apply Now button — dark purple (secondary) matching home page
-const ApplyButton = () => (
-  <Button asChild variant="secondary" className="self-start">
-    <a href="/contact">Apply Now</a>
-  </Button>
-);
+const ApplyButton = () => {
+  const { apply_url } = useBannerSettings();
+  return (
+    <Button asChild variant="secondary" className="self-start">
+      <a href={apply_url} target="_blank" rel="noreferrer">
+        Apply Now
+      </a>
+    </Button>
+  );
+};
 
 const Programmes = () => {
   return (
