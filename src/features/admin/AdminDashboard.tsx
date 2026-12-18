@@ -88,68 +88,30 @@ export function AdminDashboard() {
               Supabase is not configured yet. Add <code>VITE_SUPABASE_URL</code> and{" "}
               <code>VITE_SUPABASE_ANON_KEY</code> to <code>.env</code> (and Cloudflare
               environment variables).
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-lg border border-border bg-card p-5">
+              <div className="rounded-lg border border-border bg-card p-5">
+                <div className="flex items-center justify-between">
                   <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                    Quick Actions
+                    Recent Messages ({counts.unreadMessages} unread)
                   </h2>
-                  <div className="mt-4 grid grid-cols-2 gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => setTab("news")}
-                      className="rounded-md border px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"
-                    >
-                      + Publish News
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setTab("leadership")}
-                      className="rounded-md border px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"
-                    >
-                      + Add Leader
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setTab("banner")}
-                      className="rounded-md border px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"
-                    >
-                      Banner &amp; Links
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setTab("messages")}
-                      className="rounded-md border px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"
-                    >
-                      View Messages
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setTab("messages")}
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
+                    View all →
+                  </button>
                 </div>
-
-                <div className="rounded-lg border border-border bg-card p-5">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                      Recent Messages ({counts.unreadMessages} unread)
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => setTab("messages")}
-                      className="text-xs font-medium text-primary hover:underline"
-                    >
-                      View all →
-                    </button>
-                  </div>
-                  <div className="mt-4 space-y-2.5 text-sm">
-                    {recentMessages.length === 0 ? (
-                      <p className="text-xs text-muted-foreground">No messages yet.</p>
-                    ) : (
-                      recentMessages.map((m) => (
-                        <div key={m.id} className="flex items-center justify-between gap-2">
-                          <span className="truncate font-medium">{m.sender_name}</span>
-                          <span className="truncate text-xs text-muted-foreground">{m.subject}</span>
-                        </div>
-                      ))
-                    )}
-                  </div>
+                <div className="mt-4 space-y-2.5 text-sm">
+                  {recentMessages.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">No messages yet.</p>
+                  ) : (
+                    recentMessages.map((m) => (
+                      <div key={m.id} className="flex items-center justify-between gap-2">
+                        <span className="truncate font-medium">{m.sender_name}</span>
+                        <span className="truncate text-xs text-muted-foreground">{m.subject}</span>
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
             </div>
@@ -157,11 +119,20 @@ export function AdminDashboard() {
 
           {tab === "overview" && (
             <div className="space-y-6">
-              <div>
-                <h1 className="text-2xl font-bold text-slate-900">Dashboard Overview</h1>
-                <p className="text-sm text-slate-500">
-                  Manage Metromedia Business School website images and news.
-                </p>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h1 className="text-2xl font-bold text-foreground">Dashboard Overview</h1>
+                  <p className="text-sm text-muted-foreground">
+                    Manage Metromedia Business School website content and messages.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setTab("news")}
+                  className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+                >
+                  + Publish News
+                </button>
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -206,68 +177,30 @@ export function AdminDashboard() {
                   <div className="mt-2 text-2xl font-bold tabular-nums">{counts.programmes}</div>
                 </button>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-lg border border-border bg-card p-5">
+              <div className="rounded-lg border border-border bg-card p-5">
+                <div className="flex items-center justify-between">
                   <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                    Quick Actions
+                    Recent Messages ({counts.unreadMessages} unread)
                   </h2>
-                  <div className="mt-4 grid grid-cols-2 gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => setTab("news")}
-                      className="rounded-md border px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"
-                    >
-                      + Publish News
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setTab("leadership")}
-                      className="rounded-md border px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"
-                    >
-                      + Add Leader
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setTab("banner")}
-                      className="rounded-md border px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"
-                    >
-                      Banner &amp; Links
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setTab("messages")}
-                      className="rounded-md border px-3 py-2.5 text-left text-xs font-medium hover:bg-muted"
-                    >
-                      View Messages
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setTab("messages")}
+                    className="text-xs font-medium text-primary hover:underline"
+                  >
+                    View all →
+                  </button>
                 </div>
-
-                <div className="rounded-lg border border-border bg-card p-5">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                      Recent Messages ({counts.unreadMessages} unread)
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => setTab("messages")}
-                      className="text-xs font-medium text-primary hover:underline"
-                    >
-                      View all →
-                    </button>
-                  </div>
-                  <div className="mt-4 space-y-2.5 text-sm">
-                    {recentMessages.length === 0 ? (
-                      <p className="text-xs text-muted-foreground">No messages yet.</p>
-                    ) : (
-                      recentMessages.map((m) => (
-                        <div key={m.id} className="flex items-center justify-between gap-2">
-                          <span className="truncate font-medium">{m.sender_name}</span>
-                          <span className="truncate text-xs text-muted-foreground">{m.subject}</span>
-                        </div>
-                      ))
-                    )}
-                  </div>
+                <div className="mt-4 space-y-2.5 text-sm">
+                  {recentMessages.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">No messages yet.</p>
+                  ) : (
+                    recentMessages.map((m) => (
+                      <div key={m.id} className="flex items-center justify-between gap-2">
+                        <span className="truncate font-medium">{m.sender_name}</span>
+                        <span className="truncate text-xs text-muted-foreground">{m.subject}</span>
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
             </div>
