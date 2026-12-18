@@ -369,16 +369,6 @@ export function PeopleManager({ onCountChange }: PeopleManagerProps) {
                     className="hidden"
                   />
                 </label>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPendingFile(null);
-                    setImagePreview(PLACEHOLDER_PERSON_IMAGE);
-                  }}
-                  className="rounded-md border px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-                >
-                  Use Default Placeholder
-                </button>
               </div>
             </div>
           </div>

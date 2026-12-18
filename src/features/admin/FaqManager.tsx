@@ -1,31 +1,20 @@
 import { useEffect, useState } from "react";
-import { Check, Copy, Database, HelpCircle, Pencil, Plus, Trash2 } from "lucide-react";
-import { DEFAULT_FAQS } from "@/data/faqData";
+import { HelpCircle, Pencil, Plus, Trash2 } from "lucide-react";
 import { invalidateCache } from "@/lib/cache";
 import {
   deleteFaq,
-  FAQS_SETUP_SQL,
   listFaqs,
-  seedDefaultFaqs,
   upsertFaq,
   type FaqRecord,
 } from "@/services/faqs.service";
-
-const FALLBACK_ITEMS: FaqRecord[] = DEFAULT_FAQS.map((item, idx) => ({
-  id: `fallback-faq-${idx + 1}`,
-  ...item,
-}));
 
 interface FaqManagerProps {
   onCountChange?: () => void;
 }
 
 export function FaqManager({ onCountChange }: FaqManagerProps) {
-  const [items, setItems] = useState<FaqRecord[]>(FALLBACK_ITEMS);
-  const [tableMissing, setTableMissing] = useState(false);
-  const [copiedSql, setCopiedSql] = useState(false);
-  const [emptyInDb, setEmptyInDb] = useState(false);
-
+  const [items, setItems] = useState<FaqRecord[]>([]);
+  const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [question, setQuestion] = useState("");
@@ -37,33 +26,17 @@ export function FaqManager({ onCountChange }: FaqManagerProps) {
   const refresh = async () => {
     try {
       const data = await listFaqs();
-      setTableMissing(false);
-      if (data.length === 0) {
-        setEmptyInDb(true);
-        setItems([]);
-      } else {
-        setEmptyInDb(false);
-        setItems(data);
-      }
+      setItems(data);
     } catch (err) {
       const msg =
         err instanceof Error
           ? err.message
           : typeof (err as { message?: unknown })?.message === "string"
             ? (err as { message: string }).message
-            : "";
-      const code = (err as { code?: string })?.code;
-      if (
-        code === "PGRST205" ||
-        code === "42P01" ||
-        msg.includes("public.faqs") ||
-        msg.includes("does not exist")
-      ) {
-        setTableMissing(true);
-        setItems(FALLBACK_ITEMS);
-      } else {
-        setStatus(msg || "Failed to load FAQs");
-      }
+            : "Failed to load FAQs";
+      setStatus(msg);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -72,8 +45,7 @@ export function FaqManager({ onCountChange }: FaqManagerProps) {
   }, []);
 
   const openForm = (faq?: FaqRecord) => {
-    const isFallback = !faq?.id || faq.id.startsWith("fallback-");
-    setEditingId(isFallback ? null : faq.id);
+    setEditingId(faq?.id ?? null);
     setQuestion(faq?.question ?? "");
     setAnswer(faq?.answer ?? "");
     setSortOrder(faq?.sort_order ?? items.length + 1);
@@ -106,7 +78,6 @@ export function FaqManager({ onCountChange }: FaqManagerProps) {
   };
 
   const handleDelete = async (id: string) => {
-    if (id.startsWith("fallback-")) return;
     try {
       await deleteFaq(id);
       invalidateCache("faqs");
@@ -116,28 +87,6 @@ export function FaqManager({ onCountChange }: FaqManagerProps) {
     } catch (err) {
       setStatus(err instanceof Error ? err.message : "Delete failed");
     }
-  };
-
-  const handleSeedDefaults = async () => {
-    setSaving(true);
-    setStatus("Importing default FAQs...");
-    try {
-      await seedDefaultFaqs();
-      invalidateCache("faqs");
-      setStatus("Default FAQs imported.");
-      await refresh();
-      onCountChange?.();
-    } catch (err) {
-      setStatus(err instanceof Error ? err.message : "Import failed");
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleCopySql = async () => {
-    await navigator.clipboard.writeText(FAQS_SETUP_SQL);
-    setCopiedSql(true);
-    window.setTimeout(() => setCopiedSql(false), 2500);
   };
 
   if (editing) {
@@ -244,70 +193,27 @@ export function FaqManager({ onCountChange }: FaqManagerProps) {
         <button
           type="button"
           onClick={() => openForm()}
-          disabled={tableMissing}
-          className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
         >
           <Plus size={16} />
           <span>Add FAQ</span>
         </button>
       </div>
 
-      {tableMissing && (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 space-y-3">
-          <div className="flex items-start gap-2.5">
-            <Database size={18} className="mt-0.5 shrink-0" />
-            <div>
-              <div className="font-semibold">Create the `faqs` table in Supabase to enable editing</div>
-              <p className="mt-0.5 text-xs text-amber-800">
-                Paste the SQL below into your Supabase SQL Editor once, then click Recheck. Until then, the website displays the 6 default FAQs below.
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={handleCopySql}
-              className="inline-flex items-center gap-1.5 rounded-md bg-amber-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-950"
-            >
-              {copiedSql ? <Check size={13} /> : <Copy size={13} />}
-              <span>{copiedSql ? "Copied SQL" : "Copy Setup SQL"}</span>
-            </button>
-            <button
-              type="button"
-              onClick={refresh}
-              className="rounded-md border border-amber-400 bg-white px-3 py-1.5 text-xs font-medium text-amber-950 hover:bg-amber-100"
-            >
-              Recheck Table
-            </button>
-          </div>
-        </div>
-      )}
-
-      {emptyInDb && !tableMissing && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border bg-card p-6">
-          <div className="flex items-center gap-3">
-            <HelpCircle size={20} className="text-primary" />
-            <div>
-              <div className="text-sm font-semibold">No FAQs in database yet</div>
-              <div className="text-xs text-muted-foreground">
-                Import the 6 existing website FAQs so you can edit or reorder them directly.
-              </div>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleSeedDefaults}
-            disabled={saving}
-            className="rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground"
-          >
-            Import Default 6 FAQs
-          </button>
-        </div>
-      )}
-
       {status && <p className="text-sm text-muted-foreground">{status}</p>}
 
-      {items.length > 0 && (
+      {loading ? (
+        <div className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">
+          Loading FAQs...
+        </div>
+      ) : items.length === 0 ? (
+        <div className="rounded-lg border bg-card py-14 text-center">
+          <HelpCircle size={28} className="mx-auto mb-2 text-muted-foreground/50" />
+          <p className="text-sm text-muted-foreground">
+            No FAQs yet. Click Add FAQ to create your first question.
+          </p>
+        </div>
+      ) : (
         <div className="space-y-3">
           {items.map((faq, idx) => (
             <article
@@ -324,26 +230,24 @@ export function FaqManager({ onCountChange }: FaqManagerProps) {
                 <p className="text-xs leading-relaxed text-muted-foreground">{faq.answer}</p>
               </div>
 
-              {!tableMissing && (
-                <div className="flex shrink-0 items-center gap-2 border-t pt-3 sm:border-t-0 sm:pt-0">
-                  <button
-                    type="button"
-                    onClick={() => openForm(faq)}
-                    className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium text-primary hover:bg-muted"
-                  >
-                    <Pencil size={12} />
-                    <span>Edit</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(faq.id)}
-                    className="rounded-md p-1.5 text-red-600 hover:bg-red-50"
-                    title="Delete FAQ"
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                </div>
-              )}
+              <div className="flex shrink-0 items-center gap-2 border-t pt-3 sm:border-t-0 sm:pt-0">
+                <button
+                  type="button"
+                  onClick={() => openForm(faq)}
+                  className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium text-primary hover:bg-muted"
+                >
+                  <Pencil size={12} />
+                  <span>Edit</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(faq.id)}
+                  className="rounded-md p-1.5 text-red-600 hover:bg-red-50"
+                  title="Delete FAQ"
+                >
+                  <Trash2 size={14} />
+                </button>
+              </div>
             </article>
           ))}
         </div>
