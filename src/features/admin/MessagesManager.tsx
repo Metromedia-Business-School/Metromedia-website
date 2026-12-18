@@ -143,21 +143,32 @@ export function MessagesManager() {
       )}
 
       {selected && (
-        <div className="rounded-lg border bg-card p-5 space-y-2">
-          <div className="flex items-center justify-between">
-            <h3 className="font-semibold">{selected.subject}</h3>
-            <button
-              type="button"
-              onClick={() => setSelected(null)}
-              className="text-xs text-muted-foreground hover:underline"
-            >
-              Close
-            </button>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setSelected(null)}
+        >
+          <div
+            className="w-full max-w-lg space-y-3 rounded-lg border bg-card p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b pb-3">
+              <div>
+                <h3 className="text-base font-semibold">{selected.subject}</h3>
+                <div className="mt-0.5 text-xs text-muted-foreground">
+                  From: {selected.sender_name} ({selected.email}) ·{" "}
+                  {new Date(selected.created_at).toLocaleDateString()}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                className="rounded-md border px-2.5 py-1 text-xs font-medium hover:bg-muted"
+              >
+                Close
+              </button>
+            </div>
+            <p className="whitespace-pre-wrap pt-1 text-sm">{selected.message}</p>
           </div>
-          <div className="text-xs text-muted-foreground">
-            From: {selected.sender_name} ({selected.email})
-          </div>
-          <p className="pt-2 text-sm">{selected.message}</p>
         </div>
       )}
     </section>
