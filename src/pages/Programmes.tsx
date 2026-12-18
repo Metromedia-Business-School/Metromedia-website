@@ -157,6 +157,7 @@ const ApplyButton = () => {
 };
 
 const Programmes = () => {
+  const { request_fees_url, admissions_url } = useBannerSettings();
   return (
     <Layout>
       <SEO
@@ -313,10 +314,14 @@ const Programmes = () => {
 
             <div className="flex flex-col sm:flex-row gap-6 items-center">
               <Button asChild className="btn-primary">
-                <a href="/contact">Request Fees</a>
+                <a href={request_fees_url || "/contact"} target="_blank" rel="noreferrer">
+                  Request Fees
+                </a>
               </Button>
               <Button asChild variant="secondary">
-                <a href="/contact">Speak to Admissions Team</a>
+                <a href={admissions_url || "/contact"} target="_blank" rel="noreferrer">
+                  Speak to Admissions Team
+                </a>
               </Button>
             </div>
           </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { invalidateCache } from "@/lib/cache";
 import {
   getBannerSettings,
   saveBannerSettings,
@@ -38,6 +39,7 @@ export function BannerManager() {
         request_fees_url: requestFeesUrl,
         admissions_url: admissionsUrl,
       });
+      invalidateCache("site_banner");
       setBannerStatus("Banner settings saved.");
     } catch (err) {
       setBannerStatus(err instanceof Error ? err.message : "Save failed");
@@ -55,6 +57,7 @@ export function BannerManager() {
         request_fees_url: requestFeesUrl,
         admissions_url: admissionsUrl,
       });
+      invalidateCache("site_banner");
       setApplyStatus("Apply Now link saved.");
     } catch (err) {
       setApplyStatus(err instanceof Error ? err.message : "Save failed");
@@ -72,6 +75,7 @@ export function BannerManager() {
         request_fees_url: requestFeesUrl,
         admissions_url: admissionsUrl,
       });
+      invalidateCache("site_banner");
       setFeesStatus("Request Fees link saved.");
     } catch (err) {
       setFeesStatus(err instanceof Error ? err.message : "Save failed");
@@ -89,6 +93,7 @@ export function BannerManager() {
         request_fees_url: requestFeesUrl,
         admissions_url: admissionsUrl,
       });
+      invalidateCache("site_banner");
       setAdmissionsStatus("Admissions Team link saved.");
     } catch (err) {
       setAdmissionsStatus(err instanceof Error ? err.message : "Save failed");
