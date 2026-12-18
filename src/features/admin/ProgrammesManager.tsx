@@ -135,55 +135,85 @@ export function ProgrammesManager() {
           </button>
         </div>
 
-        <form onSubmit={handleSave} className="space-y-4 rounded-lg border bg-card p-6">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Programme title"
-              className="rounded-md border bg-background px-3 py-2 text-sm"
-              required
-            />
-            <input
-              type="text"
-              value={subtitle}
-              onChange={(e) => setSubtitle(e.target.value)}
-              placeholder="Subtitle"
-              className="rounded-md border bg-background px-3 py-2 text-sm"
-            />
-            <input
-              type="text"
-              value={duration}
-              onChange={(e) => setDuration(e.target.value)}
-              placeholder="Duration"
-              className="rounded-md border bg-background px-3 py-2 text-sm"
-            />
-            <input
-              type="text"
-              value={delivery}
-              onChange={(e) => setDelivery(e.target.value)}
-              placeholder="Delivery format"
-              className="rounded-md border bg-background px-3 py-2 text-sm"
-            />
-            <input
-              type="text"
-              value={certification}
-              onChange={(e) => setCertification(e.target.value)}
-              placeholder="Certification"
-              className="rounded-md border bg-background px-3 py-2 text-sm"
-            />
-            <input
-              type="text"
-              value={idealFor}
-              onChange={(e) => setIdealFor(e.target.value)}
-              placeholder="Ideal for"
-              className="rounded-md border bg-background px-3 py-2 text-sm"
-            />
+        <form onSubmit={handleSave} className="space-y-5 rounded-lg border bg-card p-6">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Programme Title
+              </label>
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. Management Development Programme (MDP)"
+                className="mt-1.5 w-full rounded-md border bg-background px-3 py-2 text-sm"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Subtitle / Audience
+              </label>
+              <input
+                type="text"
+                value={subtitle}
+                onChange={(e) => setSubtitle(e.target.value)}
+                placeholder="e.g. For senior executives, directors, and business leaders"
+                className="mt-1.5 w-full rounded-md border bg-background px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Duration
+              </label>
+              <input
+                type="text"
+                value={duration}
+                onChange={(e) => setDuration(e.target.value)}
+                placeholder="e.g. Short term executive format"
+                className="mt-1.5 w-full rounded-md border bg-background px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Delivery Format
+              </label>
+              <input
+                type="text"
+                value={delivery}
+                onChange={(e) => setDelivery(e.target.value)}
+                placeholder="e.g. In person, hybrid, or executive sessions"
+                className="mt-1.5 w-full rounded-md border bg-background px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Certification
+              </label>
+              <input
+                type="text"
+                value={certification}
+                onChange={(e) => setCertification(e.target.value)}
+                placeholder="e.g. Certificate of Completion"
+                className="mt-1.5 w-full rounded-md border bg-background px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Ideal For
+              </label>
+              <input
+                type="text"
+                value={idealFor}
+                onChange={(e) => setIdealFor(e.target.value)}
+                placeholder="e.g. CEOs, senior managers, founders"
+                className="mt-1.5 w-full rounded-md border bg-background px-3 py-2 text-sm"
+              />
+            </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-muted-foreground">
+            <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Programme Image (16:9)
             </label>
             <label className="mt-1.5 flex aspect-[16/9] max-h-48 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-lg border-2 border-dashed border-border bg-muted/20 hover:bg-muted/40">
@@ -216,13 +246,18 @@ export function ProgrammesManager() {
             </label>
           </div>
 
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Programme description"
-            rows={4}
-            className="w-full rounded-md border bg-background px-3 py-2 text-sm"
-          />
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Programme Description
+            </label>
+            <textarea
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Describe the curriculum, focus areas, and learning outcomes..."
+              rows={4}
+              className="mt-1.5 w-full rounded-md border bg-background px-3 py-2 text-sm leading-relaxed"
+            />
+          </div>
 
           {status && <p className="text-sm text-muted-foreground">{status}</p>}
 

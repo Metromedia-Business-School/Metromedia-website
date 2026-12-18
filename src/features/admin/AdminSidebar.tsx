@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import {
   LayoutDashboard,
   Newspaper,
@@ -11,7 +10,6 @@ import {
   LogOut,
   Menu,
   X,
-  ExternalLink,
 } from "lucide-react";
 import logoImg from "@/assets/images/logo.webp";
 
@@ -118,13 +116,6 @@ export function AdminSidebar({
       </nav>
 
       <div className="shrink-0 space-y-1.5 border-t border-slate-200 pt-4">
-        <Link
-          to="/"
-          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-        >
-          <ExternalLink size={16} />
-          <span>View Website</span>
-        </Link>
         <button
           type="button"
           onClick={onSignOut}
