@@ -7,11 +7,13 @@ import {
   type PersonRecord,
 } from "@/services/people.service";
 
+const STORAGE_BASE = "https://yixnayqptywjslypfygy.supabase.co/storage/v1/object/public/site-images";
+
 const FALLBACK_LEADERS: PersonRecord[] = [
-  { id: "l1", category: "leadership", name: "Mr. Chris A. Adeniyi, FNIM, FCTI, FCA", role: "Head of School", bio: "Visionary behind Metromedia Business School and Managing Partner of Adeniyi Christopher & Co." },
-  { id: "l2", category: "leadership", name: "Mr. Ademola O. Adeniyi, B.Sc., ACIPM", role: "Director of Programmes", bio: "Acting Director General and experienced Human Resource & Operations professional." },
+  { id: "l1", category: "leadership", name: "Mr. Chris A. Adeniyi, FNIM, FCTI, FCA", role: "Head of School", bio: "Visionary behind Metromedia Business School and Managing Partner of Adeniyi Christopher & Co.", image_url: `${STORAGE_BASE}/mr-chris-adeniyi.webp` },
+  { id: "l2", category: "leadership", name: "Mr. Ademola O. Adeniyi, B.Sc., ACIPM", role: "Director of Programmes", bio: "Acting Director General and experienced Human Resource & Operations professional.", image_url: `${STORAGE_BASE}/ademola-adeniyi.webp` },
   { id: "l3", category: "leadership", name: "Mrs. Banke Odelusi", role: "Head of Marketing", bio: "Results-driven marketing specialist leading the school's market positioning and outreach." },
-  { id: "l4", category: "leadership", name: "Mr. Kehinde Olayinka Adebayo", role: "Head of Finance and Accounts", bio: "Finance expert ensuring financial sustainability and operational efficiency." },
+  { id: "l4", category: "leadership", name: "Mr. Kehinde Olayinka Adebayo", role: "Head of Finance and Accounts", bio: "Finance expert ensuring financial sustainability and operational efficiency.", image_url: `${STORAGE_BASE}/kehinde-adebayo.webp` },
 ];
 
 export function LeadershipManager() {
