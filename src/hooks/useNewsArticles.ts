@@ -30,12 +30,22 @@ function mapRemoteArticles(remote: NewsArticleRecord[]): NewsArticle[] {
       heroImage: hero,
       thumbnailImage: thumb,
       insideImages: Array.isArray(r.inside_images) ? r.inside_images : [],
+      authorName: r.author_name || r.author_email || undefined,
+      views: typeof r.views === "number" ? r.views : 0,
       body: cleanHtml
         ? [{ type: "html", html: cleanHtml }]
         : [{ type: "paragraph", text: r.summary }],
       relatedSlugs: [],
     };
   });
+}
+
+const PLACEHOLDER_SLOTS = newsArticles.slice(0, 3);
+
+export function mergeProgressiveArticles(remote: NewsArticleRecord[]): NewsArticle[] {
+  const mapped = mapRemoteArticles(remote);
+  if (mapped.length >= PLACEHOLDER_SLOTS.length) return mapped;
+  return [...mapped, ...PLACEHOLDER_SLOTS.slice(mapped.length)];
 }
 
 function readSyncCachedArticles(): NewsArticle[] | null {
@@ -45,11 +55,10 @@ function readSyncCachedArticles(): NewsArticle[] | null {
     const parsed = JSON.parse(raw) as { data?: NewsArticleRecord[]; expiresAt?: number };
     if (
       Array.isArray(parsed.data) &&
-      parsed.data.length > 0 &&
       typeof parsed.expiresAt === "number" &&
       Date.now() < parsed.expiresAt
     ) {
-      return mapRemoteArticles(parsed.data);
+      return mergeProgressiveArticles(parsed.data);
     }
   } catch {
     // Ignore storage read errors
@@ -62,17 +71,23 @@ export function useNewsArticlesWithStatus(): {
   loading: boolean;
 } {
   const [articles, setArticles] = useState<NewsArticle[]>(
-    () => readSyncCachedArticles() ?? newsArticles
+    () => readSyncCachedArticles() ?? PLACEHOLDER_SLOTS
   );
   const [loading, setLoading] = useState<boolean>(() => readSyncCachedArticles() === null);
 
   useEffect(() => {
     let active = true;
-    cachedFetch("news_articles", listNewsArticles, [], 15_000)
+    cachedFetch<NewsArticleRecord[] | null>(
+      "news_articles",
+      listNewsArticles,
+      null,
+      15_000,
+      { cacheEmpty: true }
+    )
       .then((remote) => {
         if (!active) return;
-        if (remote.length > 0) {
-          setArticles(mapRemoteArticles(remote));
+        if (Array.isArray(remote)) {
+          setArticles(mergeProgressiveArticles(remote));
         }
       })
       .finally(() => {

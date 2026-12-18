@@ -10,7 +10,39 @@ export interface NewsArticleRecord {
   thumbnail_url?: string;
   inside_images?: string[];
   status?: string;
+  views?: number;
+  author_name?: string;
+  author_email?: string;
   published_at: string;
+}
+
+async function resolveCurrentAuthor(): Promise<{
+  author_name?: string;
+  author_email?: string;
+}> {
+  if (!supabase) return {};
+  try {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return {};
+    const email = user.email || undefined;
+    let fullName = String(user.user_metadata?.full_name || "");
+    if (!fullName) {
+      const { data } = await supabase
+        .from("staff_accounts")
+        .select("full_name")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (data?.full_name) fullName = data.full_name;
+    }
+    return {
+      author_name: fullName || email,
+      author_email: email,
+    };
+  } catch {
+    return {};
+  }
 }
 
 export async function listNewsArticles(): Promise<NewsArticleRecord[]> {
@@ -27,11 +59,29 @@ export async function createNewsArticle(
   payload: Omit<NewsArticleRecord, "id" | "published_at">
 ): Promise<NewsArticleRecord> {
   if (!supabase) throw new Error("Supabase is not configured");
+  const author = await resolveCurrentAuthor();
+  const fullRow = {
+    ...payload,
+    ...author,
+    published_at: new Date().toISOString(),
+  };
+
   const { data, error } = await supabase
     .from("news_articles")
-    .insert({ ...payload, published_at: new Date().toISOString() })
+    .insert(fullRow)
     .select()
     .single();
+
+  if (error && (error.code === "PGRST204" || error.message.includes("author_"))) {
+    const { data: fallbackData, error: fallbackError } = await supabase
+      .from("news_articles")
+      .insert({ ...payload, published_at: fullRow.published_at })
+      .select()
+      .single();
+    if (fallbackError) throw fallbackError;
+    return fallbackData as NewsArticleRecord;
+  }
+
   if (error) throw error;
   return data as NewsArticleRecord;
 }

@@ -9,7 +9,18 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Activity, BookOpen, Megaphone, MessageSquare, Newspaper, Users } from "lucide-react";
+import {
+  Activity,
+  Check,
+  Copy,
+  Database,
+  Eye,
+  KeyRound,
+  Megaphone,
+  MessageSquare,
+  Newspaper,
+  Users,
+} from "lucide-react";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { listNewsArticles, type NewsArticleRecord } from "@/services/news.service";
 import { listPeople } from "@/services/people.service";
@@ -17,6 +28,12 @@ import { listProgrammes } from "@/services/programmes.service";
 import { listFaqs } from "@/services/faqs.service";
 import { listContactMessages, type ContactMessageRecord } from "@/services/messages.service";
 import { getBannerSettings } from "@/services/banner.service";
+import {
+  fetchAnalyticsSummary,
+  FULL_ADMIN_UPGRADE_SQL,
+  type WebsiteAnalyticsSummary,
+} from "@/services/analytics.service";
+import { getCurrentUserContext, type CurrentUserContext } from "@/services/users.service";
 import { AdminLogin } from "./AdminLogin";
 import { AdminSidebar, type AdminTab } from "./AdminSidebar";
 import { NewsManager } from "./NewsManager";
@@ -25,6 +42,7 @@ import { ProgrammesManager } from "./ProgrammesManager";
 import { FaqManager } from "./FaqManager";
 import { MessagesManager } from "./MessagesManager";
 import { BannerManager } from "./BannerManager";
+import { SettingsManager } from "./SettingsManager";
 
 interface DashboardSnapshot {
   news: NewsArticleRecord[];
@@ -37,6 +55,16 @@ interface DashboardSnapshot {
   bannerEnabled: boolean;
   bannerText: string;
 }
+
+const EMPTY_ANALYTICS: WebsiteAnalyticsSummary = {
+  tableReady: true,
+  totalViews: 0,
+  viewsToday: 0,
+  viewsLast7Days: 0,
+  uniqueVisitors: 0,
+  dailyTraffic: [],
+  topPages: [],
+};
 
 function buildMonthlyActivity(news: NewsArticleRecord[], messages: ContactMessageRecord[]) {
   const now = new Date();
@@ -73,6 +101,9 @@ export function AdminDashboard() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState<CurrentUserContext | null>(null);
+  const [analytics, setAnalytics] = useState<WebsiteAnalyticsSummary>(EMPTY_ANALYTICS);
+  const [copiedSql, setCopiedSql] = useState(false);
   const [snapshot, setSnapshot] = useState<DashboardSnapshot>({
     news: [],
     leadershipCount: 0,
@@ -85,20 +116,35 @@ export function AdminDashboard() {
     bannerText: "",
   });
 
+  const refreshUser = useCallback(async () => {
+    if (!authenticated || !isSupabaseConfigured) return;
+    setCurrentUser(await getCurrentUserContext());
+  }, [authenticated]);
+
   const loadSnapshot = useCallback(async () => {
     if (!authenticated || !isSupabaseConfigured) return;
     try {
-      const [news, leadership, advisory, faculty, programmes, faqs, messages, banner] =
-        await Promise.all([
-          listNewsArticles(),
-          listPeople("leadership"),
-          listPeople("advisory"),
-          listPeople("faculty"),
-          listProgrammes(),
-          listFaqs().catch(() => []),
-          listContactMessages(),
-          getBannerSettings(),
-        ]);
+      const [
+        news,
+        leadership,
+        advisory,
+        faculty,
+        programmes,
+        faqs,
+        messages,
+        banner,
+        traffic,
+      ] = await Promise.all([
+        listNewsArticles(),
+        listPeople("leadership"),
+        listPeople("advisory"),
+        listPeople("faculty"),
+        listProgrammes(),
+        listFaqs().catch(() => []),
+        listContactMessages(),
+        getBannerSettings(),
+        fetchAnalyticsSummary(14),
+      ]);
       setSnapshot({
         news,
         leadershipCount: leadership.length,
@@ -110,6 +156,7 @@ export function AdminDashboard() {
         bannerEnabled: banner.enabled,
         bannerText: banner.text,
       });
+      setAnalytics(traffic);
     } catch {
       // Keep previous snapshot when transient error occurs
     }
@@ -117,7 +164,8 @@ export function AdminDashboard() {
 
   useEffect(() => {
     loadSnapshot();
-  }, [loadSnapshot, tab]);
+    refreshUser();
+  }, [loadSnapshot, refreshUser, tab]);
 
   useEffect(() => {
     if (!supabase) return;
@@ -140,6 +188,19 @@ export function AdminDashboard() {
   const totalPeople =
     snapshot.leadershipCount + snapshot.advisoryCount + snapshot.facultyCount;
 
+  const totalNewsViews = useMemo(
+    () => snapshot.news.reduce((sum, item) => sum + (item.views ?? 0), 0),
+    [snapshot.news]
+  );
+
+  const topNewsArticles = useMemo(
+    () =>
+      [...snapshot.news]
+        .sort((a, b) => (b.views ?? 0) - (a.views ?? 0))
+        .slice(0, 5),
+    [snapshot.news]
+  );
+
   const monthlyActivity = useMemo(
     () => buildMonthlyActivity(snapshot.news, snapshot.messages),
     [snapshot.news, snapshot.messages]
@@ -149,15 +210,6 @@ export function AdminDashboard() {
     const current = monthlyActivity[monthlyActivity.length - 1];
     return current ? current.published + current.inquiries : 0;
   }, [monthlyActivity]);
-
-  const latestNewsDate = useMemo(() => {
-    if (snapshot.news.length === 0) return "No articles yet";
-    return new Date(snapshot.news[0].published_at).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-  }, [snapshot.news]);
 
   const mixRows = [
     { label: "Faculty", count: snapshot.facultyCount, color: "bg-secondary" },
@@ -178,6 +230,12 @@ export function AdminDashboard() {
     setAuthenticated(false);
   };
 
+  const handleCopySql = async () => {
+    await navigator.clipboard.writeText(FULL_ADMIN_UPGRADE_SQL);
+    setCopiedSql(true);
+    window.setTimeout(() => setCopiedSql(false), 2500);
+  };
+
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-background lg:flex-row">
       <AdminSidebar
@@ -189,7 +247,6 @@ export function AdminDashboard() {
         unreadCount={unreadMessages}
       />
 
-      {/* Mobile spacer for fixed topbar so main scrollport always starts clean */}
       <div className="h-[57px] shrink-0 lg:hidden" />
 
       <main className="flex-1 overflow-y-auto px-4 pb-10 sm:px-8">
@@ -202,13 +259,31 @@ export function AdminDashboard() {
             </div>
           )}
 
+          {currentUser?.mustChangePassword && tab !== "settings" && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950">
+              <div className="flex items-center gap-2">
+                <KeyRound size={15} className="shrink-0" />
+                <span>
+                  You signed in with a temporary password. Update it in Settings to secure your account.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setTab("settings")}
+                className="rounded-md bg-amber-900 px-3 py-1.5 font-medium text-white hover:bg-amber-950"
+              >
+                Update Password
+              </button>
+            </div>
+          )}
+
           {tab === "overview" && (
             <div className="space-y-6">
               <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center justify-between gap-4 border-b bg-background px-4 pt-6 pb-4 sm:-mx-8 sm:px-8">
                 <div>
                   <h1 className="text-2xl font-bold text-foreground">Dashboard Overview</h1>
                   <p className="text-sm text-muted-foreground">
-                    Live metrics, publishing cadence, and directory distribution.
+                    Live website analytics, news readership, and content activity.
                   </p>
                 </div>
                 <button
@@ -220,22 +295,68 @@ export function AdminDashboard() {
                 </button>
               </div>
 
+              {!analytics.tableReady && (
+                <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 space-y-2.5">
+                  <div className="flex items-start gap-2.5">
+                    <Database size={18} className="mt-0.5 shrink-0" />
+                    <div>
+                      <div className="font-semibold">
+                        Enable Website Traffic &amp; News View Analytics
+                      </div>
+                      <p className="mt-0.5 text-xs text-amber-800">
+                        Run the SQL setup once in Supabase SQL Editor to start recording daily page views, unique visitors, and individual news read counts.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={handleCopySql}
+                      className="inline-flex items-center gap-1.5 rounded-md bg-amber-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-950"
+                    >
+                      {copiedSql ? <Check size={13} /> : <Copy size={13} />}
+                      <span>{copiedSql ? "Copied SQL" : "Copy Analytics & Settings SQL"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={loadSnapshot}
+                      className="rounded-md border border-amber-400 bg-white px-3 py-1.5 text-xs font-medium text-amber-950 hover:bg-amber-100"
+                    >
+                      Recheck
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {/* 4 KPI Summary Cards */}
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="rounded-lg border border-border bg-card p-5 text-left">
+                  <div className="flex items-center justify-between text-xs font-semibold uppercase text-muted-foreground">
+                    <span>Website Views</span>
+                    <Eye size={15} />
+                  </div>
+                  <div className="mt-2 text-2xl font-bold tabular-nums">
+                    {analytics.totalViews.toLocaleString()}
+                  </div>
+                  <div className="mt-1 text-xs text-muted-foreground tabular-nums">
+                    {analytics.viewsToday} today · {analytics.uniqueVisitors} visitors (30d)
+                  </div>
+                </div>
+
                 <button
                   type="button"
                   onClick={() => setTab("news")}
                   className="rounded-lg border border-border bg-card p-5 text-left transition-shadow hover:shadow-sm"
                 >
                   <div className="flex items-center justify-between text-xs font-semibold uppercase text-muted-foreground">
-                    <span>News Articles</span>
+                    <span>News &amp; Views</span>
                     <Newspaper size={15} />
                   </div>
                   <div className="mt-2 text-2xl font-bold tabular-nums">
-                    {snapshot.news.length}
+                    {totalNewsViews.toLocaleString()}
                   </div>
-                  <div className="mt-1 text-xs text-muted-foreground">
-                    Latest: {latestNewsDate}
+                  <div className="mt-1 text-xs text-muted-foreground tabular-nums">
+                    Across {snapshot.news.length} live articles
                   </div>
                 </button>
 
@@ -245,30 +366,14 @@ export function AdminDashboard() {
                   className="rounded-lg border border-border bg-card p-5 text-left transition-shadow hover:shadow-sm"
                 >
                   <div className="flex items-center justify-between text-xs font-semibold uppercase text-muted-foreground">
-                    <span>People Directory</span>
+                    <span>People &amp; Courses</span>
                     <Users size={15} />
                   </div>
-                  <div className="mt-2 text-2xl font-bold tabular-nums">{totalPeople}</div>
-                  <div className="mt-1 text-xs text-muted-foreground tabular-nums">
-                    {snapshot.leadershipCount} Lead · {snapshot.advisoryCount} Adv ·{" "}
-                    {snapshot.facultyCount} Fac
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setTab("programmes")}
-                  className="rounded-lg border border-border bg-card p-5 text-left transition-shadow hover:shadow-sm"
-                >
-                  <div className="flex items-center justify-between text-xs font-semibold uppercase text-muted-foreground">
-                    <span>Programmes</span>
-                    <BookOpen size={15} />
-                  </div>
                   <div className="mt-2 text-2xl font-bold tabular-nums">
-                    {snapshot.programmesCount}
+                    {totalPeople + snapshot.programmesCount}
                   </div>
-                  <div className="mt-1 text-xs text-muted-foreground">
-                    Executive &amp; short courses
+                  <div className="mt-1 text-xs text-muted-foreground tabular-nums">
+                    {totalPeople} profiles · {snapshot.programmesCount} programmes
                   </div>
                 </button>
 
@@ -290,7 +395,102 @@ export function AdminDashboard() {
                 </button>
               </div>
 
-              {/* 2-Column Content Activity & Directory Breakdown */}
+              {/* Row 1: Website Traffic Chart + Top Pages & Top News */}
+              <div className="grid gap-6 lg:grid-cols-12">
+                <div className="rounded-lg border border-border bg-card p-6 lg:col-span-7">
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="text-base font-semibold text-foreground">
+                        Website Traffic (Last 14 Days)
+                      </h2>
+                      <p className="text-xs text-muted-foreground">
+                        Daily public page views vs unique visitor sessions
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-foreground tabular-nums">
+                      7d: {analytics.viewsLast7Days.toLocaleString()} views
+                    </span>
+                  </div>
+
+                  <div className="h-64 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={analytics.dailyTraffic} barGap={4}>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eee" />
+                        <XAxis dataKey="date" fontSize={11} tickLine={false} axisLine={false} />
+                        <YAxis
+                          fontSize={11}
+                          tickLine={false}
+                          axisLine={false}
+                          allowDecimals={false}
+                        />
+                        <Tooltip />
+                        <Legend wrapperStyle={{ fontSize: "12px" }} />
+                        <Bar
+                          dataKey="views"
+                          name="Page Views"
+                          fill="#20083C"
+                          radius={[4, 4, 0, 0]}
+                        />
+                        <Bar
+                          dataKey="visitors"
+                          name="Unique Visitors"
+                          fill="#DDCF70"
+                          radius={[4, 4, 0, 0]}
+                        />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                <div className="rounded-lg border border-border bg-card p-6 lg:col-span-5 space-y-5">
+                  <div>
+                    <h2 className="text-base font-semibold text-foreground">Top Visited Pages</h2>
+                    <p className="text-xs text-muted-foreground">Most viewed paths over the past 30 days</p>
+                    {analytics.topPages.length === 0 ? (
+                      <p className="mt-3 text-xs text-muted-foreground">
+                        No public page visits recorded yet.
+                      </p>
+                    ) : (
+                      <div className="mt-3 space-y-2">
+                        {analytics.topPages.map((p) => (
+                          <div
+                            key={p.path}
+                            className="flex items-center justify-between rounded bg-muted/30 px-2.5 py-1.5 text-xs"
+                          >
+                            <span className="truncate font-medium text-foreground">{p.path}</span>
+                            <span className="ml-2 shrink-0 font-semibold tabular-nums">
+                              {p.views.toLocaleString()}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="border-t pt-4">
+                    <h3 className="text-sm font-semibold text-foreground">Most Read News</h3>
+                    {topNewsArticles.length === 0 ? (
+                      <p className="mt-2 text-xs text-muted-foreground">No articles published yet.</p>
+                    ) : (
+                      <div className="mt-2 space-y-2">
+                        {topNewsArticles.map((article) => (
+                          <div
+                            key={article.id}
+                            className="flex items-center justify-between gap-2 text-xs"
+                          >
+                            <span className="truncate text-muted-foreground">{article.title}</span>
+                            <span className="shrink-0 font-semibold tabular-nums text-foreground">
+                              {(article.views ?? 0).toLocaleString()} views
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 2: Content Activity & Directory Breakdown */}
               <div className="grid gap-6 lg:grid-cols-12">
                 <div className="rounded-lg border border-border bg-card p-6 lg:col-span-7">
                   <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -312,16 +512,11 @@ export function AdminDashboard() {
                     </span>
                   </div>
 
-                  <div className="h-64 w-full">
+                  <div className="h-56 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={monthlyActivity} barGap={6}>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eee" />
-                        <XAxis
-                          dataKey="month"
-                          fontSize={12}
-                          tickLine={false}
-                          axisLine={false}
-                        />
+                        <XAxis dataKey="month" fontSize={12} tickLine={false} axisLine={false} />
                         <YAxis
                           fontSize={12}
                           tickLine={false}
@@ -356,7 +551,7 @@ export function AdminDashboard() {
                       Active records synced across Supabase modules
                     </p>
 
-                    <div className="mt-4 space-y-3">
+                    <div className="mt-4 space-y-2.5">
                       {mixRows.map((row) => {
                         const pct = Math.round((row.count / maxMix) * 100);
                         return (
@@ -416,6 +611,9 @@ export function AdminDashboard() {
           {tab === "faqs" && <FaqManager onCountChange={loadSnapshot} />}
           {tab === "messages" && <MessagesManager />}
           {tab === "banner" && <BannerManager />}
+          {tab === "settings" && (
+            <SettingsManager currentUser={currentUser} onUserUpdated={refreshUser} />
+          )}
         </div>
       </main>
 

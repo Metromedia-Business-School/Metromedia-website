@@ -7,6 +7,7 @@ import {
   BookOpen,
   MessageSquare,
   HelpCircle,
+  Settings,
   LogOut,
   Menu,
   X,
@@ -21,7 +22,8 @@ export type AdminTab =
   | "programmes"
   | "faqs"
   | "messages"
-  | "banner";
+  | "banner"
+  | "settings";
 
 interface AdminSidebarProps {
   activeTab: AdminTab;
@@ -40,6 +42,7 @@ const NAV_ITEMS: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[]
   { id: "faqs", label: "FAQs", icon: HelpCircle },
   { id: "messages", label: "Messages", icon: MessageSquare },
   { id: "banner", label: "Banner & Links", icon: Megaphone },
+  { id: "settings", label: "Settings", icon: Settings },
 ];
 
 export function AdminSidebar({

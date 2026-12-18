@@ -1,8 +1,10 @@
 {
   "name": "metromedia-website",
   "compatibility_date": "2026-12-10",
+  "main": "worker/index.ts",
   "assets": {
     "directory": "dist",
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application"
   }
 }

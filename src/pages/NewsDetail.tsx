@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
+import { trackNewsView } from "@/services/analytics.service";
 import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
 import { ArticleJsonLd } from "@/components/JsonLd";
@@ -19,6 +21,12 @@ const NewsDetail = () => {
     const article = slug
       ? allArticles.find((a) => a.slug === slug) ?? getArticleBySlug(slug)
       : undefined;
+
+    useEffect(() => {
+        if (article?.slug && !loading) {
+            trackNewsView(article.slug);
+        }
+    }, [article?.slug, loading]);
 
     if (!article && loading) {
         return (
@@ -73,9 +81,14 @@ const NewsDetail = () => {
 
                     <div className="text-center">
                         <h1 className="section-heading mb-4">{article.title}</h1>
-                        <div className="flex items-center justify-center gap-2 text-muted-foreground text-sm">
-                            <Calendar className="h-4 w-4" />
-                            <span>{article.date}</span>
+                        <div className="flex flex-wrap items-center justify-center gap-3 text-muted-foreground text-sm">
+                            <span className="inline-flex items-center gap-1.5">
+                                <Calendar className="h-4 w-4" />
+                                <span>{article.date}</span>
+                            </span>
+                            {article.authorName && (
+                                <span>· Posted by {article.authorName}</span>
+                            )}
                         </div>
                     </div>
                 </div>

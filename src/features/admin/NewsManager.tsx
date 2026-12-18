@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { invalidateCache } from "@/lib/cache";
 import { uploadPublicImage } from "@/services/images.service";
+import { recordAuditLog } from "@/services/users.service";
 import {
   createNewsArticle,
   deleteNewsArticle,
@@ -177,6 +178,7 @@ export function NewsManager() {
           thumbnail_url: uploadedThumb || uploadedHeader || undefined,
           inside_images: finalInsideUrls,
         });
+        recordAuditLog("UPDATED_NEWS_ARTICLE", { title: title.trim() });
         setStatus("Article updated.");
       } else {
         const baseSlug = title
@@ -193,6 +195,7 @@ export function NewsManager() {
           thumbnail_url: uploadedThumb || uploadedHeader || undefined,
           inside_images: finalInsideUrls.length > 0 ? finalInsideUrls : [],
         });
+        recordAuditLog("PUBLISHED_NEWS_ARTICLE", { title: title.trim() });
         setStatus("News published.");
       }
 
@@ -210,6 +213,7 @@ export function NewsManager() {
   const handleDelete = async (id: string) => {
     try {
       await deleteNewsArticle(id);
+      recordAuditLog("DELETED_NEWS_ARTICLE", { id });
       invalidateCache("news_articles");
       if (editingArticle?.id === id) {
         setEditorOpen(false);
@@ -226,22 +230,28 @@ export function NewsManager() {
     return (
       <section className="space-y-6">
         <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center justify-between gap-4 border-b bg-background px-4 pt-6 pb-4 sm:-mx-8 sm:px-8">
-          <div className="flex items-center gap-2 text-sm">
-            <button
-              type="button"
-              onClick={() => {
-                setEditorOpen(false);
-                setEditingArticle(null);
-              }}
-              className="font-medium text-muted-foreground hover:text-foreground"
-            >
-              ← News
-            </button>
-            <span className="text-muted-foreground">›</span>
-            <span className="font-semibold text-foreground">
-              {editingArticle ? "Edit Article" : "Create Article"}
-            </span>
-          </div>
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <button
+                type="button"
+                onClick={() => {
+                  setEditorOpen(false);
+                  setEditingArticle(null);
+                }}
+                className="font-medium text-muted-foreground hover:text-foreground"
+              >
+                ← News
+              </button>
+              <span className="text-muted-foreground">›</span>
+              <span className="font-semibold text-foreground">
+                {editingArticle ? "Edit Article" : "Create Article"}
+              </span>
+              {editingArticle && (
+                <span className="ml-2 rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                  Posted by {editingArticle.author_name || editingArticle.author_email || "Admin"} ·{" "}
+                  {(editingArticle.views ?? 0).toLocaleString()} views
+                </span>
+              )}
+            </div>
 
           <div className="flex items-center gap-2">
             {editingArticle && (
@@ -644,7 +654,8 @@ export function NewsManager() {
           <thead className="border-b bg-muted/40 text-xs uppercase text-muted-foreground">
             <tr>
               <th className="px-4 py-3">Title</th>
-              <th className="px-4 py-3">Summary</th>
+              <th className="px-4 py-3">Posted By</th>
+              <th className="px-4 py-3">Views</th>
               <th className="px-4 py-3">Media</th>
               <th className="px-4 py-3">Published</th>
               <th className="px-4 py-3 text-right">Actions</th>
@@ -653,7 +664,7 @@ export function NewsManager() {
           <tbody className="divide-y">
             {articles.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
+                <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">
                   No news articles yet.
                 </td>
               </tr>
@@ -677,10 +688,20 @@ export function NewsManager() {
                             className="h-10 w-14 shrink-0 rounded border object-cover"
                           />
                         )}
-                        <span>{item.title}</span>
+                        <div>
+                          <div>{item.title}</div>
+                          <div className="text-xs font-normal text-muted-foreground line-clamp-1">
+                            {item.summary}
+                          </div>
+                        </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-muted-foreground">{item.summary}</td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground">
+                      {item.author_name || item.author_email || "Admin"}
+                    </td>
+                    <td className="px-4 py-3 text-xs font-semibold tabular-nums">
+                      {(item.views ?? 0).toLocaleString()}
+                    </td>
                     <td className="px-4 py-3 text-xs text-muted-foreground whitespace-nowrap">
                       {[
                         item.image_url ? "Header" : null,

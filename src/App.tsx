@@ -7,6 +7,7 @@ import { useEffect, lazy, Suspense } from "react";
 import { HelmetProvider } from "react-helmet-async";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { JsonLd } from "@/components/JsonLd";
+import { trackPageView } from "@/services/analytics.service";
 
 // Lazy load pages
 const Index = lazy(() => import("./pages/Index"));
@@ -24,6 +25,7 @@ const ScrollToTop = () => {
   const location = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
+    trackPageView(location.pathname);
   }, [location.pathname]);
   return null;
 };

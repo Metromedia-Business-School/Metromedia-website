@@ -20,6 +20,8 @@ export interface NewsArticle {
     heroImage: string;
     thumbnailImage?: string;
     insideImages?: string[];
+    authorName?: string;
+    views?: number;
     body: ContentBlock[];
     relatedSlugs: string[];
 }
