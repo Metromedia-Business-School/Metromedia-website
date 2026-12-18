@@ -4,9 +4,10 @@ import { Button } from "@/components/ui/button";
 import { FAQSection } from "@/components/home/FAQSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { Link } from "react-router-dom";
-import { newsArticles } from "@/data/newsData";
+import { useNewsArticles } from "@/hooks/useNewsArticles";
 
 const News = () => {
+  const articles = useNewsArticles();
   return (
     <Layout>
       <SEO
@@ -30,7 +31,7 @@ const News = () => {
       <section className="py-16 bg-background">
         <div className="container">
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {newsArticles.map((item) => (
+            {articles.map((item) => (
               <Link key={item.slug} to={`/news/${item.slug}`} className="block">
                 <article className="bg-card rounded-lg overflow-hidden shadow-soft card-hover border border-border group h-full">
                   <div className="relative aspect-[4/5] overflow-hidden">

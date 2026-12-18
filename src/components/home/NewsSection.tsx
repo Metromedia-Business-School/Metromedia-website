@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { newsArticles } from "@/data/newsData";
+import { useNewsArticles } from "@/hooks/useNewsArticles";
 
 const displayNews = newsArticles.slice(0, 3);
 
@@ -25,6 +26,8 @@ const cardVariants = {
 };
 
 export const NewsSection = () => {
+  const allNews = useNewsArticles();
+  const displayNews = allNews.slice(0, 3);
   return (
     <section className="py-20 bg-muted">
       <div className="container">
