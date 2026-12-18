@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Award, GraduationCap, Pencil, Plus, Search, Trash2, Upload, Users } from "lucide-react";
+import { toast } from "sonner";
 import { invalidateCache } from "@/lib/cache";
 import {
   deleteReplacedPersonImage,
@@ -13,6 +14,7 @@ import {
   type PersonCategory,
   type PersonRecord,
 } from "@/services/people.service";
+import { ConfirmDialog } from "./ConfirmDialog";
 
 const CATEGORY_META: Record<
   PersonCategory,
@@ -168,6 +170,8 @@ export function PeopleManager({ onCountChange }: PeopleManagerProps) {
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<PersonRecord | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const refreshAll = async () => {
     const [leadershipRes, advisoryRes, facultyRes] = await Promise.allSettled([
@@ -260,26 +264,36 @@ export function PeopleManager({ onCountChange }: PeopleManagerProps) {
       setEditing(false);
       setPendingFile(null);
       setStatus(`${meta.label} profile saved.`);
+      toast.success(`Saved ${name.trim()} (${meta.label}).`);
       await refreshAll();
       onCountChange?.();
     } catch (err) {
-      setStatus(err instanceof Error ? err.message : "Save failed");
+      const msg = err instanceof Error ? err.message : "Save failed";
+      setStatus(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (id.startsWith("fallback-")) return;
+  const confirmDelete = async () => {
+    if (!deleteTarget || deleteTarget.id.startsWith("fallback-")) return;
+    setDeleting(true);
     try {
-      await deletePerson(id);
+      await deletePerson(deleteTarget.id);
       invalidateCache(`people_${category}`);
       invalidateCache("people_all");
+      toast.success(`Removed ${deleteTarget.name}.`);
       setStatus("Profile deleted.");
+      setDeleteTarget(null);
       await refreshAll();
       onCountChange?.();
     } catch (err) {
-      setStatus(err instanceof Error ? err.message : "Delete failed");
+      const msg = err instanceof Error ? err.message : "Delete failed";
+      setStatus(msg);
+      toast.error(msg);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -552,7 +566,7 @@ export function PeopleManager({ onCountChange }: PeopleManagerProps) {
                 {!person.id.startsWith("fallback-") && (
                   <button
                     type="button"
-                    onClick={() => handleDelete(person.id)}
+                    onClick={() => setDeleteTarget(person)}
                     className="rounded p-1 text-red-600 hover:bg-red-50"
                     title="Remove profile"
                   >
@@ -564,6 +578,16 @@ export function PeopleManager({ onCountChange }: PeopleManagerProps) {
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Remove Profile"
+        description={`Remove ${deleteTarget?.name || "this profile"} from the ${meta.label} directory?`}
+        confirmLabel="Remove"
+        loading={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </section>
   );
 }

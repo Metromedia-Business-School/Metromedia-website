@@ -36,6 +36,7 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
   const allowedSubTabs = getAllowedSettingsSubTabs(currentUser?.role, currentUser?.email);
   const canTeam = allowedSubTabs.includes("team");
   const canAudit = allowedSubTabs.includes("logs");
+  const isSingleAccountTab = allowedSubTabs.length <= 1;
 
   const [subTab, setSubTab] = useState<SettingsSubTab>(
     currentUser?.mustChangePassword ? "account" : canTeam ? "team" : "account"
@@ -101,9 +102,13 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
     <section className="space-y-6">
       <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center justify-between gap-4 border-b bg-background px-4 pt-6 pb-4 sm:-mx-8 sm:px-8">
         <div>
-          <h2 className="text-xl font-semibold text-foreground">Settings</h2>
+          <h2 className="text-xl font-semibold text-foreground">
+            {isSingleAccountTab ? "Account & Password" : "Settings"}
+          </h2>
           <p className="text-sm text-muted-foreground">
-            Manage your password, two-factor authentication, team accounts, and diagnostics.
+            {isSingleAccountTab
+              ? "Review your profile details and update your login password."
+              : "Manage your password, team accounts, and activity logs."}
           </p>
         </div>
         {currentUser && (
@@ -114,33 +119,35 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
         )}
       </div>
 
-      {/* Role-scoped Settings Sub-Navigation */}
-      <div className="inline-flex flex-wrap gap-1 rounded-lg border bg-muted/40 p-1">
-        {visibleSubNav.map((item) => {
-          const Icon = item.icon;
-          const active = subTab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setSubTab(item.id)}
-              className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                active
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Icon size={14} />
-              <span>{item.label}</span>
-              {item.id === "team" && (
-                <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] tabular-nums">
-                  {users.length}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
+      {/* Role-scoped Settings Sub-Navigation (hidden when role only has Account & Password) */}
+      {!isSingleAccountTab && (
+        <div className="inline-flex flex-wrap gap-1 rounded-lg border bg-muted/40 p-1">
+          {visibleSubNav.map((item) => {
+            const Icon = item.icon;
+            const active = subTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setSubTab(item.id)}
+                className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                  active
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <Icon size={14} />
+                <span>{item.label}</span>
+                {item.id === "team" && (
+                  <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] tabular-nums">
+                    {users.length}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {subTab === "account" && (
         <SectionErrorBoundary featureName="Account & 2FA Settings">

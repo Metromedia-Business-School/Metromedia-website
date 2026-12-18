@@ -10,7 +10,7 @@ import {
   isHiddenDeveloperAccount,
 } from "@/lib/rbac";
 import type { NewsArticleRecord } from "@/services/news.service";
-import { handleAdminApiRequest } from "../../worker/admin-handler";
+import { handleAdminApiRequest, isDeveloperAuditRow } from "../../worker/admin-handler";
 import { handleHealthApiRequest } from "../../worker/health-handler";
 import { handleWorkerHttpRequest } from "../../worker/index";
 import {
@@ -147,7 +147,7 @@ describe("RBAC roles and ownership permissions", () => {
 
     expect(getAllowedSettingsSubTabs("content_editor")).toEqual(["account"]);
     expect(getAllowedSettingsSubTabs("programme_director")).toEqual(["account"]);
-    expect(getAllowedSettingsSubTabs("admin")).toEqual(["account", "team"]);
+    expect(getAllowedSettingsSubTabs("admin")).toEqual(["account", "team", "logs"]);
     expect(getAllowedSettingsSubTabs("developer", "dipedeji@gmail.com")).toEqual([
       "account",
       "team",
@@ -156,13 +156,23 @@ describe("RBAC roles and ownership permissions", () => {
     ]);
   });
 
-  it("hides audit logs from admin and non-developer roles", () => {
+  it("scopes activity logs to admin & developer and strips developer logs for admins", () => {
     expect(canViewAuditLogs("developer", "dipedeji@gmail.com")).toBe(true);
-    expect(canViewAuditLogs("admin", "manager@mmbs.com.ng")).toBe(false);
+    expect(canViewAuditLogs("admin", "manager@mmbs.com.ng")).toBe(true);
     expect(canViewAuditLogs("programme_director", "dir@mmbs.com.ng")).toBe(false);
     expect(canViewAuditLogs("content_editor", "editor@mmbs.com.ng")).toBe(false);
     expect(canManageUsers("admin", "manager@mmbs.com.ng")).toBe(true);
     expect(canManageUsers("programme_director", "dir@mmbs.com.ng")).toBe(false);
+
+    expect(
+      isDeveloperAuditRow({ staff_email: "dipedeji@gmail.com", staff_name: "Developer", action: "ADMIN_LOGIN" })
+    ).toBe(true);
+    expect(
+      isDeveloperAuditRow({ staff_name: "Cron Heartbeat", action: "SYSTEM_HEARTBEAT" })
+    ).toBe(true);
+    expect(
+      isDeveloperAuditRow({ staff_email: "admin@mmbs.com.ng", staff_name: "Admin", action: "PUBLISHED_NEWS_ARTICLE" })
+    ).toBe(false);
   });
 
   it("restricts news editing by authorship for non-admins and hides developer", () => {

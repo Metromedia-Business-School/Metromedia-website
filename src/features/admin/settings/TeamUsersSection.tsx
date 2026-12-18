@@ -11,6 +11,7 @@ import {
   UserX,
   X,
 } from "lucide-react";
+import { toast } from "sonner";
 import { getRoleLabel } from "@/lib/rbac";
 import { FULL_ADMIN_UPGRADE_SQL } from "@/services/analytics.service";
 import {
@@ -61,6 +62,7 @@ export function TeamUsersSection({
   const handleCopySql = async () => {
     await navigator.clipboard.writeText(FULL_ADMIN_UPGRADE_SQL);
     setCopiedSql(true);
+    toast.success("SQL copied to clipboard.");
     window.setTimeout(() => setCopiedSql(false), 2500);
   };
 
@@ -68,12 +70,15 @@ export function TeamUsersSection({
     e.preventDefault();
     setTeamMsg("");
     if (!fullName.trim() || !email.trim()) {
-      setTeamMsg("Enter full name and email address.");
+      const msg = "Enter full name and email address.";
+      setTeamMsg(msg);
+      toast.error(msg);
       return;
     }
     const pwErr = getPasswordStrengthError(tempPassword);
     if (pwErr) {
       setTeamMsg(pwErr);
+      toast.error(pwErr);
       return;
     }
     setCreating(true);
@@ -85,15 +90,17 @@ export function TeamUsersSection({
         role,
       });
       setUsers((prev) => [created, ...prev]);
-      setTeamMsg(
-        `Account created for ${created.email}. Share their temporary password so they can log in and change it under Settings.`
-      );
+      const msg = `Account created for ${created.email}. Share their temporary password so they can log in and change it under Settings.`;
+      setTeamMsg(msg);
+      toast.success(`Created account for ${created.full_name} (${created.email}).`);
       setFullName("");
       setEmail("");
       setTempPassword("");
       await onReloadTeam();
     } catch (err) {
-      setTeamMsg(err instanceof Error ? err.message : "Failed to create user");
+      const msg = err instanceof Error ? err.message : "Failed to create user";
+      setTeamMsg(msg);
+      toast.error(msg);
     } finally {
       setCreating(false);
     }
@@ -105,17 +112,22 @@ export function TeamUsersSection({
     const pwErr = getPasswordStrengthError(resetTempPass);
     if (pwErr) {
       setTeamMsg(pwErr);
+      toast.error(pwErr);
       return;
     }
     setResetting(true);
     try {
       await resetStaffUserPassword(resetTarget.id, resetTempPass);
-      setTeamMsg(`Temporary password updated for ${resetTarget.full_name}.`);
+      const msg = `Temporary password updated for ${resetTarget.full_name}.`;
+      setTeamMsg(msg);
+      toast.success(msg);
       setResetTarget(null);
       setResetTempPass("");
       await onReloadTeam();
     } catch (err) {
-      setTeamMsg(err instanceof Error ? err.message : "Failed to reset password");
+      const msg = err instanceof Error ? err.message : "Failed to reset password";
+      setTeamMsg(msg);
+      toast.error(msg);
     } finally {
       setResetting(false);
     }
@@ -124,6 +136,7 @@ export function TeamUsersSection({
   const handleToggleStatus = async (userRow: StaffAccountRecord) => {
     if (userRow.id === currentUser?.id) {
       setTeamMsg("You cannot deactivate your own account.");
+      toast.error("You cannot deactivate your own account.");
       return;
     }
     const nextStatus = userRow.status === "active" ? "inactive" : "active";
@@ -132,12 +145,14 @@ export function TeamUsersSection({
       setUsers((prev) =>
         prev.map((u) => (u.id === userRow.id ? { ...u, status: nextStatus } : u))
       );
-      setTeamMsg(
-        `${userRow.full_name} marked as ${nextStatus === "active" ? "Active" : "Inactive"}.`
-      );
+      const msg = `${userRow.full_name} marked as ${nextStatus === "active" ? "Active" : "Inactive"}.`;
+      setTeamMsg(msg);
+      toast.success(msg);
       await onReloadTeam();
     } catch (err) {
-      setTeamMsg(err instanceof Error ? err.message : "Failed to update user status");
+      const msg = err instanceof Error ? err.message : "Failed to update user status";
+      setTeamMsg(msg);
+      toast.error(msg);
     }
   };
 
@@ -145,6 +160,7 @@ export function TeamUsersSection({
     if (!deleteTarget) return;
     if (deleteTarget.id === currentUser?.id) {
       setTeamMsg("You cannot delete your own account.");
+      toast.error("You cannot delete your own account.");
       setDeleteTarget(null);
       return;
     }
@@ -152,11 +168,15 @@ export function TeamUsersSection({
     try {
       await deleteStaffUser(deleteTarget.id);
       setUsers((prev) => prev.filter((u) => u.id !== deleteTarget.id));
-      setTeamMsg(`${deleteTarget.full_name} has been removed.`);
+      const msg = `${deleteTarget.full_name} has been removed.`;
+      setTeamMsg(msg);
+      toast.success(msg);
       setDeleteTarget(null);
       await onReloadTeam();
     } catch (err) {
-      setTeamMsg(err instanceof Error ? err.message : "Failed to delete user");
+      const msg = err instanceof Error ? err.message : "Failed to delete user";
+      setTeamMsg(msg);
+      toast.error(msg);
     } finally {
       setDeleting(false);
     }

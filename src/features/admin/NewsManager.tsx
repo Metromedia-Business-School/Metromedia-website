@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ExternalLink, Lock, Pencil, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { invalidateCache } from "@/lib/cache";
 import { canEditNewsArticle, isHiddenDeveloperAccount } from "@/lib/rbac";
 import { uploadPublicImage } from "@/services/images.service";
@@ -12,6 +13,7 @@ import {
   type NewsArticleRecord,
 } from "@/services/news.service";
 import type { CurrentUserContext } from "@/services/users.service";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { NewsEditorView, type StagedInsideImage } from "./news/NewsEditorView";
 
 interface NewsManagerProps {
@@ -48,6 +50,8 @@ export function NewsManager({ currentUser = null }: NewsManagerProps) {
   const [linkUrl, setLinkUrl] = useState("");
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<NewsArticleRecord | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const editorRef = useRef<HTMLDivElement | null>(null);
   const savedRangeRef = useRef<Range | null>(null);
@@ -187,6 +191,7 @@ export function NewsManager({ currentUser = null }: NewsManagerProps) {
           inside_images: finalInsideUrls,
         });
         setStatus("Article updated.");
+        toast.success(`Updated "${title.trim()}".`);
       } else {
         const baseSlug =
           title
@@ -204,6 +209,7 @@ export function NewsManager({ currentUser = null }: NewsManagerProps) {
           inside_images: finalInsideUrls.length > 0 ? finalInsideUrls : [],
         });
         setStatus("News published.");
+        toast.success(`Published "${title.trim()}".`);
       }
 
       invalidateCache("news_articles");
@@ -212,67 +218,94 @@ export function NewsManager({ currentUser = null }: NewsManagerProps) {
       setEditingArticle(null);
       await refresh();
     } catch (err) {
-      setStatus(err instanceof Error ? err.message : "Save failed");
+      const msg = err instanceof Error ? err.message : "Save failed";
+      setStatus(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async (article: NewsArticleRecord) => {
+  const requestDelete = (article: NewsArticleRecord) => {
     if (!canEditNewsArticle(currentUser, article)) {
-      setStatus("Read-only: only the author or an Admin can delete articles posted by someone else.");
+      const msg = "Read-only: only the author or an Admin can delete articles posted by someone else.";
+      setStatus(msg);
+      toast.error(msg);
       return;
     }
+    setDeleteTarget(article);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      await deleteNewsArticle(article.id);
+      await deleteNewsArticle(deleteTarget.id);
       invalidateCache("news_articles");
-      if (editingArticle?.id === article.id) {
+      if (editingArticle?.id === deleteTarget.id) {
         setEditorOpen(false);
         setEditingArticle(null);
       }
+      toast.success(`Deleted "${deleteTarget.title}".`);
       setStatus("Article deleted.");
+      setDeleteTarget(null);
       await refresh();
     } catch (err) {
-      setStatus(err instanceof Error ? err.message : "Delete failed");
+      const msg = err instanceof Error ? err.message : "Delete failed";
+      setStatus(msg);
+      toast.error(msg);
+    } finally {
+      setDeleting(false);
     }
   };
 
   if (editorOpen) {
     return (
-      <NewsEditorView
-        editingArticle={editingArticle}
-        authorLabel={
-          editingArticle ? formatAuthorLabel(editingArticle, currentUser?.isDeveloper) : ""
-        }
-        title={title}
-        setTitle={setTitle}
-        summary={summary}
-        setSummary={setSummary}
-        headerPreview={headerPreview}
-        setHeaderPreview={setHeaderPreview}
-        setHeaderFile={setHeaderFile}
-        thumbnailPreview={thumbnailPreview}
-        setThumbnailPreview={setThumbnailPreview}
-        setThumbnailFile={setThumbnailFile}
-        insideImages={insideImages}
-        setInsideImages={setInsideImages}
-        editorRef={editorRef}
-        execFormat={execFormat}
-        openLinkTool={openLinkTool}
-        showLinkInput={showLinkInput}
-        setShowLinkInput={setShowLinkInput}
-        linkUrl={linkUrl}
-        setLinkUrl={setLinkUrl}
-        applySavedLink={applySavedLink}
-        saving={saving}
-        status={status}
-        onCancel={() => {
-          setEditorOpen(false);
-          setEditingArticle(null);
-        }}
-        onDelete={handleDelete}
-        onSubmit={handleSubmit}
-      />
+      <>
+        <NewsEditorView
+          editingArticle={editingArticle}
+          authorLabel={
+            editingArticle ? formatAuthorLabel(editingArticle, currentUser?.isDeveloper) : ""
+          }
+          title={title}
+          setTitle={setTitle}
+          summary={summary}
+          setSummary={setSummary}
+          headerPreview={headerPreview}
+          setHeaderPreview={setHeaderPreview}
+          setHeaderFile={setHeaderFile}
+          thumbnailPreview={thumbnailPreview}
+          setThumbnailPreview={setThumbnailPreview}
+          setThumbnailFile={setThumbnailFile}
+          insideImages={insideImages}
+          setInsideImages={setInsideImages}
+          editorRef={editorRef}
+          execFormat={execFormat}
+          openLinkTool={openLinkTool}
+          showLinkInput={showLinkInput}
+          setShowLinkInput={setShowLinkInput}
+          linkUrl={linkUrl}
+          setLinkUrl={setLinkUrl}
+          applySavedLink={applySavedLink}
+          saving={saving}
+          status={status}
+          onCancel={() => {
+            setEditorOpen(false);
+            setEditingArticle(null);
+          }}
+          onDelete={requestDelete}
+          onSubmit={handleSubmit}
+        />
+        <ConfirmDialog
+          open={Boolean(deleteTarget)}
+          title="Delete News Article"
+          description={`Are you sure you want to remove "${deleteTarget?.title || ""}" from the live website?`}
+          confirmLabel="Delete Article"
+          loading={deleting}
+          onConfirm={confirmDelete}
+          onCancel={() => setDeleteTarget(null)}
+        />
+      </>
     );
   }
 
@@ -384,7 +417,7 @@ export function NewsManager({ currentUser = null }: NewsManagerProps) {
                             </button>
                             <button
                               type="button"
-                              onClick={() => handleDelete(item)}
+                              onClick={() => requestDelete(item)}
                               className="rounded p-1.5 text-red-600 hover:bg-red-50"
                               title="Delete article"
                             >
@@ -420,6 +453,16 @@ export function NewsManager({ currentUser = null }: NewsManagerProps) {
           </tbody>
         </table>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete News Article"
+        description={`Are you sure you want to remove "${deleteTarget?.title || ""}" from the live website?`}
+        confirmLabel="Delete Article"
+        loading={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </section>
   );
 }

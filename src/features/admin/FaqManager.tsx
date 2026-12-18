@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { HelpCircle, Pencil, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { invalidateCache } from "@/lib/cache";
 import {
   deleteFaq,
@@ -7,6 +8,7 @@ import {
   upsertFaq,
   type FaqRecord,
 } from "@/services/faqs.service";
+import { ConfirmDialog } from "./ConfirmDialog";
 
 const MAX_FAQS = 10;
 
@@ -24,6 +26,8 @@ export function FaqManager({ onCountChange }: FaqManagerProps) {
   const [sortOrder, setSortOrder] = useState(1);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<FaqRecord | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const atLimit = items.length >= MAX_FAQS;
 
@@ -50,9 +54,9 @@ export function FaqManager({ onCountChange }: FaqManagerProps) {
 
   const openForm = (faq?: FaqRecord) => {
     if (!faq && atLimit) {
-      setStatus(
-        `Maximum of ${MAX_FAQS} FAQs reached. Edit an existing question or delete one before adding another.`
-      );
+      const msg = `Maximum of ${MAX_FAQS} FAQs reached. Edit an existing question or delete one before adding another.`;
+      setStatus(msg);
+      toast.warning(msg);
       return;
     }
     setEditingId(faq?.id ?? null);
@@ -78,24 +82,35 @@ export function FaqManager({ onCountChange }: FaqManagerProps) {
       invalidateCache("faqs");
       setEditing(false);
       setStatus("FAQ saved.");
+      toast.success(editingId ? "FAQ updated." : "New FAQ added.");
       await refresh();
       onCountChange?.();
     } catch (err) {
-      setStatus(err instanceof Error ? err.message : "Save failed");
+      const msg = err instanceof Error ? err.message : "Save failed";
+      setStatus(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      await deleteFaq(id);
+      await deleteFaq(deleteTarget.id);
       invalidateCache("faqs");
+      toast.success("FAQ deleted.");
       setStatus("FAQ deleted.");
+      setDeleteTarget(null);
       await refresh();
       onCountChange?.();
     } catch (err) {
-      setStatus(err instanceof Error ? err.message : "Delete failed");
+      const msg = err instanceof Error ? err.message : "Delete failed";
+      setStatus(msg);
+      toast.error(msg);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -268,7 +283,7 @@ export function FaqManager({ onCountChange }: FaqManagerProps) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleDelete(faq.id)}
+                  onClick={() => setDeleteTarget(faq)}
                   className="rounded-md p-1.5 text-red-600 hover:bg-red-50"
                   title="Delete FAQ"
                 >
@@ -279,6 +294,16 @@ export function FaqManager({ onCountChange }: FaqManagerProps) {
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete FAQ"
+        description={`Remove "${deleteTarget?.question || ""}" from the FAQ section?`}
+        confirmLabel="Delete FAQ"
+        loading={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </section>
   );
 }

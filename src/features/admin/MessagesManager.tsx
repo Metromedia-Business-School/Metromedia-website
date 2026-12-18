@@ -1,16 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
 import { Inbox, Search, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import {
   deleteContactMessage,
   listContactMessages,
   markMessageRead,
   type ContactMessageRecord,
 } from "@/services/messages.service";
+import { ConfirmDialog } from "./ConfirmDialog";
 
 export function MessagesManager() {
   const [messages, setMessages] = useState<ContactMessageRecord[]>([]);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<ContactMessageRecord | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ContactMessageRecord | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [status, setStatus] = useState("");
 
   const refresh = async () => {
@@ -42,20 +46,31 @@ export function MessagesManager() {
     if (msg.status === "unread") {
       try {
         await markMessageRead(msg.id);
+        toast.success("Marked inquiry as read.");
         await refresh();
       } catch (err) {
-        setStatus(err instanceof Error ? err.message : "Could not mark message as read");
+        const errMsg = err instanceof Error ? err.message : "Could not mark message as read";
+        setStatus(errMsg);
+        toast.error(errMsg);
       }
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      await deleteContactMessage(id);
-      if (selected?.id === id) setSelected(null);
+      await deleteContactMessage(deleteTarget.id);
+      if (selected?.id === deleteTarget.id) setSelected(null);
+      toast.success("Inquiry deleted.");
+      setDeleteTarget(null);
       await refresh();
     } catch (err) {
-      setStatus(err instanceof Error ? err.message : "Failed to delete message");
+      const errMsg = err instanceof Error ? err.message : "Failed to delete message";
+      setStatus(errMsg);
+      toast.error(errMsg);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -135,7 +150,7 @@ export function MessagesManager() {
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        handleDelete(msg.id);
+                        setDeleteTarget(msg);
                       }}
                       className="rounded p-1.5 text-red-600 hover:bg-red-50"
                       title="Delete"
@@ -179,6 +194,16 @@ export function MessagesManager() {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Contact Message"
+        description={`Delete inquiry from ${deleteTarget?.sender_name || "this sender"}?`}
+        confirmLabel="Delete Message"
+        loading={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </section>
   );
 }

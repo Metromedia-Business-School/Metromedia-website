@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { KeyRound } from "lucide-react";
+import { toast } from "sonner";
 import { SectionErrorBoundary } from "@/components/SectionErrorBoundary";
 import { getAllowedTabs } from "@/lib/rbac";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
@@ -18,6 +19,7 @@ import { getCurrentUserContext, type CurrentUserContext } from "@/services/users
 import { AdminLogin } from "./AdminLogin";
 import { AdminSidebar, type AdminTab } from "./AdminSidebar";
 import { BannerManager } from "./BannerManager";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { FaqManager } from "./FaqManager";
 import { MessagesManager } from "./MessagesManager";
 import { NewsManager } from "./NewsManager";
@@ -203,6 +205,7 @@ export function AdminDashboard() {
       await supabase.auth.signOut({ scope: "global" }).catch(() => undefined);
     }
     setAuthenticated(false);
+    toast.success("Signed out securely.");
   }, []);
 
   useEffect(() => {
@@ -365,41 +368,18 @@ export function AdminDashboard() {
         </div>
       </main>
 
-      {logoutModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          onClick={() => setLogoutModalOpen(false)}
-        >
-          <div
-            className="w-full max-w-sm space-y-4 rounded-lg border bg-card p-6 shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3 className="text-base font-semibold">Sign Out</h3>
-            <p className="text-sm text-muted-foreground">
-              Are you sure you want to sign out of the admin portal?
-            </p>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setLogoutModalOpen(false)}
-                className="rounded-md border px-3 py-1.5 text-xs font-medium hover:bg-muted"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setLogoutModalOpen(false);
-                  handleSignOut();
-                }}
-                className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700"
-              >
-                Sign Out
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        open={logoutModalOpen}
+        title="Sign Out"
+        description="Are you sure you want to sign out of the admin portal? All active tokens will be invalidated."
+        confirmLabel="Sign Out"
+        variant="danger"
+        onConfirm={() => {
+          setLogoutModalOpen(false);
+          handleSignOut();
+        }}
+        onCancel={() => setLogoutModalOpen(false)}
+      />
     </div>
   );
 }

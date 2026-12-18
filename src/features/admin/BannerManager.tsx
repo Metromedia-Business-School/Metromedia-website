@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Check, ExternalLink, Link2, Megaphone } from "lucide-react";
+import { toast } from "sonner";
 import { invalidateCache } from "@/lib/cache";
 import {
   getBannerSettings,
@@ -44,11 +45,22 @@ export function BannerManager() {
       });
       invalidateCache("site_banner");
       setSavedTarget(target);
+      const label =
+        target === "banner"
+          ? `Banner updated (${nextEnabled ? "Live" : "Hidden"}).`
+          : target === "apply"
+            ? "Apply Now / Get Started URL saved."
+            : target === "fees"
+              ? "Request Fees URL saved."
+              : "Speak to Admissions URL saved.";
+      toast.success(label);
       window.setTimeout(() => {
         setSavedTarget((curr) => (curr === target ? null : curr));
       }, 2500);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Save failed");
+      const msg = err instanceof Error ? err.message : "Save failed";
+      setErrorMsg(msg);
+      toast.error(msg);
     } finally {
       setSavingTarget(null);
     }

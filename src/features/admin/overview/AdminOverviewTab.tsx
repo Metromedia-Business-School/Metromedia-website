@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Check, Copy, Database } from "lucide-react";
+import { toast } from "sonner";
 import { SectionErrorBoundary } from "@/components/SectionErrorBoundary";
 import { FULL_ADMIN_UPGRADE_SQL, type WebsiteAnalyticsSummary } from "@/services/analytics.service";
 import type { ContactMessageRecord } from "@/services/messages.service";
@@ -67,6 +68,7 @@ export function AdminOverviewTab({
   const handleCopySql = async () => {
     await navigator.clipboard.writeText(FULL_ADMIN_UPGRADE_SQL);
     setCopiedSql(true);
+    toast.success("Analytics SQL copied to clipboard.");
     window.setTimeout(() => setCopiedSql(false), 2500);
   };
 

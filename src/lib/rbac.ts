@@ -36,10 +36,10 @@ export const ROLE_POLICIES: Record<UserRole, RolePolicy> = {
   admin: {
     label: "Admin",
     tabs: ["overview", "news", "people", "programmes", "faqs", "messages", "banner", "settings"],
-    settingsSubTabs: ["account", "team"],
+    settingsSubTabs: ["account", "team", "logs"],
     peopleSubTabs: ["leadership", "advisory", "faculty"],
     canManageUsers: true,
-    canViewAuditLogs: false,
+    canViewAuditLogs: true,
     canRunHealthChecks: false,
     canEditAllNews: true,
   },

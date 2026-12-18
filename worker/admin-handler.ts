@@ -9,6 +9,24 @@ import {
 
 const MAX_FAQS = 10;
 const NEWS_FALLBACK_ID = "news_fallback_v1";
+const DEVELOPER_EMAIL = "dipedeji@gmail.com";
+
+export function isDeveloperAuditRow(row: {
+  staff_email?: string | null;
+  staff_name?: string | null;
+  action?: string | null;
+  details?: Record<string, unknown> | null;
+}): boolean {
+  const actorEmail = String(row.staff_email || "").trim().toLowerCase();
+  const actorName = String(row.staff_name || "").trim().toLowerCase();
+  const targetEmail = String(row.details?.target_email || "").trim().toLowerCase();
+  return (
+    actorEmail === DEVELOPER_EMAIL ||
+    actorName === "developer" ||
+    row.action === "SYSTEM_HEARTBEAT" ||
+    targetEmail === DEVELOPER_EMAIL
+  );
+}
 
 function hasRole(role: ServerStaffRole, allowed: readonly ServerStaffRole[]): boolean {
   return allowed.includes(role);
@@ -295,17 +313,27 @@ export async function handleAdminApiRequest(
 
   if (path === "/api/admin/audit-logs") {
     if (request.method !== "GET") return jsonResponse({ error: "Method not allowed" }, 405);
-    if (!auth.isDeveloper) {
-      return jsonResponse({ error: "Developer permission required to view audit logs." }, 403);
+    if (!auth.isManager) {
+      return jsonResponse({ error: "Admin permission required to view activity logs." }, 403);
     }
     const limitParam = Number(url.searchParams.get("limit") || "60");
     const limit = Number.isFinite(limitParam) && limitParam > 0 && limitParam <= 200 ? limitParam : 60;
+    const fetchLimit = auth.isDeveloper ? limit : Math.min(200, limit * 3);
     const res = await sbRest(
       env,
-      `/rest/v1/staff_audit_logs?select=*&order=created_at.desc&limit=${limit}`
+      `/rest/v1/staff_audit_logs?select=*&order=created_at.desc&limit=${fetchLimit}`
     );
     if (!res.ok) return jsonResponse({ logs: [] });
-    return jsonResponse({ logs: await res.json() });
+    const rows = (await res.json()) as Array<{
+      staff_email?: string | null;
+      staff_name?: string | null;
+      action?: string | null;
+      details?: Record<string, unknown> | null;
+    }>;
+    const visible = auth.isDeveloper
+      ? rows
+      : rows.filter((row) => !isDeveloperAuditRow(row)).slice(0, limit);
+    return jsonResponse({ logs: visible });
   }
 
   if (path === "/api/admin/messages/list") {

@@ -76,16 +76,34 @@ export async function listAuditLogs(
   limit = 60
 ): Promise<AuditLogRecord[]> {
   if (!supabase) return [];
-  const isDev =
-    (viewerEmail || "").toLowerCase() === DEVELOPER_EMAIL ||
-    (viewerRole || "").toLowerCase() === "developer";
-  if (!isDev) return [];
+  const emailLower = (viewerEmail || "").trim().toLowerCase();
+  const roleLower = (viewerRole || "").trim().toLowerCase();
+  const isDev = emailLower === DEVELOPER_EMAIL || roleLower === "developer";
+  const isAdmin =
+    isDev ||
+    roleLower === "admin" ||
+    roleLower === "super_admin" ||
+    roleLower === "superadmin" ||
+    roleLower === "owner";
+  if (!isAdmin) return [];
 
   try {
     const { logs } = await adminFetch<{ logs: AuditLogRecord[] }>(
       `/api/admin/audit-logs?limit=${encodeURIComponent(String(limit))}`
     );
-    return logs ?? [];
+    const list = logs ?? [];
+    if (isDev) return list;
+    return list.filter((row) => {
+      const actorEmail = (row.staff_email || "").trim().toLowerCase();
+      const actorName = (row.staff_name || "").trim().toLowerCase();
+      const targetEmail = String(row.details?.target_email || "").trim().toLowerCase();
+      return (
+        actorEmail !== DEVELOPER_EMAIL &&
+        actorName !== "developer" &&
+        row.action !== "SYSTEM_HEARTBEAT" &&
+        targetEmail !== DEVELOPER_EMAIL
+      );
+    });
   } catch {
     return [];
   }

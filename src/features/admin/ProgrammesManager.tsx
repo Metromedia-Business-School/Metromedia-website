@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Pencil, Plus, Trash2, Upload } from "lucide-react";
+import { toast } from "sonner";
 import { invalidateCache } from "@/lib/cache";
 import { PLACEHOLDER_PERSON_IMAGE } from "@/services/images.service";
 import {
@@ -9,6 +10,7 @@ import {
   upsertProgramme,
   type ProgrammeRecord,
 } from "@/services/programmes.service";
+import { ConfirmDialog } from "./ConfirmDialog";
 
 const FALLBACK_PROGRAMMES: ProgrammeRecord[] = [
   { id: "fallback-p1", title: "Management Development Programme (MDP)", subtitle: "For senior executives, directors, and business leaders", description: "", duration: "Short term executive format", delivery: "In person, hybrid, or executive sessions", certification: "Certificate of Completion", ideal_for: "CEOs, senior managers, founders", image_url: PLACEHOLDER_PERSON_IMAGE, sort_order: 1 },
@@ -35,6 +37,8 @@ export function ProgrammesManager() {
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<ProgrammeRecord | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const refresh = async () => {
     try {
@@ -91,23 +95,33 @@ export function ProgrammesManager() {
       setEditing(false);
       setPendingFile(null);
       setStatus("Programme saved.");
+      toast.success(`Saved "${title.trim()}".`);
       await refresh();
     } catch (err) {
-      setStatus(err instanceof Error ? err.message : "Save failed");
+      const msg = err instanceof Error ? err.message : "Save failed";
+      setStatus(msg);
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (id.startsWith("fallback-")) return;
+  const confirmDelete = async () => {
+    if (!deleteTarget || deleteTarget.id.startsWith("fallback-")) return;
+    setDeleting(true);
     try {
-      await deleteProgramme(id);
+      await deleteProgramme(deleteTarget.id);
       invalidateCache("programmes");
-      setItems((prev) => prev.filter((p) => p.id !== id));
+      setItems((prev) => prev.filter((p) => p.id !== deleteTarget.id));
+      toast.success(`Deleted "${deleteTarget.title}".`);
       setStatus("Programme deleted.");
+      setDeleteTarget(null);
     } catch (err) {
-      setStatus(err instanceof Error ? err.message : "Delete failed");
+      const msg = err instanceof Error ? err.message : "Delete failed";
+      setStatus(msg);
+      toast.error(msg);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -338,7 +352,7 @@ export function ProgrammesManager() {
               {!prog.id.startsWith("fallback-") && (
                 <button
                   type="button"
-                  onClick={() => handleDelete(prog.id)}
+                  onClick={() => setDeleteTarget(prog)}
                   className="rounded p-1 text-red-600 hover:bg-red-50"
                   title="Delete programme"
                 >
@@ -349,6 +363,16 @@ export function ProgrammesManager() {
           </div>
         ))}
       </div>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Programme"
+        description={`Remove "${deleteTarget?.title || ""}" from the Programmes page?`}
+        confirmLabel="Delete Programme"
+        loading={deleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </section>
   );
 }

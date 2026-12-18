@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, RefreshCw, XCircle } from "lucide-react";
+import { toast } from "sonner";
 import { formatAuditDetails, type AuditLogRecord } from "@/services/audit.service";
 import { runDeveloperHealthCheck, type ApiHealthReport } from "@/services/users.service";
 
@@ -13,15 +14,24 @@ export function ApiHealthSection({ logs, onReloadTeam }: ApiHealthSectionProps) 
   const [healthLoading, setHealthLoading] = useState(false);
   const [healthError, setHealthError] = useState("");
 
-  const handleRunHealthCheck = useCallback(async () => {
+  const handleRunHealthCheck = useCallback(async (manual = false) => {
     setHealthLoading(true);
     setHealthError("");
     try {
       const report = await runDeveloperHealthCheck();
       setHealthReport(report);
+      if (manual) {
+        if (report.status === "healthy") {
+          toast.success(`All ${report.checks.length} health checks passed.`);
+        } else {
+          toast.warning("Health check reported degraded checks.");
+        }
+      }
       await onReloadTeam();
     } catch (err) {
-      setHealthError(err instanceof Error ? err.message : "Health check failed");
+      const msg = err instanceof Error ? err.message : "Health check failed";
+      setHealthError(msg);
+      if (manual) toast.error(msg);
     } finally {
       setHealthLoading(false);
     }
@@ -66,7 +76,7 @@ export function ApiHealthSection({ logs, onReloadTeam }: ApiHealthSectionProps) 
 
         <button
           type="button"
-          onClick={handleRunHealthCheck}
+          onClick={() => handleRunHealthCheck(true)}
           disabled={healthLoading}
           className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground disabled:opacity-60"
         >

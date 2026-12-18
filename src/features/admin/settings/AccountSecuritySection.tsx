@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { toast } from "sonner";
 import { getRoleLabel } from "@/lib/rbac";
 import { updateOwnPassword, type CurrentUserContext } from "@/services/users.service";
 import { getPasswordStrengthError } from "./passwordPolicy";
@@ -25,10 +26,12 @@ export function AccountSecuritySection({
     const pwErr = getPasswordStrengthError(newPassword);
     if (pwErr) {
       setPassMsg(pwErr);
+      toast.error(pwErr);
       return;
     }
     if (newPassword !== confirmPassword) {
       setPassMsg("Passwords do not match.");
+      toast.error("Passwords do not match.");
       return;
     }
 
@@ -38,9 +41,12 @@ export function AccountSecuritySection({
       setNewPassword("");
       setConfirmPassword("");
       setPassMsg("Your password has been updated.");
+      toast.success("Password updated successfully.");
       onUserUpdated();
     } catch (err) {
-      setPassMsg(err instanceof Error ? err.message : "Failed to update password");
+      const msg = err instanceof Error ? err.message : "Failed to update password";
+      setPassMsg(msg);
+      toast.error(msg);
     } finally {
       setPassSaving(false);
     }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
+import { toast } from "sonner";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import logoImg from "@/assets/images/logo.webp";
 
@@ -35,7 +36,9 @@ export function AdminLogin({ onDevBypass, onSignedIn }: AdminLoginProps) {
         session?: { access_token: string; refresh_token: string };
       };
       if (!res.ok || !payload.session?.access_token) {
-        setError(payload.error || "Invalid admin email or password.");
+        const msg = payload.error || "Invalid admin email or password.";
+        setError(msg);
+        toast.error(msg);
         setLoading(false);
         return;
       }
@@ -46,11 +49,14 @@ export function AdminLogin({ onDevBypass, onSignedIn }: AdminLoginProps) {
       });
       if (sessErr) {
         setError("Failed to establish session.");
+        toast.error("Failed to establish session.");
         return;
       }
+      toast.success("Signed in successfully.");
       onSignedIn?.();
     } catch {
       setError("Network error while signing in.");
+      toast.error("Network error while signing in.");
     } finally {
       setLoading(false);
     }

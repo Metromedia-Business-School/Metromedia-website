@@ -382,7 +382,7 @@ export async function handleStaffApiRequest(
         isAdmin: me.role === "admin" || me.role === "developer",
         isDeveloper: me.isDeveloper,
         canManageTeam: me.isManager,
-        canViewAudit: me.isDeveloper,
+        canViewAudit: me.isManager,
       },
     });
   }
