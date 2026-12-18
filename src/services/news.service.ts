@@ -53,7 +53,19 @@ export async function listNewsArticles(): Promise<NewsArticleRecord[]> {
   const { data, error } = await supabase
     .from("news_articles")
     .select("*")
+    .is("deleted_at", null)
+    .or("status.is.null,status.neq.deleted")
     .order("published_at", { ascending: false });
+
+  if (error && (error.code === "42703" || error.message.includes("deleted_at"))) {
+    const fallbackRes = await supabase
+      .from("news_articles")
+      .select("*")
+      .or("status.is.null,status.neq.deleted")
+      .order("published_at", { ascending: false });
+    if (fallbackRes.error) throw fallbackRes.error;
+    return (fallbackRes.data ?? []) as NewsArticleRecord[];
+  }
   if (error) throw error;
   return (data ?? []) as NewsArticleRecord[];
 }
@@ -66,7 +78,20 @@ export async function getNewsArticleBySlug(
     .from("news_articles")
     .select("*")
     .eq("slug", slug)
+    .is("deleted_at", null)
+    .or("status.is.null,status.neq.deleted")
     .maybeSingle();
+
+  if (error && (error.code === "42703" || error.message.includes("deleted_at"))) {
+    const fallbackRes = await supabase
+      .from("news_articles")
+      .select("*")
+      .eq("slug", slug)
+      .or("status.is.null,status.neq.deleted")
+      .maybeSingle();
+    if (fallbackRes.error) throw fallbackRes.error;
+    return (fallbackRes.data as NewsArticleRecord | null) ?? null;
+  }
   if (error) throw error;
   return (data as NewsArticleRecord | null) ?? null;
 }
@@ -122,7 +147,21 @@ export async function updateNewsArticle(
 
 export async function deleteNewsArticle(id: string): Promise<void> {
   if (!supabase) throw new Error("Supabase is not configured");
-  const { error } = await supabase.from("news_articles").delete().eq("id", id);
+  const now = new Date().toISOString();
+  const { error } = await supabase
+    .from("news_articles")
+    .update({ deleted_at: now, status: "deleted" })
+    .eq("id", id);
+
+  if (error && (error.code === "42703" || error.message.includes("deleted_at"))) {
+    const fallback = await supabase
+      .from("news_articles")
+      .update({ status: "deleted" })
+      .eq("id", id);
+    if (fallback.error) throw fallback.error;
+    void recordAuditLog("SOFT_DELETED_NEWS_ARTICLE", { id });
+    return;
+  }
   if (error) throw error;
-  void recordAuditLog("DELETED_NEWS_ARTICLE", { id });
+  void recordAuditLog("SOFT_DELETED_NEWS_ARTICLE", { id });
 }

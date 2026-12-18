@@ -38,7 +38,7 @@ async function sbRest(
   return fetch(`${env.SUPABASE_URL}${path}`, { ...init, headers });
 }
 
-async function verifyCaller(
+async function verifyAuthenticatedUser(
   request: Request,
   env: Required<StaffEnv>
 ): Promise<
@@ -48,6 +48,7 @@ async function verifyCaller(
       role: string;
       fullName: string;
       isDeveloper: boolean;
+      isManager: boolean;
     }
   | { ok: false; response: Response }
 > {
@@ -89,15 +90,14 @@ async function verifyCaller(
       if (profile.status !== "active") {
         return { ok: false, response: json({ error: "Account is deactivated" }, 403) };
       }
-      if (!MANAGER_ROLES.has(profile.role.toLowerCase()) && !isDeveloper) {
-        return { ok: false, response: json({ error: "Admin permission required" }, 403) };
-      }
+      const role = isDeveloper ? "developer" : profile.role;
       return {
         ok: true,
         user: { id: user.id, email },
-        role: isDeveloper ? "developer" : profile.role,
+        role,
         fullName: profile.full_name || email,
-        isDeveloper: isDeveloper || profile.role.toLowerCase() === "developer",
+        isDeveloper: isDeveloper || role.toLowerCase() === "developer",
+        isManager: isDeveloper || MANAGER_ROLES.has(role.toLowerCase()),
       };
     }
   } else {
@@ -117,33 +117,144 @@ async function verifyCaller(
   }
 
   const metaRole = String(user.user_metadata?.role || "").toLowerCase();
-  if (isDeveloper || MANAGER_ROLES.has(metaRole)) {
-    const fullName = String(
-      user.user_metadata?.full_name || (isDeveloper ? "Developer" : email)
+  const assignedRole = isDeveloper ? "developer" : metaRole || "content_editor";
+  return {
+    ok: true,
+    user: { id: user.id, email },
+    role: assignedRole,
+    fullName: String(user.user_metadata?.full_name || (isDeveloper ? "Developer" : email)),
+    isDeveloper,
+    isManager: isDeveloper || MANAGER_ROLES.has(assignedRole),
+  };
+}
+
+async function verifyCaller(
+  request: Request,
+  env: Required<StaffEnv>
+): Promise<
+  | {
+      ok: true;
+      user: { id: string; email: string };
+      role: string;
+      fullName: string;
+      isDeveloper: boolean;
+    }
+  | { ok: false; response: Response }
+> {
+  const verified = await verifyAuthenticatedUser(request, env);
+  if (!verified.ok) return verified;
+  if (!verified.isManager) {
+    return { ok: false, response: json({ error: "Admin permission required" }, 403) };
+  }
+  return verified;
+}
+
+const PLACEHOLDER_FILENAME = "stylish-businessman-office.webp";
+
+export async function handleStorageApiRequest(
+  request: Request,
+  rawEnv: StaffEnv
+): Promise<Response> {
+  if (!rawEnv.SUPABASE_URL || !rawEnv.SUPABASE_SERVICE_ROLE_KEY) {
+    return json({ error: "Server Supabase credentials not configured" }, 500);
+  }
+  const env = rawEnv as Required<StaffEnv>;
+  if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+
+  const auth = await verifyAuthenticatedUser(request, env);
+  if (!auth.ok) return auth.response;
+
+  const url = new URL(request.url);
+
+  if (url.pathname === "/api/storage/upload") {
+    const form = await request.formData();
+    const file = form.get("file");
+    const customPath = String(form.get("customPath") || "").trim();
+    const prefix = String(form.get("prefix") || "uploads")
+      .replace(/[^a-z0-9-_]/gi, "-")
+      .toLowerCase();
+
+    if (!(file instanceof File)) {
+      return json({ error: "Missing image file" }, 400);
+    }
+    const rawExt = file.name.split(".").pop()?.toLowerCase() || "jpg";
+    const ext = rawExt.replace(/[^a-z0-9]/g, "") || "jpg";
+    const objectPath = customPath
+      ? customPath.replace(/^\/+/, "")
+      : `${prefix}/${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const uploadRes = await fetch(
+      `${env.SUPABASE_URL}/storage/v1/object/site-images/${objectPath}`,
+      {
+        method: "POST",
+        headers: {
+          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+          "Content-Type": file.type || "application/octet-stream",
+          "x-upsert": "true",
+        },
+        body: bytes,
+      }
     );
-    const assignedRole = isDeveloper ? "developer" : metaRole;
-    await sbRest(env, "/rest/v1/staff_accounts", {
-      method: "POST",
-      headers: { Prefer: "resolution=merge-duplicates" },
-      body: JSON.stringify({
-        id: user.id,
-        full_name: fullName,
-        email,
-        role: assignedRole,
-        status: "active",
-        must_change_password: false,
-      }),
-    });
-    return {
-      ok: true,
-      user: { id: user.id, email },
-      role: assignedRole,
-      fullName,
-      isDeveloper,
-    };
+    if (!uploadRes.ok) {
+      const errText = await uploadRes.text();
+      return json({ error: errText || "Storage upload failed" }, 500);
+    }
+
+    const publicUrl = `${env.SUPABASE_URL}/storage/v1/object/public/site-images/${objectPath}`;
+    return json({ publicUrl, objectPath });
   }
 
-  return { ok: false, response: json({ error: "Admin permission required" }, 403) };
+  if (url.pathname === "/api/storage/remove") {
+    const body = (await request.json().catch(() => ({}))) as {
+      imageUrl?: string;
+      excludePersonId?: string;
+    };
+    const imageUrl = String(body.imageUrl || "");
+    const prefixUrl = `${env.SUPABASE_URL}/storage/v1/object/public/site-images/`;
+    if (!imageUrl.startsWith(prefixUrl)) {
+      return json({ skipped: true, reason: "external" });
+    }
+    const objectPath = decodeURIComponent(imageUrl.slice(prefixUrl.length));
+    if (!objectPath || objectPath === PLACEHOLDER_FILENAME) {
+      return json({ skipped: true, reason: "protected" });
+    }
+
+    // Do not remove shared images still referenced by other active profiles
+    const excludeQuery = body.excludePersonId
+      ? `&id=neq.${encodeURIComponent(body.excludePersonId)}`
+      : "";
+    const refRes = await sbRest(
+      env,
+      `/rest/v1/school_people?image_url=eq.${encodeURIComponent(imageUrl)}${excludeQuery}&select=id`
+    );
+    if (refRes.ok) {
+      const refs = (await refRes.json()) as Array<{ id: string }>;
+      if (refs.length > 0) {
+        return json({ skipped: true, reason: "shared" });
+      }
+    }
+
+    const delRes = await fetch(
+      `${env.SUPABASE_URL}/storage/v1/object/site-images`,
+      {
+        method: "DELETE",
+        headers: {
+          apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+          Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ prefixes: [objectPath] }),
+      }
+    );
+    if (!delRes.ok) {
+      return json({ removed: false });
+    }
+    return json({ removed: true, objectPath });
+  }
+
+  return json({ error: "Unknown storage route" }, 404);
 }
 
 async function getTargetUser(

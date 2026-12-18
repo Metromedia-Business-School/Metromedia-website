@@ -9,6 +9,7 @@ import {
   isHiddenDeveloperAccount,
 } from "@/lib/rbac";
 import type { NewsArticleRecord } from "@/services/news.service";
+import { handleHealthApiRequest } from "../../worker/health-handler";
 import { handleStaffApiRequest } from "../../worker/staff-handler";
 
 function makeRemote(n: number): NewsArticleRecord[] {
@@ -27,7 +28,9 @@ function makeRemote(n: number): NewsArticleRecord[] {
 describe("progressive news replacement", () => {
   it("shows all 3 hardcoded articles when remote is empty", () => {
     const merged = mergeProgressiveArticles([]);
-    expect(merged.map((a) => a.slug)).toEqual(newsArticles.slice(0, 3).map((a) => a.slug));
+    expect(merged.map((a) => a.slug)).toEqual(
+      newsArticles.slice(0, 3).map((a) => a.slug)
+    );
   });
 
   it("replaces hardcoded articles one by one until 3 are published", () => {
@@ -53,10 +56,11 @@ describe("progressive news replacement", () => {
   });
 });
 
-describe("staff API security guards", () => {
+describe("staff & health API security guards", () => {
   const env = {
     SUPABASE_URL: "https://example.supabase.co",
     SUPABASE_SERVICE_ROLE_KEY: "test-key",
+    CRON_SECRET: "mmbs-test-secret",
   };
 
   it("rejects non-POST requests", async () => {
@@ -77,11 +81,31 @@ describe("staff API security guards", () => {
     );
     expect(res.status).toBe(401);
   });
+
+  it("rejects unauthorized cron heartbeat & non-developer health check calls", async () => {
+    const cronRes = await handleHealthApiRequest(
+      new Request("https://example.com/api/cron/heartbeat", { method: "GET" }),
+      env
+    );
+    expect(cronRes.status).toBe(401);
+
+    const devRes = await handleHealthApiRequest(
+      new Request("https://example.com/api/developer/health-check", {
+        method: "POST",
+      }),
+      env
+    );
+    expect(devRes.status).toBe(403);
+  });
 });
 
 describe("RBAC roles and ownership permissions", () => {
   it("scopes tabs cleanly per role", () => {
-    expect(getAllowedTabs("content_editor")).toEqual(["overview", "news", "settings"]);
+    expect(getAllowedTabs("content_editor")).toEqual([
+      "overview",
+      "news",
+      "settings",
+    ]);
     expect(getAllowedTabs("programme_director")).toEqual([
       "overview",
       "news",
@@ -114,6 +138,8 @@ describe("RBAC roles and ownership permissions", () => {
     expect(canEditNewsArticle(editor, adminPost)).toBe(false);
     expect(canEditNewsArticle(director, adminPost)).toBe(false);
     expect(canEditNewsArticle(admin, ownPost)).toBe(true);
-    expect(isHiddenDeveloperAccount({ email: "dipedeji@gmail.com", role: "developer" })).toBe(true);
+    expect(
+      isHiddenDeveloperAccount({ email: "dipedeji@gmail.com", role: "developer" })
+    ).toBe(true);
   });
 });

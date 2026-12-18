@@ -202,3 +202,33 @@ export async function updateOwnPassword(newPassword: string): Promise<void> {
   clearAuditActorCache();
   void recordAuditLog("CHANGED_OWN_PASSWORD");
 }
+
+export interface ApiHealthCheckItem {
+  key: string;
+  label: string;
+  status: "ok" | "warn" | "error";
+  detail: string;
+  latencyMs: number;
+}
+
+export interface ApiHealthReport {
+  status: "healthy" | "degraded";
+  trigger: "manual" | "cron";
+  timestamp: string;
+  checks: ApiHealthCheckItem[];
+}
+
+export async function runDeveloperHealthCheck(): Promise<ApiHealthReport> {
+  const headers = await getBearerHeaders();
+  const res = await fetch("/api/developer/health-check", {
+    method: "POST",
+    headers,
+  });
+  const payload = (await res.json().catch(() => ({}))) as ApiHealthReport & {
+    error?: string;
+  };
+  if (!res.ok || !Array.isArray(payload.checks)) {
+    throw new Error(payload.error || "Health check failed");
+  }
+  return payload;
+}

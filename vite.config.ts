@@ -2,14 +2,24 @@
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import { handleStaffApiRequest } from "./worker/staff-handler";
+import { handleHealthApiRequest } from "./worker/health-handler";
+import {
+  handleStaffApiRequest,
+  handleStorageApiRequest,
+} from "./worker/staff-handler";
 
 function localStaffApiPlugin(env: Record<string, string>): Plugin {
   return {
     name: "local-staff-api",
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
-        if (!req.url || !req.url.startsWith("/api/staff/")) {
+        if (
+          !req.url ||
+          (!req.url.startsWith("/api/staff/") &&
+            !req.url.startsWith("/api/storage/") &&
+            req.url !== "/api/cron/heartbeat" &&
+            req.url !== "/api/developer/health-check")
+        ) {
           return next();
         }
         try {
@@ -17,7 +27,7 @@ function localStaffApiPlugin(env: Record<string, string>): Plugin {
           for await (const chunk of req) {
             chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
           }
-          const bodyText = Buffer.concat(chunks).toString("utf8");
+          const rawBody = Buffer.concat(chunks);
           const headers = new Headers();
           for (const [k, v] of Object.entries(req.headers)) {
             if (typeof v === "string") headers.set(k, v);
@@ -27,13 +37,20 @@ function localStaffApiPlugin(env: Record<string, string>): Plugin {
             headers,
             body:
               req.method && req.method !== "GET" && req.method !== "HEAD"
-                ? bodyText
+                ? new Uint8Array(rawBody)
                 : undefined,
           });
-          const webRes = await handleStaffApiRequest(webReq, {
+          const apiEnv = {
             SUPABASE_URL: env.VITE_SUPABASE_URL,
             SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY,
-          });
+            CRON_SECRET: env.CRON_SECRET,
+          };
+          const webRes = req.url.startsWith("/api/storage/")
+            ? await handleStorageApiRequest(webReq, apiEnv)
+            : req.url === "/api/cron/heartbeat" ||
+                req.url === "/api/developer/health-check"
+              ? await handleHealthApiRequest(webReq, apiEnv)
+              : await handleStaffApiRequest(webReq, apiEnv);
           res.statusCode = webRes.status;
           webRes.headers.forEach((value, key) => res.setHeader(key, value));
           res.end(await webRes.text());

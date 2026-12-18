@@ -19,7 +19,18 @@ export async function listPeople(category: PersonCategory): Promise<PersonRecord
     .from("school_people")
     .select("*")
     .eq("category", category)
+    .is("deleted_at", null)
     .order("sort_order", { ascending: true });
+
+  if (error && (error.code === "42703" || error.message.includes("deleted_at"))) {
+    const fallback = await supabase
+      .from("school_people")
+      .select("*")
+      .eq("category", category)
+      .order("sort_order", { ascending: true });
+    if (fallback.error) throw fallback.error;
+    return (fallback.data ?? []) as PersonRecord[];
+  }
   if (error) throw error;
   return (data ?? []) as PersonRecord[];
 }
@@ -40,7 +51,13 @@ export async function upsertPerson(
 
 export async function deletePerson(id: string): Promise<void> {
   if (!supabase) throw new Error("Supabase is not configured");
-  const { error } = await supabase.from("school_people").delete().eq("id", id);
+  const { error } = await supabase
+    .from("school_people")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error && (error.code === "42703" || error.message.includes("deleted_at"))) {
+    throw new Error("Soft delete requires adding the deleted_at column in Supabase first.");
+  }
   if (error) throw error;
-  void recordAuditLog("DELETED_PERSON", { id });
+  void recordAuditLog("SOFT_DELETED_PERSON", { id });
 }

@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import { recordAuditLog } from "./audit.service";
+import { uploadPublicImageAtPath } from "./images.service";
 
 const BUCKET = "site-images";
 const PROG_FOLDER = "programmes";
@@ -20,13 +21,23 @@ export interface ProgrammeRecord {
 export async function listProgrammes(): Promise<ProgrammeRecord[]> {
   if (!supabase) return [];
 
-  const [progRes, storageRes] = await Promise.all([
-    supabase
+  let progRes = await supabase
+    .from("programmes")
+    .select("*")
+    .is("deleted_at", null)
+    .order("sort_order", { ascending: true });
+
+  if (
+    progRes.error &&
+    (progRes.error.code === "42703" || progRes.error.message.includes("deleted_at"))
+  ) {
+    progRes = await supabase
       .from("programmes")
       .select("*")
-      .order("sort_order", { ascending: true }),
-    supabase.storage.from(BUCKET).list(PROG_FOLDER, { limit: 100 }),
-  ]);
+      .order("sort_order", { ascending: true });
+  }
+
+  const storageRes = await supabase.storage.from(BUCKET).list(PROG_FOLDER, { limit: 100 });
 
   if (progRes.error) throw progRes.error;
   const rows = (progRes.data ?? []) as ProgrammeRecord[];
@@ -51,18 +62,10 @@ export async function uploadProgrammeImage(
   programmeId: string,
   file: File
 ): Promise<string> {
-  if (!supabase) throw new Error("Supabase is not configured");
   const rawExt = file.name.split(".").pop()?.toLowerCase() || "jpg";
   const ext = rawExt.replace(/[^a-z0-9]/g, "") || "jpg";
-  const path = `${PROG_FOLDER}/${programmeId}-${Date.now()}.${ext}`;
-
-  const { error: uploadError } = await supabase.storage
-    .from(BUCKET)
-    .upload(path, file, { upsert: true, contentType: file.type || undefined });
-  if (uploadError) throw uploadError;
-
-  const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(path);
-  return pub.publicUrl;
+  const customPath = `${PROG_FOLDER}/${programmeId}-${Date.now()}.${ext}`;
+  return uploadPublicImageAtPath(file, customPath);
 }
 
 export async function upsertProgramme(
@@ -82,7 +85,13 @@ export async function upsertProgramme(
 
 export async function deleteProgramme(id: string): Promise<void> {
   if (!supabase) throw new Error("Supabase is not configured");
-  const { error } = await supabase.from("programmes").delete().eq("id", id);
+  const { error } = await supabase
+    .from("programmes")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error && (error.code === "42703" || error.message.includes("deleted_at"))) {
+    throw new Error("Soft delete requires adding the deleted_at column in Supabase first.");
+  }
   if (error) throw error;
-  void recordAuditLog("DELETED_PROGRAMME", { id });
+  void recordAuditLog("SOFT_DELETED_PROGRAMME", { id });
 }

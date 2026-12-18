@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
 import { Award, GraduationCap, Pencil, Plus, Search, Trash2, Upload, Users } from "lucide-react";
 import { invalidateCache } from "@/lib/cache";
-import { PLACEHOLDER_PERSON_IMAGE, uploadPublicImage } from "@/services/images.service";
+import {
+  deleteReplacedPersonImage,
+  PLACEHOLDER_PERSON_IMAGE,
+  uploadPublicImage,
+} from "@/services/images.service";
 import {
   deletePerson,
   listPeople,
@@ -160,6 +164,7 @@ export function PeopleManager({ onCountChange }: PeopleManagerProps) {
   const [role, setRole] = useState("");
   const [bio, setBio] = useState("");
   const [imagePreview, setImagePreview] = useState("");
+  const [originalImageUrl, setOriginalImageUrl] = useState("");
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
@@ -209,6 +214,7 @@ export function PeopleManager({ onCountChange }: PeopleManagerProps) {
         ? person.image_url
         : PLACEHOLDER_PERSON_IMAGE;
     setImagePreview(safeUrl);
+    setOriginalImageUrl(person?.image_url || "");
     setPendingFile(null);
     setStatus("");
     setEditing(true);
@@ -229,7 +235,7 @@ export function PeopleManager({ onCountChange }: PeopleManagerProps) {
         finalImageUrl = PLACEHOLDER_PERSON_IMAGE;
       }
 
-      await upsertPerson({
+      const saved = await upsertPerson({
         ...(editingId ? { id: editingId } : {}),
         category,
         name: name.trim(),
@@ -238,6 +244,10 @@ export function PeopleManager({ onCountChange }: PeopleManagerProps) {
         image_url: finalImageUrl || undefined,
         ...(sortOrder !== undefined ? { sort_order: sortOrder } : {}),
       });
+
+      if (pendingFile && originalImageUrl && originalImageUrl !== finalImageUrl) {
+        await deleteReplacedPersonImage(originalImageUrl, saved.id);
+      }
 
       invalidateCache(`people_${category}`);
       invalidateCache("people_all");

@@ -364,14 +364,14 @@ export function AdminDashboard() {
                   className="rounded-lg border border-border bg-card p-5 text-left transition-shadow hover:shadow-sm"
                 >
                   <div className="flex items-center justify-between text-xs font-semibold uppercase text-muted-foreground">
-                    <span>News &amp; Views</span>
+                    <span>News</span>
                     <Newspaper size={15} />
                   </div>
                   <div className="mt-2 text-2xl font-bold tabular-nums">
-                    {totalNewsViews.toLocaleString()}
+                    {snapshot.news.length}
                   </div>
                   <div className="mt-1 text-xs text-muted-foreground tabular-nums">
-                    Across {snapshot.news.length} live articles
+                    Live articles · {totalNewsViews.toLocaleString()} views
                   </div>
                 </button>
 
@@ -483,11 +483,11 @@ export function AdminDashboard() {
                   </div>
 
                   <div className="border-t pt-4">
-                    <h3 className="text-sm font-semibold text-foreground">Most Read News</h3>
+                    <h3 className="text-sm font-semibold text-foreground">News Article Views</h3>
                     {topNewsArticles.length === 0 ? (
                       <p className="mt-2 text-xs text-muted-foreground">No articles published yet.</p>
                     ) : (
-                      <div className="mt-2 space-y-2">
+                      <div className="mt-2 max-h-44 space-y-2 overflow-y-auto pr-1">
                         {topNewsArticles.map((article) => (
                           <div
                             key={article.id}

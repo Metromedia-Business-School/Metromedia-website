@@ -127,6 +127,8 @@ export function formatAuditDetails(log: AuditLogRecord): string {
       return `Deleted user account ${String(d.target_email || d.target_user_id || "")}`;
     case "CHANGED_OWN_PASSWORD":
       return "Updated own login password";
+    case "SYSTEM_HEARTBEAT":
+      return `Heartbeat (${String(d.trigger || "manual")}): ${String(d.status || "ok")} · ${String(d.passed ?? 0)}/${String(d.total ?? 0)} checks passed`;
     default:
       return Object.keys(d).length > 0 ? JSON.stringify(d) : "-";
   }

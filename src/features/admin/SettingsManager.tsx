@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import {
+  Activity,
+  AlertTriangle,
   Check,
+  CheckCircle2,
   Copy,
   Database,
   Eye,
@@ -15,6 +18,7 @@ import {
   Users,
   UserX,
   X,
+  XCircle,
 } from "lucide-react";
 import { canManageUsers, canViewAuditLogs, getRoleLabel } from "@/lib/rbac";
 import { FULL_ADMIN_UPGRADE_SQL } from "@/services/analytics.service";
@@ -28,14 +32,16 @@ import {
   deleteStaffUser,
   listStaffUsers,
   resetStaffUserPassword,
+  runDeveloperHealthCheck,
   updateOwnPassword,
   updateStaffUserStatus,
+  type ApiHealthReport,
   type CurrentUserContext,
   type StaffAccountRecord,
   type StaffRole,
 } from "@/services/users.service";
 
-type SettingsSubTab = "account" | "team" | "logs";
+type SettingsSubTab = "account" | "team" | "logs" | "health";
 
 interface SettingsManagerProps {
   currentUser: CurrentUserContext | null;
@@ -84,6 +90,11 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
   const [deleteTarget, setDeleteTarget] = useState<StaffAccountRecord | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  // Developer API Health Monitor
+  const [healthReport, setHealthReport] = useState<ApiHealthReport | null>(null);
+  const [healthLoading, setHealthLoading] = useState(false);
+  const [healthError, setHealthError] = useState("");
+
   const loadTeam = useCallback(async () => {
     if (!canTeam) return;
     setLoadingTeam(true);
@@ -105,6 +116,27 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
   useEffect(() => {
     loadTeam();
   }, [loadTeam]);
+
+  const handleRunHealthCheck = useCallback(async () => {
+    if (!canAudit) return;
+    setHealthLoading(true);
+    setHealthError("");
+    try {
+      const report = await runDeveloperHealthCheck();
+      setHealthReport(report);
+      await loadTeam();
+    } catch (err) {
+      setHealthError(err instanceof Error ? err.message : "Health check failed");
+    } finally {
+      setHealthLoading(false);
+    }
+  }, [canAudit, loadTeam]);
+
+  useEffect(() => {
+    if (subTab === "health" && canAudit && !healthReport && !healthLoading) {
+      handleRunHealthCheck();
+    }
+  }, [subTab, canAudit, healthReport, healthLoading, handleRunHealthCheck]);
 
   const handleOwnPasswordSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -276,18 +308,32 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
           </button>
         )}
         {canAudit && (
-          <button
-            type="button"
-            onClick={() => setSubTab("logs")}
-            className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-              subTab === "logs"
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <History size={14} />
-            <span>Activity Logs</span>
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={() => setSubTab("health")}
+              className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                subTab === "health"
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Activity size={14} />
+              <span>API Health</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSubTab("logs")}
+              className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                subTab === "logs"
+                  ? "bg-background text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <History size={14} />
+              <span>Activity Logs</span>
+            </button>
+          </>
         )}
       </div>
 
@@ -632,6 +678,130 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
                       </tr>
                     );
                   })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {subTab === "health" && canAudit && (
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border bg-card p-5">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                {healthReport?.status === "degraded" ? (
+                  <XCircle size={18} className="text-red-600" />
+                ) : (
+                  <CheckCircle2 size={18} className="text-emerald-600" />
+                )}
+                <h3 className="text-base font-semibold text-foreground">
+                  {healthLoading
+                    ? "Running live sync & API diagnostics..."
+                    : healthReport?.status === "degraded"
+                      ? "Degraded — Review Failing Checks"
+                      : healthReport
+                        ? "All Website & Dashboard Systems Synced"
+                        : "Developer Health & Cron Heartbeat"}
+                </h3>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Developer-only diagnostics · Cloudflare Cron runs automatically every 6 hours (
+                <code>0 */6 * * *</code>) via <code>/api/cron/heartbeat</code>
+                {healthReport?.timestamp
+                  ? ` · Last checked ${new Date(healthReport.timestamp).toLocaleString()}`
+                  : ""}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleRunHealthCheck}
+              disabled={healthLoading}
+              className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground disabled:opacity-60"
+            >
+              <RefreshCw size={14} className={healthLoading ? "animate-spin" : ""} />
+              <span>{healthLoading ? "Checking..." : "Trigger Health Check"}</span>
+            </button>
+          </div>
+
+          {healthError && (
+            <div className="rounded-md border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700">
+              {healthError}
+            </div>
+          )}
+
+          {healthReport && (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {healthReport.checks.map((item) => (
+                <div
+                  key={item.key}
+                  className="flex flex-col justify-between rounded-lg border bg-card p-4 space-y-2"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="text-xs font-semibold text-foreground">{item.label}</span>
+                    {item.status === "ok" ? (
+                      <CheckCircle2 size={15} className="shrink-0 text-emerald-600" />
+                    ) : item.status === "warn" ? (
+                      <AlertTriangle size={15} className="shrink-0 text-amber-600" />
+                    ) : (
+                      <XCircle size={15} className="shrink-0 text-red-600" />
+                    )}
+                  </div>
+                  <div className="text-xs text-muted-foreground">{item.detail}</div>
+                  <div className="text-[11px] font-medium tabular-nums text-muted-foreground/80">
+                    {item.latencyMs} ms
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Cron Heartbeat History */}
+          <div className="overflow-x-auto rounded-lg border bg-card">
+            <div className="flex items-center justify-between border-b px-4 py-3">
+              <h3 className="text-sm font-semibold">Recent Cron &amp; Manual Heartbeats</h3>
+              <button
+                type="button"
+                onClick={loadTeam}
+                className="inline-flex items-center gap-1 rounded border px-2.5 py-1 text-xs font-medium hover:bg-muted"
+              >
+                <RefreshCw size={12} />
+                <span>Refresh</span>
+              </button>
+            </div>
+            <table className="w-full text-left text-sm">
+              <thead className="border-b bg-muted/40 text-xs uppercase text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-3">Time</th>
+                  <th className="px-4 py-3">Trigger</th>
+                  <th className="px-4 py-3">Summary</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {logs.filter((l) => l.action === "SYSTEM_HEARTBEAT").length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="px-4 py-6 text-center text-xs text-muted-foreground">
+                      No heartbeat runs logged yet. Click Trigger Health Check above to record the first run.
+                    </td>
+                  </tr>
+                ) : (
+                  logs
+                    .filter((l) => l.action === "SYSTEM_HEARTBEAT")
+                    .slice(0, 12)
+                    .map((log) => (
+                      <tr key={log.id}>
+                        <td className="px-4 py-2.5 text-xs text-muted-foreground tabular-nums whitespace-nowrap">
+                          {new Date(log.created_at).toLocaleString()}
+                        </td>
+                        <td className="px-4 py-2.5 text-xs font-medium">
+                          {log.staff_name || "Heartbeat"}
+                        </td>
+                        <td className="px-4 py-2.5 text-xs text-muted-foreground">
+                          {formatAuditDetails(log)}
+                        </td>
+                      </tr>
+                    ))
                 )}
               </tbody>
             </table>
