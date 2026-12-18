@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2, Upload } from "lucide-react";
 import {
   deleteProgramme,
   listProgrammes,
@@ -26,6 +26,7 @@ export function ProgrammesManager() {
   const [delivery, setDelivery] = useState("");
   const [certification, setCertification] = useState("");
   const [idealFor, setIdealFor] = useState("");
+  const [imagePreview, setImagePreview] = useState("");
   const [status, setStatus] = useState("");
 
   const refresh = async () => {
@@ -49,6 +50,7 @@ export function ProgrammesManager() {
     setDelivery(prog?.delivery ?? "");
     setCertification(prog?.certification ?? "");
     setIdealFor(prog?.ideal_for ?? "");
+    setImagePreview(prog?.image_url ?? "");
     setEditing(true);
   };
 
@@ -65,6 +67,7 @@ export function ProgrammesManager() {
         delivery,
         certification,
         ideal_for: idealFor,
+        image_url: imagePreview || undefined,
       });
       setEditing(false);
       setStatus("Programme saved.");
@@ -143,6 +146,30 @@ export function ProgrammesManager() {
               className="rounded-md border px-3 py-2 text-sm"
             />
           </div>
+          <div>
+            <label className="block text-xs font-semibold uppercase text-muted-foreground">
+              Programme Image (16:9)
+            </label>
+            <label className="mt-1.5 flex aspect-[16/9] max-h-44 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-lg border-2 border-dashed border-border bg-muted/20 hover:bg-muted/40">
+              {imagePreview ? (
+                <img src={imagePreview} alt="Programme preview" className="h-full w-full object-cover" />
+              ) : (
+                <div className="flex flex-col items-center gap-1.5 text-muted-foreground">
+                  <Upload size={20} />
+                  <span className="text-xs font-medium">Upload Programme Image</span>
+                </div>
+              )}
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) setImagePreview(URL.createObjectURL(file));
+                }}
+                className="hidden"
+              />
+            </label>
+          </div>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -189,6 +216,13 @@ export function ProgrammesManager() {
             className="flex flex-col justify-between rounded-lg border bg-card p-5"
           >
             <div>
+              {prog.image_url && (
+                <img
+                  src={prog.image_url}
+                  alt={prog.title}
+                  className="mb-3 aspect-[16/9] w-full rounded-md border object-cover"
+                />
+              )}
               <div className="font-semibold">{prog.title}</div>
               <div className="mt-0.5 text-xs text-muted-foreground">
                 {prog.subtitle}

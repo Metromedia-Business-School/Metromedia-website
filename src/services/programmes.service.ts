@@ -9,6 +9,7 @@ export interface ProgrammeRecord {
   delivery: string;
   certification: string;
   ideal_for: string;
+  image_url?: string;
   sort_order?: number;
 }
 
