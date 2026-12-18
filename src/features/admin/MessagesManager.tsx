@@ -40,15 +40,23 @@ export function MessagesManager() {
   const handleView = async (msg: ContactMessageRecord) => {
     setSelected(msg);
     if (msg.status === "unread") {
-      await markMessageRead(msg.id);
-      await refresh();
+      try {
+        await markMessageRead(msg.id);
+        await refresh();
+      } catch (err) {
+        setStatus(err instanceof Error ? err.message : "Could not mark message as read");
+      }
     }
   };
 
   const handleDelete = async (id: string) => {
-    await deleteContactMessage(id);
-    if (selected?.id === id) setSelected(null);
-    await refresh();
+    try {
+      await deleteContactMessage(id);
+      if (selected?.id === id) setSelected(null);
+      await refresh();
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : "Failed to delete message");
+    }
   };
 
   return (
