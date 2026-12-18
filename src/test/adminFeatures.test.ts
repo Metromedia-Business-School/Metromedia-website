@@ -5,6 +5,7 @@ import {
   canEditNewsArticle,
   canManageUsers,
   canViewAuditLogs,
+  getAllowedSettingsSubTabs,
   getAllowedTabs,
   isHiddenDeveloperAccount,
 } from "@/lib/rbac";
@@ -63,6 +64,24 @@ describe("progressive news replacement", () => {
     const four = mergeProgressiveArticles(makeRemote(4));
     expect(four).toHaveLength(4);
     expect(four.every((a) => a.slug.startsWith("real-news-"))).toBe(true);
+  });
+
+  it("uses locked permanent fallback ONLY when all live news are deleted", () => {
+    const lockedThree = makeRemote(3);
+
+    // Real-time DB has 1 post after deleting 2 of the first 3 -> shows ONLY that 1 live post
+    const oneLive = mergeProgressiveArticles(makeRemote(1), lockedThree);
+    expect(oneLive).toHaveLength(1);
+    expect(oneLive[0].slug).toBe("real-news-1");
+
+    // All live posts deleted -> returns the permanently promoted 3 instead of old static placeholders
+    const allDeleted = mergeProgressiveArticles([], lockedThree);
+    expect(allDeleted).toHaveLength(3);
+    expect(allDeleted.map((a) => a.slug)).toEqual([
+      "real-news-1",
+      "real-news-2",
+      "real-news-3",
+    ]);
   });
 });
 
@@ -125,6 +144,16 @@ describe("RBAC roles and ownership permissions", () => {
     ]);
     expect(getAllowedTabs("admin")).toContain("messages");
     expect(getAllowedTabs("admin")).toContain("banner");
+
+    expect(getAllowedSettingsSubTabs("content_editor")).toEqual(["account"]);
+    expect(getAllowedSettingsSubTabs("programme_director")).toEqual(["account"]);
+    expect(getAllowedSettingsSubTabs("admin")).toEqual(["account", "team"]);
+    expect(getAllowedSettingsSubTabs("developer", "dipedeji@gmail.com")).toEqual([
+      "account",
+      "team",
+      "health",
+      "logs",
+    ]);
   });
 
   it("hides audit logs from admin and non-developer roles", () => {

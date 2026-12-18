@@ -65,6 +65,25 @@ export async function getNewsArticleBySlug(
   return (data as NewsArticleRecord | null) ?? null;
 }
 
+export async function getPermanentNewsFallback(): Promise<NewsArticleRecord[] | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from("site_banner")
+    .select("text")
+    .eq("id", "news_fallback_v1")
+    .maybeSingle();
+
+  if (error || !data?.text) return null;
+  try {
+    const parsed = JSON.parse(data.text) as unknown;
+    return Array.isArray(parsed) && parsed.length > 0
+      ? (parsed as NewsArticleRecord[])
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function createNewsArticle(
   payload: Omit<NewsArticleRecord, "id" | "published_at">
 ): Promise<NewsArticleRecord> {

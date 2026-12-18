@@ -24,9 +24,15 @@ export async function adminFetch<T>(
       : {}),
   });
 
-  const payload = (await res.json().catch(() => ({}))) as T & { error?: string };
+  const payload = (await res.json().catch(() => null)) as (T & { error?: string }) | null;
+  const contentType = res.headers.get("content-type") || "";
   if (!res.ok) {
-    throw new Error(payload.error || `Request failed (${res.status})`);
+    throw new Error(payload?.error || `Request failed (${res.status})`);
+  }
+  if (!contentType.includes("application/json") || !payload) {
+    throw new Error(
+      `API route ${path} returned non-JSON response. Ensure the server/dev API middleware is running.`
+    );
   }
   return payload;
 }

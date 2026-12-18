@@ -170,20 +170,26 @@ export function PeopleManager({ onCountChange }: PeopleManagerProps) {
   const [status, setStatus] = useState("");
 
   const refreshAll = async () => {
-    try {
-      const [leadership, advisory, faculty] = await Promise.all([
-        listPeople("leadership"),
-        listPeople("advisory"),
-        listPeople("faculty"),
-      ]);
-      setByCategory({
-        leadership: leadership.length > 0 ? leadership : FALLBACK_BY_CATEGORY.leadership,
-        advisory: advisory.length > 0 ? advisory : FALLBACK_BY_CATEGORY.advisory,
-        faculty: faculty.length > 0 ? faculty : FALLBACK_BY_CATEGORY.faculty,
-      });
-    } catch {
-      // Keep fallback data when offline
-    }
+    const [leadershipRes, advisoryRes, facultyRes] = await Promise.allSettled([
+      listPeople("leadership"),
+      listPeople("advisory"),
+      listPeople("faculty"),
+    ]);
+
+    setByCategory((prev) => ({
+      leadership:
+        leadershipRes.status === "fulfilled" && leadershipRes.value.length > 0
+          ? leadershipRes.value
+          : prev.leadership,
+      advisory:
+        advisoryRes.status === "fulfilled" && advisoryRes.value.length > 0
+          ? advisoryRes.value
+          : prev.advisory,
+      faculty:
+        facultyRes.status === "fulfilled" && facultyRes.value.length > 0
+          ? facultyRes.value
+          : prev.faculty,
+    }));
   };
 
   useEffect(() => {

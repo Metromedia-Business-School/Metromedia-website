@@ -7,8 +7,50 @@ import {
   type StaffEnv,
 } from "./staff-handler";
 
+const MAX_FAQS = 10;
+const NEWS_FALLBACK_ID = "news_fallback_v1";
+
 function hasRole(role: ServerStaffRole, allowed: readonly ServerStaffRole[]): boolean {
   return allowed.includes(role);
+}
+
+async function maybePromoteNewsFallback(env: Required<StaffEnv>): Promise<boolean> {
+  try {
+    const existingRes = await sbRest(
+      env,
+      `/rest/v1/site_banner?id=eq.${NEWS_FALLBACK_ID}&select=id,text`
+    );
+    if (!existingRes.ok) return false;
+    const existingRows = (await existingRes.json()) as Array<{ id: string; text?: string }>;
+    if (existingRows.length > 0 && existingRows[0].text) {
+      // Permanently locked once 3 real articles existed; never alter on later edits or deletes
+      return false;
+    }
+
+    const liveRes = await sbRest(
+      env,
+      "/rest/v1/news_articles?select=id,title,slug,summary,content,image_url,thumbnail_url,inside_images,author_name,author_email,views,published_at&deleted_at=is.null&or=(status.is.null,status.neq.deleted)&order=published_at.desc&limit=3"
+    );
+    if (!liveRes.ok) return false;
+    const liveRows = (await liveRes.json()) as Record<string, unknown>[];
+    if (liveRows.length < 3) return false;
+
+    await sbRest(env, "/rest/v1/site_banner?on_conflict=id", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify({
+        id: NEWS_FALLBACK_ID,
+        enabled: true,
+        text: JSON.stringify(liveRows.slice(0, 3)),
+        apply_url: "",
+        request_fees_url: "",
+        admissions_url: "",
+      }),
+    });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 async function readSupabaseError(res: Response): Promise<string> {
@@ -116,7 +158,7 @@ export async function handleAdminApiRequest(
       }),
       sbRest(
         env,
-        `/rest/v1/page_views?select=path,session_id,created_at&created_at=gte.${encodeURIComponent(since.toISOString())}&order=created_at.desc&limit=5000`
+        `/rest/v1/page_views?select=path,referrer,session_id,created_at&created_at=gte.${encodeURIComponent(since.toISOString())}&order=created_at.desc&limit=5000`
       ),
     ]);
 
@@ -132,6 +174,8 @@ export async function handleAdminApiRequest(
           uniqueVisitors: 0,
           dailyTraffic: buckets.map((b) => ({ date: b.label, views: 0, visitors: 0 })),
           topPages: [],
+          sectionBreakdown: [],
+          trafficSources: [],
         });
       }
       return jsonResponse({ error: errTxt || "Analytics unavailable" }, 500);
@@ -141,6 +185,7 @@ export async function handleAdminApiRequest(
     const totalMatch = /\/(\d+)$/.exec(contentRange);
     const rows = (await recentRes.json()) as Array<{
       path: string;
+      referrer?: string | null;
       session_id: string;
       created_at: string;
     }>;
@@ -149,9 +194,13 @@ export async function handleAdminApiRequest(
     const todayIso = new Date().toISOString().slice(0, 10);
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    const rangeStart = new Date();
+    rangeStart.setDate(rangeStart.getDate() - days);
 
     const uniqueSessions = new Set<string>();
     const pageCounts = new Map<string, number>();
+    const sectionCounts = new Map<string, number>();
+    const sourceCounts = new Map<string, number>();
     let viewsToday = 0;
     let viewsLast7Days = 0;
     let viewsInRange = 0;
@@ -159,9 +208,51 @@ export async function handleAdminApiRequest(
     for (const row of rows) {
       uniqueSessions.add(row.session_id);
       pageCounts.set(row.path, (pageCounts.get(row.path) ?? 0) + 1);
+      const rowTime = new Date(row.created_at);
       const rowDay = row.created_at.slice(0, 10);
       if (rowDay === todayIso) viewsToday += 1;
-      if (new Date(row.created_at) >= sevenDaysAgo) viewsLast7Days += 1;
+      if (rowTime >= sevenDaysAgo) viewsLast7Days += 1;
+
+      if (rowTime >= rangeStart) {
+        const section = row.path === "/"
+          ? "Homepage"
+          : row.path.startsWith("/programmes")
+            ? "Programmes & Enrolment"
+            : row.path.startsWith("/news")
+              ? "News & Updates"
+              : row.path.startsWith("/about")
+                ? "About & Faculty"
+                : row.path.startsWith("/contact")
+                  ? "Contact & Admissions"
+                  : "Other Pages";
+        sectionCounts.set(section, (sectionCounts.get(section) ?? 0) + 1);
+
+        let srcLabel = "Direct / Typed URL";
+        if (row.referrer) {
+          try {
+            const refHost = new URL(row.referrer).hostname.replace(/^www\./, "").toLowerCase();
+            if (
+              !refHost.includes("mmbs.com.ng") &&
+              !refHost.includes("metromedia-website") &&
+              refHost !== "localhost"
+            ) {
+              if (refHost.includes("google")) srcLabel = "Google Search";
+              else if (refHost.includes("linkedin")) srcLabel = "LinkedIn";
+              else if (refHost.includes("instagram")) srcLabel = "Instagram";
+              else if (refHost.includes("facebook") || refHost === "fb.com") srcLabel = "Facebook";
+              else if (refHost.includes("t.co") || refHost.includes("twitter") || refHost.includes("x.com"))
+                srcLabel = "X / Twitter";
+              else if (refHost.includes("whatsapp") || refHost.includes("wa.me"))
+                srcLabel = "WhatsApp";
+              else srcLabel = refHost;
+            }
+          } catch {
+            // Keep Direct if referrer URL malformed
+          }
+        }
+        sourceCounts.set(srcLabel, (sourceCounts.get(srcLabel) ?? 0) + 1);
+      }
+
       const bucket = buckets.find((b) => b.isoDate === rowDay);
       if (bucket) {
         bucket.views += 1;
@@ -174,6 +265,15 @@ export async function handleAdminApiRequest(
       .map(([p, views]) => ({ path: p, views }))
       .sort((a, b) => b.views - a.views)
       .slice(0, 6);
+
+    const sectionBreakdown = Array.from(sectionCounts.entries())
+      .map(([section, views]) => ({ section, views }))
+      .sort((a, b) => b.views - a.views);
+
+    const trafficSources = Array.from(sourceCounts.entries())
+      .map(([source, views]) => ({ source, views }))
+      .sort((a, b) => b.views - a.views)
+      .slice(0, 5);
 
     return jsonResponse({
       tableReady: true,
@@ -188,6 +288,8 @@ export async function handleAdminApiRequest(
         visitors: b.sessions.size,
       })),
       topPages,
+      sectionBreakdown,
+      trafficSources,
     });
   }
 
@@ -286,7 +388,8 @@ export async function handleAdminApiRequest(
         });
       }
       await writeAudit(env, actor, "PUBLISHED_NEWS_ARTICLE", { title: fields.title });
-      return jsonResponse({ article });
+      const promotedFallback = await maybePromoteNewsFallback(env);
+      return jsonResponse({ article, promotedFallback });
     }
 
     if (path === "/api/admin/news/delete") {
@@ -397,6 +500,24 @@ export async function handleAdminApiRequest(
         return jsonResponse({ success: true });
       }
       const id = typeof body.id === "string" && body.id ? body.id : undefined;
+      if (!id) {
+        const countRes = await sbRest(
+          env,
+          "/rest/v1/faqs?select=id&deleted_at=is.null",
+          { headers: { Prefer: "count=exact", Range: "0-0" } }
+        );
+        const contentRange = countRes.headers.get("content-range") || "";
+        const match = /\/(\d+)$/.exec(contentRange);
+        const activeCount = match ? Number(match[1]) : 0;
+        if (activeCount >= MAX_FAQS) {
+          return jsonResponse(
+            {
+              error: `Maximum of ${MAX_FAQS} FAQs reached. Edit or delete an existing FAQ before adding another.`,
+            },
+            400
+          );
+        }
+      }
       const faq = await saveRecord(
         env,
         "faqs",
@@ -416,7 +537,7 @@ export async function handleAdminApiRequest(
       if (!hasRole(auth.role, ["developer", "admin"])) {
         return jsonResponse({ error: "Admin permission required to update site banner and links." }, 403);
       }
-      const res = await sbRest(env, "/rest/v1/site_banner", {
+      const res = await sbRest(env, "/rest/v1/site_banner?on_conflict=id", {
         method: "POST",
         headers: { Prefer: "resolution=merge-duplicates,return=representation" },
         body: JSON.stringify({

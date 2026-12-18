@@ -91,6 +91,16 @@ export interface TopPageItem {
   views: number;
 }
 
+export interface SectionShareItem {
+  section: string;
+  views: number;
+}
+
+export interface TrafficSourceItem {
+  source: string;
+  views: number;
+}
+
 export interface WebsiteAnalyticsSummary {
   tableReady: boolean;
   totalViews: number;
@@ -100,6 +110,8 @@ export interface WebsiteAnalyticsSummary {
   uniqueVisitors: number;
   dailyTraffic: DailyTrafficPoint[];
   topPages: TopPageItem[];
+  sectionBreakdown?: SectionShareItem[];
+  trafficSources?: TrafficSourceItem[];
 }
 
 const SESSION_KEY = "mmbs_visitor_sid";

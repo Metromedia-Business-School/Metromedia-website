@@ -1,8 +1,4 @@
-import {
-  extractJwtClaims,
-  isTokenRevokedOnServer,
-  validateStrongPassword,
-} from "./security-handler";
+import { isTokenRevokedOnServer, validateStrongPassword } from "./security-handler";
 
 export interface StaffEnv {
   SUPABASE_URL?: string;
@@ -105,27 +101,12 @@ export async function verifyAuthenticatedUser(
     id: string;
     email?: string;
     user_metadata?: Record<string, unknown>;
-    factors?: Array<{ status?: string }>;
   };
   if (await isTokenRevokedOnServer(env, user.id, token)) {
     return {
       ok: false,
       response: json({ error: "Session has been signed out. Please log in again." }, 401),
     };
-  }
-  const hasVerifiedMfa =
-    Array.isArray(user.factors) && user.factors.some((f) => f.status === "verified");
-  if (hasVerifiedMfa) {
-    const claims = extractJwtClaims(token);
-    if (claims?.aal !== "aal2") {
-      return {
-        ok: false,
-        response: json(
-          { error: "Two-factor authentication code required.", code: "MFA_REQUIRED" },
-          401
-        ),
-      };
-    }
   }
   const email = (user.email || "").toLowerCase();
   const isDeveloper = email === DEVELOPER_EMAIL;

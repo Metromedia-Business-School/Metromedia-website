@@ -8,6 +8,8 @@ import {
   type FaqRecord,
 } from "@/services/faqs.service";
 
+const MAX_FAQS = 10;
+
 interface FaqManagerProps {
   onCountChange?: () => void;
 }
@@ -22,6 +24,8 @@ export function FaqManager({ onCountChange }: FaqManagerProps) {
   const [sortOrder, setSortOrder] = useState(1);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
+
+  const atLimit = items.length >= MAX_FAQS;
 
   const refresh = async () => {
     try {
@@ -45,6 +49,12 @@ export function FaqManager({ onCountChange }: FaqManagerProps) {
   }, []);
 
   const openForm = (faq?: FaqRecord) => {
+    if (!faq && atLimit) {
+      setStatus(
+        `Maximum of ${MAX_FAQS} FAQs reached. Edit an existing question or delete one before adding another.`
+      );
+      return;
+    }
     setEditingId(faq?.id ?? null);
     setQuestion(faq?.question ?? "");
     setAnswer(faq?.answer ?? "");
@@ -185,20 +195,37 @@ export function FaqManager({ onCountChange }: FaqManagerProps) {
     <section className="space-y-6">
       <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center justify-between gap-4 border-b bg-background px-4 pt-6 pb-4 sm:-mx-8 sm:px-8">
         <div>
-          <h2 className="text-xl font-semibold text-foreground">FAQs</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-xl font-semibold text-foreground">FAQs</h2>
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
+                atLimit ? "bg-amber-100 text-amber-800" : "bg-muted text-muted-foreground"
+              }`}
+            >
+              {items.length}/{MAX_FAQS}
+            </span>
+          </div>
           <p className="text-sm text-muted-foreground">
-            Add, edit, reorder, or remove questions shown in the website FAQ accordion.
+            Add, edit, reorder, or remove up to {MAX_FAQS} questions shown in the website FAQ accordion.
           </p>
         </div>
         <button
           type="button"
           onClick={() => openForm()}
-          className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+          disabled={atLimit}
+          title={atLimit ? `Maximum of ${MAX_FAQS} FAQs reached` : "Add FAQ"}
+          className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Plus size={16} />
-          <span>Add FAQ</span>
+          <span>{atLimit ? `Limit Reached (${MAX_FAQS}/${MAX_FAQS})` : "Add FAQ"}</span>
         </button>
       </div>
+
+      {atLimit && (
+        <div className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+          You have reached the maximum of <strong>{MAX_FAQS} FAQs</strong>. To add a new question, edit an existing FAQ or delete one first.
+        </div>
+      )}
 
       {status && <p className="text-sm text-muted-foreground">{status}</p>}
 

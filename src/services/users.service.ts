@@ -54,11 +54,7 @@ export async function getCurrentUserContext(): Promise<CurrentUserContext | null
       headers: { Authorization: `Bearer ${session.access_token}` },
     });
     if (res.status === 401 || res.status === 403) {
-      const payload = (await res.json().catch(() => ({}))) as { code?: string };
-      // If 2FA is still pending, keep the AAL1 session so the MFA code prompt can verify it
-      if (payload.code !== "MFA_REQUIRED") {
-        await supabase.auth.signOut().catch(() => undefined);
-      }
+      await supabase.auth.signOut().catch(() => undefined);
       return null;
     }
     if (!res.ok) return null;

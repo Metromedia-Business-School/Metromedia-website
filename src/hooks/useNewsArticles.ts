@@ -2,7 +2,11 @@ import { useEffect, useState } from "react";
 import { newsArticles, type NewsArticle } from "@/data/newsData";
 import { cachedFetch } from "@/lib/cache";
 import { isHiddenDeveloperAccount } from "@/lib/rbac";
-import { listNewsArticles, type NewsArticleRecord } from "@/services/news.service";
+import {
+  getPermanentNewsFallback,
+  listNewsArticles,
+  type NewsArticleRecord,
+} from "@/services/news.service";
 
 function sanitizeHtml(html: string): string {
   return html
@@ -48,10 +52,36 @@ function mapRemoteArticles(remote: NewsArticleRecord[]): NewsArticle[] {
 
 const PLACEHOLDER_SLOTS = newsArticles.slice(0, 3);
 
-export function mergeProgressiveArticles(remote: NewsArticleRecord[]): NewsArticle[] {
+export function mergeProgressiveArticles(
+  remote: NewsArticleRecord[],
+  permanentFallback?: NewsArticleRecord[] | null
+): NewsArticle[] {
   const mapped = mapRemoteArticles(remote);
+
+  // Once 3 real articles have been promoted as permanent fallback:
+  // - Whenever real-time DB has >= 1 article, show only the real-time DB articles (deletes take effect immediately).
+  // - Only when ALL real-time DB news are deleted (0 left), show the locked permanent fallback 3.
+  if (permanentFallback && permanentFallback.length >= 3) {
+    return mapped.length > 0 ? mapped : mapRemoteArticles(permanentFallback);
+  }
+
+  // Bootstrap phase (before 3 real articles exist): progressively replace the 3 initial templates
   if (mapped.length >= PLACEHOLDER_SLOTS.length) return mapped;
   return [...mapped, ...PLACEHOLDER_SLOTS.slice(mapped.length)];
+}
+
+function readSyncCachedFallback(): NewsArticleRecord[] | null {
+  try {
+    const raw = localStorage.getItem("mmbs_cache_news_fallback");
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { data?: NewsArticleRecord[] | null; expiresAt?: number };
+    if (Array.isArray(parsed.data) && parsed.data.length >= 3) {
+      return parsed.data;
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return null;
 }
 
 function readSyncCachedArticles(): NewsArticle[] | null {
@@ -64,7 +94,7 @@ function readSyncCachedArticles(): NewsArticle[] | null {
       typeof parsed.expiresAt === "number" &&
       Date.now() < parsed.expiresAt
     ) {
-      return mergeProgressiveArticles(parsed.data);
+      return mergeProgressiveArticles(parsed.data, readSyncCachedFallback());
     }
   } catch {
     // Ignore storage read errors
@@ -83,17 +113,25 @@ export function useNewsArticlesWithStatus(): {
 
   useEffect(() => {
     let active = true;
-    cachedFetch<NewsArticleRecord[] | null>(
-      "news_articles",
-      listNewsArticles,
-      null,
-      15_000,
-      { cacheEmpty: true }
-    )
-      .then((remote) => {
+    Promise.all([
+      cachedFetch<NewsArticleRecord[] | null>(
+        "news_articles",
+        listNewsArticles,
+        null,
+        15_000,
+        { cacheEmpty: true }
+      ),
+      cachedFetch<NewsArticleRecord[] | null>(
+        "news_fallback",
+        getPermanentNewsFallback,
+        null,
+        60_000
+      ),
+    ])
+      .then(([remote, permanentFallback]) => {
         if (!active) return;
         if (Array.isArray(remote)) {
-          setArticles(mergeProgressiveArticles(remote));
+          setArticles(mergeProgressiveArticles(remote, permanentFallback));
         }
       })
       .finally(() => {

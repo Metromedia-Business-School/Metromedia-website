@@ -18,7 +18,7 @@ export function useBannerSettings(): BannerSettings {
   const [settings, setSettings] = useState<BannerSettings>(FALLBACK_BANNER);
 
   useEffect(() => {
-    cachedFetch("site_banner", getBannerSettings, FALLBACK_BANNER).then(
+    cachedFetch("site_banner", getBannerSettings, FALLBACK_BANNER, 15_000).then(
       setSettings
     );
   }, []);

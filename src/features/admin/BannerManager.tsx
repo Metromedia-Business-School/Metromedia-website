@@ -144,6 +144,7 @@ export function BannerManager() {
               onClick={() => {
                 const next = !enabled;
                 setEnabled(next);
+                void persist("banner", next);
               }}
               className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors ${
                 enabled ? "bg-primary" : "bg-slate-300"
