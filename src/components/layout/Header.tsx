@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useBannerSettings } from "@/hooks/useBannerSettings";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getCloudinaryUrl, IMAGES } from "@/lib/cloudinary";
@@ -18,19 +19,22 @@ export const Header = () => {
   const [headerButtonHover, setHeaderButtonHover] = useState(false);
   const [mobileButtonHover, setMobileButtonHover] = useState(false);
   const location = useLocation();
+  const banner = useBannerSettings();
 
   const isActive = (href: string) => location.pathname === href;
 
   return (
     <>
       {/* Announcement Bar */}
-      <div className="bg-primary text-secondary py-2 text-center text-sm">
-        <div className="container">
-          <span className="font-medium">
-            Admissions For January 2026 Cohort Is Ongoing. Apply Now!
-          </span>
+      {banner.enabled && (
+        <div className="bg-primary text-secondary py-2 text-center text-sm">
+          <div className="container">
+            <a href={banner.apply_url || "/contact"} target="_blank" rel="noreferrer" className="font-medium hover:underline">
+              {banner.text}
+            </a>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Main Header */}
       <header className="sticky top-0 z-50 bg-white border-b border-border">
