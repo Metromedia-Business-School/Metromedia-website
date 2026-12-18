@@ -77,7 +77,17 @@ export function FacultyManager() {
     return (
       <section className="space-y-6 rounded-lg border bg-card p-6">
         <div className="flex items-center justify-between border-b pb-4">
-          <h2 className="text-lg font-semibold">Faculty Profile Details</h2>
+          <div className="flex items-center gap-2 text-sm">
+            <button
+              type="button"
+              onClick={() => setEditing(false)}
+              className="font-medium text-muted-foreground hover:text-foreground"
+            >
+              ← Faculty
+            </button>
+            <span className="text-muted-foreground">›</span>
+            <span className="font-semibold">Edit Profile Details</span>
+          </div>
           <button
             type="button"
             onClick={() => setEditing(false)}
