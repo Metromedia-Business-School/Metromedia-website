@@ -115,8 +115,14 @@ export interface WebsiteAnalyticsSummary {
 }
 
 const SESSION_KEY = "mmbs_visitor_sid";
+const LIVE_ANALYTICS_HOSTS = new Set(["mmbs.com.ng", "www.mmbs.com.ng"]);
 let lastTrackedPath = "";
 let lastTrackedAt = 0;
+
+function isLiveTrackingHost(): boolean {
+  if (typeof window === "undefined") return false;
+  return LIVE_ANALYTICS_HOSTS.has(window.location.hostname.toLowerCase());
+}
 
 function getVisitorSessionId(): string {
   try {
@@ -135,7 +141,7 @@ function getVisitorSessionId(): string {
 }
 
 export async function trackPageView(path: string): Promise<void> {
-  if (!supabase || !path || path.startsWith("/admin")) return;
+  if (!supabase || !path || path.startsWith("/admin") || !isLiveTrackingHost()) return;
   const now = Date.now();
   if (path === lastTrackedPath && now - lastTrackedAt < 1500) return;
   lastTrackedPath = path;
@@ -153,7 +159,7 @@ export async function trackPageView(path: string): Promise<void> {
 }
 
 export async function trackNewsView(slug: string): Promise<void> {
-  if (!supabase || !slug) return;
+  if (!supabase || !slug || !isLiveTrackingHost()) return;
   const storageKey = `mmbs_viewed_${slug}`;
   try {
     if (sessionStorage.getItem(storageKey)) return;

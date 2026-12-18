@@ -27,8 +27,6 @@ const ALLOWED_ORIGINS = new Set([
   "https://metromedia-website.dipedeji.workers.dev",
   "https://mmbs.com.ng",
   "https://www.mmbs.com.ng",
-  "http://localhost:8080",
-  "http://127.0.0.1:8080",
 ]);
 
 // Per-isolate burst limiter
