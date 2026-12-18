@@ -19,6 +19,7 @@ export function AdminDashboard() {
   const [tab, setTab] = useState<AdminTab>("overview");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [counts, setCounts] = useState({
     news: 0,
     leadership: 0,
@@ -95,7 +96,7 @@ export function AdminDashboard() {
         setActiveTab={setTab}
         mobileOpen={mobileOpen}
         setMobileOpen={setMobileOpen}
-        onSignOut={handleSignOut}
+        onSignOut={() => setLogoutModalOpen(true)}
       />
 
       <main className="flex-1 overflow-y-auto px-4 pt-20 pb-10 sm:px-8 lg:pt-8">
@@ -256,6 +257,42 @@ export function AdminDashboard() {
           {tab === "banner" && <BannerManager />}
         </div>
       </main>
+
+      {logoutModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setLogoutModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-sm space-y-4 rounded-lg border bg-card p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-base font-semibold">Sign Out</h3>
+            <p className="text-sm text-muted-foreground">
+              Are you sure you want to sign out of the admin portal?
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setLogoutModalOpen(false)}
+                className="rounded-md border px-3 py-1.5 text-xs font-medium hover:bg-muted"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setLogoutModalOpen(false);
+                  handleSignOut();
+                }}
+                className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700"
+              >
+                Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

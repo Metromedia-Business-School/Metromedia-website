@@ -19,6 +19,7 @@ const FALLBACK_LEADERS: PersonRecord[] = [
 export function LeadershipManager() {
   const [items, setItems] = useState<PersonRecord[]>(FALLBACK_LEADERS);
   const [editing, setEditing] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [role, setRole] = useState("");
   const [bio, setBio] = useState("");
@@ -39,6 +40,7 @@ export function LeadershipManager() {
   }, []);
 
   const openForm = (person?: PersonRecord) => {
+    setEditingId(person?.id && !person.id.startsWith("l") ? person.id : null);
     setName(person?.name ?? "");
     setRole(person?.role ?? "");
     setBio(person?.bio ?? "");
@@ -52,6 +54,7 @@ export function LeadershipManager() {
     setStatus("Saving...");
     try {
       await upsertPerson({
+        ...(editingId ? { id: editingId } : {}),
         category: "leadership",
         name,
         role,
