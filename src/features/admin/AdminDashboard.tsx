@@ -3,7 +3,7 @@ import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { listNewsArticles } from "@/services/news.service";
 import { listPeople } from "@/services/people.service";
 import { listProgrammes } from "@/services/programmes.service";
-import { listSiteImages } from "@/services/images.service";
+import { listContactMessages, type ContactMessageRecord } from "@/services/messages.service";
 import { AdminLogin } from "./AdminLogin";
 import { AdminSidebar, type AdminTab } from "./AdminSidebar";
 import { NewsManager } from "./NewsManager";
@@ -23,8 +23,9 @@ export function AdminDashboard() {
     leadership: 0,
     faculty: 0,
     programmes: 0,
-    images: 0,
+    unreadMessages: 0,
   });
+  const [recentMessages, setRecentMessages] = useState<ContactMessageRecord[]>([]);
 
   useEffect(() => {
     if (!authenticated || !isSupabaseConfigured) return;
@@ -33,16 +34,17 @@ export function AdminDashboard() {
       listPeople("leadership"),
       listPeople("faculty"),
       listProgrammes(),
-      listSiteImages(),
+      listContactMessages(),
     ])
-      .then(([news, leadership, faculty, programmes, images]) => {
+      .then(([news, leadership, faculty, programmes, messages]) => {
         setCounts({
           news: news.length,
           leadership: leadership.length,
           faculty: faculty.length,
           programmes: programmes.length,
-          images: images.length,
+          unreadMessages: messages.filter((m) => m.status === "unread").length,
         });
+        setRecentMessages(messages.slice(0, 3));
       })
       .catch(() => {});
   }, [authenticated]);
@@ -124,20 +126,29 @@ export function AdminDashboard() {
                 </div>
 
                 <div className="rounded-lg border border-border bg-card p-5">
-                  <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                    System Status
-                  </h2>
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                      Recent Messages ({counts.unreadMessages} unread)
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setTab("messages")}
+                      className="text-xs font-medium text-primary hover:underline"
+                    >
+                      View all →
+                    </button>
+                  </div>
                   <div className="mt-4 space-y-2.5 text-sm">
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Database</span>
-                      <span className="font-medium">
-                        {isSupabaseConfigured ? "Connected" : "Pending .env"}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Storage Bucket</span>
-                      <span className="font-medium">site-images</span>
-                    </div>
+                    {recentMessages.length === 0 ? (
+                      <p className="text-xs text-muted-foreground">No messages yet.</p>
+                    ) : (
+                      recentMessages.map((m) => (
+                        <div key={m.id} className="flex items-center justify-between gap-2">
+                          <span className="truncate font-medium">{m.sender_name}</span>
+                          <span className="truncate text-xs text-muted-foreground">{m.subject}</span>
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
               </div>
@@ -233,20 +244,29 @@ export function AdminDashboard() {
                 </div>
 
                 <div className="rounded-lg border border-border bg-card p-5">
-                  <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                    System Status
-                  </h2>
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                      Recent Messages ({counts.unreadMessages} unread)
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setTab("messages")}
+                      className="text-xs font-medium text-primary hover:underline"
+                    >
+                      View all →
+                    </button>
+                  </div>
                   <div className="mt-4 space-y-2.5 text-sm">
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Database</span>
-                      <span className="font-medium">
-                        {isSupabaseConfigured ? "Connected" : "Pending .env"}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-muted-foreground">Storage Bucket</span>
-                      <span className="font-medium">site-images</span>
-                    </div>
+                    {recentMessages.length === 0 ? (
+                      <p className="text-xs text-muted-foreground">No messages yet.</p>
+                    ) : (
+                      recentMessages.map((m) => (
+                        <div key={m.id} className="flex items-center justify-between gap-2">
+                          <span className="truncate font-medium">{m.sender_name}</span>
+                          <span className="truncate text-xs text-muted-foreground">{m.subject}</span>
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
               </div>
