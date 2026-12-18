@@ -149,7 +149,7 @@ export function AdminDashboard() {
 
           {tab === "overview" && (
             <div className="space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b bg-background/95 pb-4 backdrop-blur">
                 <div>
                   <h1 className="text-2xl font-bold text-foreground">Dashboard Overview</h1>
                   <p className="text-sm text-muted-foreground">

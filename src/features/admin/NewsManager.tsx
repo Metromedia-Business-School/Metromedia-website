@@ -341,7 +341,7 @@ export function NewsManager() {
 
   return (
     <section className="space-y-6 rounded-lg border bg-card p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b bg-card/95 pb-4 backdrop-blur">
         <div>
           <h2 className="text-xl font-semibold">News Articles</h2>
           <p className="text-sm text-muted-foreground">
