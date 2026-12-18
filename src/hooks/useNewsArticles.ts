@@ -7,7 +7,7 @@ export function useNewsArticles(): NewsArticle[] {
   const [articles, setArticles] = useState<NewsArticle[]>(newsArticles);
 
   useEffect(() => {
-    cachedFetch("news_articles", listNewsArticles, []).then((remote) => {
+    cachedFetch("news_articles", listNewsArticles, [], 15_000).then((remote) => {
       if (remote.length > 0) {
         const mapped: NewsArticle[] = remote.map((r) => ({
           slug: r.slug,
