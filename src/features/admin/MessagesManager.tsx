@@ -53,7 +53,7 @@ export function MessagesManager() {
 
   return (
     <section className="space-y-6">
-      <div>
+      <div className="sticky top-0 z-20 border-b bg-background/95 pb-4 backdrop-blur">
         <h2 className="text-xl font-semibold">Contact Messages</h2>
         <p className="text-sm text-muted-foreground">
           Messages submitted from the website Contact Us form.
@@ -152,7 +152,7 @@ export function MessagesManager() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 border-b pb-3">
-              <div>
+              <div className="sticky top-0 z-20 border-b bg-background/95 pb-4 backdrop-blur">
                 <h3 className="text-base font-semibold">{selected.subject}</h3>
                 <div className="mt-0.5 text-xs text-muted-foreground">
                   From: {selected.sender_name} ({selected.email}) ·{" "}
