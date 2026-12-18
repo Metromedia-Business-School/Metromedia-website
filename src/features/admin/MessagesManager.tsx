@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Download, Inbox, Search, Trash2 } from "lucide-react";
+import { Inbox, Search, Trash2 } from "lucide-react";
 import {
   deleteContactMessage,
   listContactMessages,
@@ -51,28 +51,6 @@ export function MessagesManager() {
     await refresh();
   };
 
-  const handleExportCsv = () => {
-    const rows = [
-      ["Sender", "Email", "Subject", "Message", "Status", "Date"],
-      ...filtered.map((m) => [
-        m.sender_name,
-        m.email,
-        m.subject,
-        m.message.replace(/\n/g, " "),
-        m.status,
-        new Date(m.created_at).toLocaleDateString(),
-      ]),
-    ];
-    const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
-    const blob = new Blob([csv], { type: "text/csv" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "mmbs-messages.csv";
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
   return (
     <section className="space-y-6">
       <div>
@@ -82,9 +60,9 @@ export function MessagesManager() {
         </p>
       </div>
 
-      {/* Search + Export bar (Oriade Adunni style) */}
-      <div className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1">
+      {/* Search bar */}
+      <div className="rounded-lg border bg-card p-4">
+        <div className="relative">
           <Search
             size={15}
             className="absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
@@ -97,14 +75,6 @@ export function MessagesManager() {
             className="w-full rounded-md border bg-background py-2 pr-4 pl-9 text-xs"
           />
         </div>
-        <button
-          type="button"
-          onClick={handleExportCsv}
-          className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-700"
-        >
-          <Download size={13} />
-          <span>Export Excel</span>
-        </button>
       </div>
 
       {status && <p className="text-sm text-muted-foreground">{status}</p>}
