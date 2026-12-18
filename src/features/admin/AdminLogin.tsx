@@ -20,12 +20,37 @@ export function AdminLogin({ onDevBypass }: AdminLoginProps) {
     if (!supabase) return;
     setLoading(true);
     setError("");
-    const { error: authError } = await supabase.auth.signInWithPassword({
-      email: email.trim().toLowerCase(),
-      password,
-    });
-    setLoading(false);
-    if (authError) setError("Invalid admin email or password.");
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          password,
+        }),
+      });
+      const payload = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        session?: { access_token: string; refresh_token: string };
+      };
+      if (!res.ok || !payload.session?.access_token) {
+        setError(payload.error || "Invalid admin email or password.");
+        setLoading(false);
+        return;
+      }
+
+      const { error: sessErr } = await supabase.auth.setSession({
+        access_token: payload.session.access_token,
+        refresh_token: payload.session.refresh_token,
+      });
+      if (sessErr) {
+        setError("Failed to establish session.");
+      }
+    } catch {
+      setError("Network error while signing in.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -37,7 +62,7 @@ export function AdminLogin({ onDevBypass }: AdminLoginProps) {
             Admin Portal Sign In
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Sign in to manage site images and news articles.
+            Sign in to manage Metromedia Business School website content.
           </p>
         </div>
 

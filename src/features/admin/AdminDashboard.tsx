@@ -234,15 +234,55 @@ export function AdminDashboard() {
     }
   }, [allowedTabs, tab]);
 
+  const handleSignOut = useCallback(async () => {
+    clearAuditActorCache();
+    if (supabase) {
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        if (session?.access_token) {
+          await fetch("/api/auth/logout", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${session.access_token}`,
+            },
+          });
+        }
+      } catch {
+        // Proceed with local sign-out even if offline
+      }
+      await supabase.auth.signOut({ scope: "global" }).catch(() => undefined);
+    }
+    setAuthenticated(false);
+  }, []);
+
+  // Auto-logout after 30 minutes of admin inactivity
+  useEffect(() => {
+    if (!authenticated) return;
+    const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+    let timer = window.setTimeout(() => {
+      handleSignOut();
+    }, IDLE_TIMEOUT_MS);
+
+    const resetTimer = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        handleSignOut();
+      }, IDLE_TIMEOUT_MS);
+    };
+
+    const events = ["mousedown", "keydown", "scroll", "touchstart"] as const;
+    events.forEach((ev) => window.addEventListener(ev, resetTimer, { passive: true }));
+    return () => {
+      window.clearTimeout(timer);
+      events.forEach((ev) => window.removeEventListener(ev, resetTimer));
+    };
+  }, [authenticated, handleSignOut]);
+
   if (!authenticated) {
     return <AdminLogin onDevBypass={() => setAuthenticated(true)} />;
   }
-
-  const handleSignOut = async () => {
-    clearAuditActorCache();
-    if (supabase) await supabase.auth.signOut();
-    setAuthenticated(false);
-  };
 
   const handleCopySql = async () => {
     await navigator.clipboard.writeText(FULL_ADMIN_UPGRADE_SQL);

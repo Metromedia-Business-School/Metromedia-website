@@ -1,3 +1,5 @@
+import { isTokenRevokedOnServer } from "./security-handler";
+
 export interface StaffEnv {
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
@@ -70,6 +72,12 @@ async function verifyAuthenticatedUser(
     email?: string;
     user_metadata?: Record<string, unknown>;
   };
+  if (await isTokenRevokedOnServer(env, user.id, token)) {
+    return {
+      ok: false,
+      response: json({ error: "Session has been signed out. Please log in again." }, 401),
+    };
+  }
   const email = (user.email || "").toLowerCase();
   const isDeveloper = email === DEVELOPER_EMAIL;
 

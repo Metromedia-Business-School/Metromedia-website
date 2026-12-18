@@ -1,3 +1,4 @@
+import { isTokenRevokedOnServer } from "./security-handler";
 import type { StaffEnv } from "./staff-handler";
 
 export interface HealthEnv extends StaffEnv {
@@ -53,8 +54,12 @@ async function verifyDeveloperBearer(
     },
   });
   if (!res.ok) return false;
-  const user = (await res.json()) as { email?: string };
-  return (user.email || "").toLowerCase() === DEVELOPER_EMAIL;
+  const user = (await res.json()) as { id?: string; email?: string };
+  if ((user.email || "").toLowerCase() !== DEVELOPER_EMAIL) return false;
+  if (user.id && (await isTokenRevokedOnServer(env, user.id, token))) {
+    return false;
+  }
+  return true;
 }
 
 export async function runHealthAndSyncChecks(

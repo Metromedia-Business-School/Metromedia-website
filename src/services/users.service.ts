@@ -60,20 +60,65 @@ export async function getCurrentUserContext(): Promise<CurrentUserContext | null
   let dbRole = metaRole;
   let dbName = metaName;
   let dbMustChange = metaMustChange;
+  let dbStatus: string | undefined;
+  let sessionInvalidBefore: string | null | undefined;
 
   try {
-    const { data } = await supabase
+    let { data, error } = await supabase
       .from("staff_accounts")
-      .select("full_name,role,must_change_password")
+      .select("full_name,role,must_change_password,status,session_invalid_before")
       .eq("id", user.id)
       .maybeSingle();
+
+    if (error && !data) {
+      const fallback = await supabase
+        .from("staff_accounts")
+        .select("full_name,role,must_change_password")
+        .eq("id", user.id)
+        .maybeSingle();
+      data = fallback.data as typeof data;
+    }
+
     if (data) {
       dbRole = data.role || dbRole;
       dbName = data.full_name || dbName;
       dbMustChange = Boolean(data.must_change_password ?? dbMustChange);
+      dbStatus = (data as { status?: string }).status;
+      sessionInvalidBefore = (data as { session_invalid_before?: string | null }).session_invalid_before;
     }
   } catch {
     // Fallback cleanly to auth metadata
+  }
+
+  if (dbStatus === "inactive") {
+    await supabase.auth.signOut().catch(() => undefined);
+    return null;
+  }
+
+  if (sessionInvalidBefore) {
+    const invalidEpoch = new Date(sessionInvalidBefore).getTime();
+    if (!Number.isNaN(invalidEpoch)) {
+      const invalidSecMs = Math.floor(invalidEpoch / 1000) * 1000;
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      const accessToken = session?.access_token;
+      if (accessToken) {
+        const parts = accessToken.split(".");
+        if (parts.length === 3) {
+          try {
+            const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+            const payload = JSON.parse(atob(base64)) as { iat?: number };
+            if (typeof payload.iat === "number" && payload.iat * 1000 < invalidSecMs) {
+              await supabase.auth.signOut().catch(() => undefined);
+              return null;
+            }
+          } catch {
+            // Ignore malformed token claim decoding
+          }
+        }
+      }
+    }
   }
 
   const role = normalizeRole(dbRole, email);

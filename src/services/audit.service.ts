@@ -127,6 +127,14 @@ export function formatAuditDetails(log: AuditLogRecord): string {
       return `Deleted user account ${String(d.target_email || d.target_user_id || "")}`;
     case "CHANGED_OWN_PASSWORD":
       return "Updated own login password";
+    case "ADMIN_LOGIN":
+      return `Signed in from IP ${String(d.ip || "unknown")}`;
+    case "ADMIN_LOGOUT":
+      return `Signed out (${String(d.scope || "global")} token invalidation, IP ${String(d.ip || "unknown")})`;
+    case "LOGIN_LOCKOUT":
+      return `Locked after ${String(d.attempts || 4)} failed attempts (${String(d.lockMinutes || 15)}m, IP ${String(d.ip || "unknown")})`;
+    case "REPLACED_PERSON_IMAGE":
+      return `Replaced photo for ${String(d.name || "profile")}`;
     case "SYSTEM_HEARTBEAT":
       return `Heartbeat (${String(d.trigger || "manual")}): ${String(d.status || "ok")} · ${String(d.passed ?? 0)}/${String(d.total ?? 0)} checks passed`;
     default:
