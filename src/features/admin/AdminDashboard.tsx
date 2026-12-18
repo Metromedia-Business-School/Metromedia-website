@@ -14,6 +14,7 @@ import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { listNewsArticles, type NewsArticleRecord } from "@/services/news.service";
 import { listPeople } from "@/services/people.service";
 import { listProgrammes } from "@/services/programmes.service";
+import { listFaqs } from "@/services/faqs.service";
 import { listContactMessages, type ContactMessageRecord } from "@/services/messages.service";
 import { getBannerSettings } from "@/services/banner.service";
 import { AdminLogin } from "./AdminLogin";
@@ -21,6 +22,7 @@ import { AdminSidebar, type AdminTab } from "./AdminSidebar";
 import { NewsManager } from "./NewsManager";
 import { PeopleManager } from "./PeopleManager";
 import { ProgrammesManager } from "./ProgrammesManager";
+import { FaqManager } from "./FaqManager";
 import { MessagesManager } from "./MessagesManager";
 import { BannerManager } from "./BannerManager";
 
@@ -30,6 +32,7 @@ interface DashboardSnapshot {
   advisoryCount: number;
   facultyCount: number;
   programmesCount: number;
+  faqsCount: number;
   messages: ContactMessageRecord[];
   bannerEnabled: boolean;
   bannerText: string;
@@ -76,6 +79,7 @@ export function AdminDashboard() {
     advisoryCount: 0,
     facultyCount: 0,
     programmesCount: 0,
+    faqsCount: 0,
     messages: [],
     bannerEnabled: true,
     bannerText: "",
@@ -84,13 +88,14 @@ export function AdminDashboard() {
   const loadSnapshot = useCallback(async () => {
     if (!authenticated || !isSupabaseConfigured) return;
     try {
-      const [news, leadership, advisory, faculty, programmes, messages, banner] =
+      const [news, leadership, advisory, faculty, programmes, faqs, messages, banner] =
         await Promise.all([
           listNewsArticles(),
           listPeople("leadership"),
           listPeople("advisory"),
           listPeople("faculty"),
           listProgrammes(),
+          listFaqs().catch(() => []),
           listContactMessages(),
           getBannerSettings(),
         ]);
@@ -100,6 +105,7 @@ export function AdminDashboard() {
         advisoryCount: advisory.length,
         facultyCount: faculty.length,
         programmesCount: programmes.length,
+        faqsCount: faqs.length,
         messages,
         bannerEnabled: banner.enabled,
         bannerText: banner.text,
@@ -157,7 +163,8 @@ export function AdminDashboard() {
     { label: "Faculty", count: snapshot.facultyCount, color: "bg-secondary" },
     { label: "News Articles", count: snapshot.news.length, color: "bg-primary" },
     { label: "Programmes", count: snapshot.programmesCount, color: "bg-secondary/75" },
-    { label: "Advisory Board", count: snapshot.advisoryCount, color: "bg-primary/75" },
+    { label: "FAQs", count: snapshot.faqsCount, color: "bg-primary/85" },
+    { label: "Advisory Board", count: snapshot.advisoryCount, color: "bg-primary/65" },
     { label: "Leadership", count: snapshot.leadershipCount, color: "bg-secondary/50" },
   ];
   const maxMix = Math.max(1, ...mixRows.map((r) => r.count));
@@ -406,6 +413,7 @@ export function AdminDashboard() {
           {tab === "news" && <NewsManager />}
           {tab === "people" && <PeopleManager onCountChange={loadSnapshot} />}
           {tab === "programmes" && <ProgrammesManager />}
+          {tab === "faqs" && <FaqManager onCountChange={loadSnapshot} />}
           {tab === "messages" && <MessagesManager />}
           {tab === "banner" && <BannerManager />}
         </div>

@@ -6,6 +6,7 @@ import {
   Megaphone,
   BookOpen,
   MessageSquare,
+  HelpCircle,
   LogOut,
   Menu,
   X,
@@ -18,6 +19,7 @@ export type AdminTab =
   | "news"
   | "people"
   | "programmes"
+  | "faqs"
   | "messages"
   | "banner";
 
@@ -35,6 +37,7 @@ const NAV_ITEMS: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[]
   { id: "news", label: "News", icon: Newspaper },
   { id: "people", label: "People", icon: Users },
   { id: "programmes", label: "Programmes", icon: BookOpen },
+  { id: "faqs", label: "FAQs", icon: HelpCircle },
   { id: "messages", label: "Messages", icon: MessageSquare },
   { id: "banner", label: "Banner & Links", icon: Megaphone },
 ];
