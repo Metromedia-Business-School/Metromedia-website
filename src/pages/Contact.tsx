@@ -8,6 +8,7 @@ import { NewsSection } from "@/components/home/NewsSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { Phone, Mail, Clock, MapPin, Facebook, Twitter, Instagram, ExternalLink, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
 import { useState } from "react";
+import { supabase } from "@/lib/supabase";
 import emailjs from "@emailjs/browser";
 
 // ─── EmailJS config ───────────────────────────────────────────────────────────
@@ -53,11 +54,23 @@ const Contact = () => {
     e.preventDefault();
     setStatus("sending");
 
-    // Simulate a loading delay, then show success
-    // TODO: Replace with real EmailJS send when credentials are configured
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    setStatus("success");
-    setForm({ firstName: "", lastName: "", email: "", phone: "", subject: "", message: "" });
+    try {
+      if (supabase) {
+        const { error } = await supabase.from("contact_messages").insert({
+          sender_name: `${form.firstName} ${form.lastName}`.trim(),
+          email: form.email,
+          phone: form.phone,
+          subject: form.subject,
+          message: form.message,
+          status: "unread",
+        });
+        if (error) throw error;
+      }
+      setStatus("success");
+      setForm({ firstName: "", lastName: "", email: "", phone: "", subject: "", message: "" });
+    } catch {
+      setStatus("error");
+    }
   };
 
   return (
