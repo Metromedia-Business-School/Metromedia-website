@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { listNewsArticles } from "@/services/news.service";
 import { listPeople } from "@/services/people.service";
@@ -121,12 +121,25 @@ export function AdminDashboard() {
                 </div>
                 <div className="h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={chartData}>
+                    <AreaChart data={chartData}>
+                      <defs>
+                        <linearGradient id="mmbsAreaFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="currentColor" stopOpacity={0.25} />
+                          <stop offset="95%" stopColor="currentColor" stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
                       <XAxis dataKey="name" fontSize={12} tickLine={false} axisLine={false} />
                       <YAxis fontSize={12} tickLine={false} axisLine={false} allowDecimals={false} />
                       <Tooltip />
-                      <Bar dataKey="count" fill="currentColor" className="text-primary" radius={[6, 6, 0, 0]} />
-                    </BarChart>
+                      <Area
+                        type="monotone"
+                        dataKey="count"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                        fill="url(#mmbsAreaFill)"
+                        className="text-primary"
+                      />
+                    </AreaChart>
                   </ResponsiveContainer>
                 </div>
               </div>
@@ -209,12 +222,25 @@ export function AdminDashboard() {
                 </div>
                 <div className="h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={chartData}>
+                    <AreaChart data={chartData}>
+                      <defs>
+                        <linearGradient id="mmbsAreaFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="currentColor" stopOpacity={0.25} />
+                          <stop offset="95%" stopColor="currentColor" stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
                       <XAxis dataKey="name" fontSize={12} tickLine={false} axisLine={false} />
                       <YAxis fontSize={12} tickLine={false} axisLine={false} allowDecimals={false} />
                       <Tooltip />
-                      <Bar dataKey="count" fill="currentColor" className="text-primary" radius={[6, 6, 0, 0]} />
-                    </BarChart>
+                      <Area
+                        type="monotone"
+                        dataKey="count"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                        fill="url(#mmbsAreaFill)"
+                        className="text-primary"
+                      />
+                    </AreaChart>
                   </ResponsiveContainer>
                 </div>
               </div>
