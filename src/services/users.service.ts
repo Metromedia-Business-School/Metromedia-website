@@ -1,13 +1,10 @@
+import { adminFetch } from "@/lib/adminApi";
 import {
-  canManageUsers,
-  canViewAuditLogs,
-  DEVELOPER_EMAIL,
   isHiddenDeveloperAccount,
-  normalizeRole,
   type UserRole,
 } from "@/lib/rbac";
 import { supabase } from "@/lib/supabase";
-import { clearAuditActorCache, recordAuditLog } from "./audit.service";
+import { clearAuditActorCache } from "./audit.service";
 
 export type StaffRole = "admin" | "programme_director" | "content_editor";
 
@@ -48,91 +45,28 @@ async function getBearerHeaders(): Promise<Record<string, string>> {
 export async function getCurrentUserContext(): Promise<CurrentUserContext | null> {
   if (!supabase) return null;
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
-
-  const email = (user.email || "").toLowerCase();
-  const metaName = String(user.user_metadata?.full_name || "");
-  const metaRole = String(user.user_metadata?.role || "");
-  const metaMustChange = Boolean(user.user_metadata?.must_change_password);
-
-  let dbRole = metaRole;
-  let dbName = metaName;
-  let dbMustChange = metaMustChange;
-  let dbStatus: string | undefined;
-  let sessionInvalidBefore: string | null | undefined;
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session?.access_token) return null;
 
   try {
-    let { data, error } = await supabase
-      .from("staff_accounts")
-      .select("full_name,role,must_change_password,status,session_invalid_before")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    if (error && !data) {
-      const fallback = await supabase
-        .from("staff_accounts")
-        .select("full_name,role,must_change_password")
-        .eq("id", user.id)
-        .maybeSingle();
-      data = fallback.data as typeof data;
+    const res = await fetch("/api/staff/me", {
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    });
+    if (res.status === 401 || res.status === 403) {
+      const payload = (await res.json().catch(() => ({}))) as { code?: string };
+      // If 2FA is still pending, keep the AAL1 session so the MFA code prompt can verify it
+      if (payload.code !== "MFA_REQUIRED") {
+        await supabase.auth.signOut().catch(() => undefined);
+      }
+      return null;
     }
-
-    if (data) {
-      dbRole = data.role || dbRole;
-      dbName = data.full_name || dbName;
-      dbMustChange = Boolean(data.must_change_password ?? dbMustChange);
-      dbStatus = (data as { status?: string }).status;
-      sessionInvalidBefore = (data as { session_invalid_before?: string | null }).session_invalid_before;
-    }
+    if (!res.ok) return null;
+    const payload = (await res.json()) as { user?: CurrentUserContext };
+    return payload.user ?? null;
   } catch {
-    // Fallback cleanly to auth metadata
-  }
-
-  if (dbStatus === "inactive") {
-    await supabase.auth.signOut().catch(() => undefined);
     return null;
   }
-
-  if (sessionInvalidBefore) {
-    const invalidEpoch = new Date(sessionInvalidBefore).getTime();
-    if (!Number.isNaN(invalidEpoch)) {
-      const invalidSecMs = Math.floor(invalidEpoch / 1000) * 1000;
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      const accessToken = session?.access_token;
-      if (accessToken) {
-        const parts = accessToken.split(".");
-        if (parts.length === 3) {
-          try {
-            const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-            const payload = JSON.parse(atob(base64)) as { iat?: number };
-            if (typeof payload.iat === "number" && payload.iat * 1000 < invalidSecMs) {
-              await supabase.auth.signOut().catch(() => undefined);
-              return null;
-            }
-          } catch {
-            // Ignore malformed token claim decoding
-          }
-        }
-      }
-    }
-  }
-
-  const role = normalizeRole(dbRole, email);
-  return {
-    id: user.id,
-    email,
-    fullName: dbName || (email === DEVELOPER_EMAIL ? "Developer" : email),
-    role,
-    mustChangePassword: dbMustChange,
-    isAdmin: role === "admin" || role === "developer",
-    isDeveloper: role === "developer",
-    canManageTeam: canManageUsers(role, email),
-    canViewAudit: canViewAuditLogs(role, email),
-  };
 }
 
 export async function listStaffUsers(viewer?: CurrentUserContext | null): Promise<{
@@ -140,23 +74,14 @@ export async function listStaffUsers(viewer?: CurrentUserContext | null): Promis
   users: StaffAccountRecord[];
 }> {
   if (!supabase) return { tableReady: false, users: [] };
-  const { data, error } = await supabase
-    .from("staff_accounts")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    if (error.code === "PGRST205" || error.code === "42P01" || error.message.includes("staff_accounts")) {
-      return { tableReady: false, users: [] };
-    }
-    throw error;
-  }
-
-  const rows = (data ?? []) as StaffAccountRecord[];
+  const res = await adminFetch<{ tableReady: boolean; users: StaffAccountRecord[] }>(
+    "/api/staff/list"
+  );
+  const rows = res.users ?? [];
   const visible = viewer?.isDeveloper
     ? rows
     : rows.filter((u) => !isHiddenDeveloperAccount(u));
-  return { tableReady: true, users: visible };
+  return { tableReady: res.tableReady, users: visible };
 }
 
 export async function createStaffUser(input: {
@@ -234,18 +159,8 @@ export async function updateOwnPassword(newPassword: string): Promise<void> {
   });
   if (error) throw error;
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (user) {
-    await supabase
-      .from("staff_accounts")
-      .update({ must_change_password: false })
-      .eq("id", user.id)
-      .then(() => undefined);
-  }
+  await adminFetch("/api/staff/clear-temp-password", { body: {} }).catch(() => undefined);
   clearAuditActorCache();
-  void recordAuditLog("CHANGED_OWN_PASSWORD");
 }
 
 export interface ApiHealthCheckItem {

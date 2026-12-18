@@ -1,3 +1,4 @@
+import { adminFetch } from "@/lib/adminApi";
 import { supabase } from "@/lib/supabase";
 
 export const FULL_ADMIN_UPGRADE_SQL = `-- 1. FAQs table (skip if already created)
@@ -95,6 +96,7 @@ export interface WebsiteAnalyticsSummary {
   totalViews: number;
   viewsToday: number;
   viewsLast7Days: number;
+  viewsInRange?: number;
   uniqueVisitors: number;
   dailyTraffic: DailyTrafficPoint[];
   topPages: TopPageItem[];
@@ -170,6 +172,7 @@ export async function fetchAnalyticsSummary(days = 14): Promise<WebsiteAnalytics
     totalViews: 0,
     viewsToday: 0,
     viewsLast7Days: 0,
+    viewsInRange: 0,
     uniqueVisitors: 0,
     dailyTraffic: buckets.map((b) => ({ date: b.label, views: 0, visitors: 0 })),
     topPages: [],
@@ -177,74 +180,11 @@ export async function fetchAnalyticsSummary(days = 14): Promise<WebsiteAnalytics
 
   if (!supabase) return emptyResult;
 
-  const since = new Date();
-  since.setDate(since.getDate() - 30);
-
-  const [countRes, recentRes] = await Promise.all([
-    supabase.from("page_views").select("*", { count: "exact", head: true }),
-    supabase
-      .from("page_views")
-      .select("path,session_id,created_at")
-      .gte("created_at", since.toISOString())
-      .order("created_at", { ascending: false })
-      .limit(5000),
-  ]);
-
-  if (countRes.error || recentRes.error) {
-    const err = countRes.error || recentRes.error;
-    const msg = err?.message || "";
-    if (err?.code === "PGRST205" || err?.code === "42P01" || msg.includes("page_views")) {
-      return emptyResult;
-    }
-    throw err;
+  try {
+    return await adminFetch<WebsiteAnalyticsSummary>(
+      `/api/admin/analytics?days=${encodeURIComponent(String(days))}`
+    );
+  } catch {
+    return { ...emptyResult, tableReady: true };
   }
-
-  const rows = (recentRes.data ?? []) as Array<{
-    path: string;
-    session_id: string;
-    created_at: string;
-  }>;
-
-  const todayIso = new Date().toISOString().slice(0, 10);
-  const sevenDaysAgo = new Date();
-  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-
-  const uniqueSessions = new Set<string>();
-  const pageCounts = new Map<string, number>();
-  let viewsToday = 0;
-  let viewsLast7Days = 0;
-
-  for (const row of rows) {
-    uniqueSessions.add(row.session_id);
-    pageCounts.set(row.path, (pageCounts.get(row.path) ?? 0) + 1);
-
-    const rowDay = row.created_at.slice(0, 10);
-    if (rowDay === todayIso) viewsToday += 1;
-    if (new Date(row.created_at) >= sevenDaysAgo) viewsLast7Days += 1;
-
-    const bucket = buckets.find((b) => b.isoDate === rowDay);
-    if (bucket) {
-      bucket.views += 1;
-      bucket.sessions.add(row.session_id);
-    }
-  }
-
-  const topPages: TopPageItem[] = Array.from(pageCounts.entries())
-    .map(([path, views]) => ({ path, views }))
-    .sort((a, b) => b.views - a.views)
-    .slice(0, 6);
-
-  return {
-    tableReady: true,
-    totalViews: countRes.count ?? rows.length,
-    viewsToday,
-    viewsLast7Days,
-    uniqueVisitors: uniqueSessions.size,
-    dailyTraffic: buckets.map((b) => ({
-      date: b.label,
-      views: b.views,
-      visitors: b.sessions.size,
-    })),
-    topPages,
-  };
 }

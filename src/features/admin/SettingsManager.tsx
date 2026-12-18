@@ -12,6 +12,8 @@ import {
   KeyRound,
   RefreshCw,
   Shield,
+  ShieldCheck,
+  Smartphone,
   Trash2,
   UserCheck,
   UserPlus,
@@ -21,6 +23,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { canManageUsers, canViewAuditLogs, getRoleLabel } from "@/lib/rbac";
+import { supabase } from "@/lib/supabase";
 import { FULL_ADMIN_UPGRADE_SQL } from "@/services/analytics.service";
 import {
   formatAuditDetails,
@@ -49,12 +52,27 @@ interface SettingsManagerProps {
 }
 
 function generateTempPassword(): string {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#";
-  let out = "Mmbs#";
-  for (let i = 0; i < 6; i += 1) {
-    out += chars[Math.floor(Math.random() * chars.length)];
+  const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const lower = "abcdefghijkmnopqrstuvwxyz";
+  const digits = "23456789";
+  const all = upper + lower + digits + "!@#";
+  let out =
+    "Mmbs#" +
+    digits[Math.floor(Math.random() * digits.length)] +
+    upper[Math.floor(Math.random() * upper.length)] +
+    lower[Math.floor(Math.random() * lower.length)];
+  for (let i = 0; i < 4; i += 1) {
+    out += all[Math.floor(Math.random() * all.length)];
   }
   return out;
+}
+
+function getPasswordStrengthError(pw: string): string | null {
+  if (pw.length < 8) return "Password must be at least 8 characters.";
+  if (!/[a-z]/.test(pw) || !/[A-Z]/.test(pw) || !/\d/.test(pw)) {
+    return "Password must include uppercase, lowercase, and a number.";
+  }
+  return null;
 }
 
 export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerProps) {
@@ -94,6 +112,27 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
   const [healthReport, setHealthReport] = useState<ApiHealthReport | null>(null);
   const [healthLoading, setHealthLoading] = useState(false);
   const [healthError, setHealthError] = useState("");
+
+  // Two-Factor Authentication (TOTP MFA)
+  const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
+  const [mfaEnrolling, setMfaEnrolling] = useState(false);
+  const [pendingFactorId, setPendingFactorId] = useState("");
+  const [qrSvgUrl, setQrSvgUrl] = useState("");
+  const [totpSecret, setTotpSecret] = useState("");
+  const [totpCode, setTotpCode] = useState("");
+  const [mfaLoading, setMfaLoading] = useState(false);
+  const [mfaMsg, setMfaMsg] = useState("");
+
+  const loadMfaFactors = useCallback(async () => {
+    if (!supabase) return;
+    const { data } = await supabase.auth.mfa.listFactors();
+    const verified = data?.totp?.find((f) => f.status === "verified");
+    setMfaFactorId(verified?.id ?? null);
+  }, []);
+
+  useEffect(() => {
+    loadMfaFactors();
+  }, [loadMfaFactors]);
 
   const loadTeam = useCallback(async () => {
     if (!canTeam) return;
@@ -141,8 +180,9 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
   const handleOwnPasswordSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setPassMsg("");
-    if (newPassword.length < 6) {
-      setPassMsg("Password must be at least 6 characters.");
+    const pwErr = getPasswordStrengthError(newPassword);
+    if (pwErr) {
+      setPassMsg(pwErr);
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -164,11 +204,91 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
     }
   };
 
+  const handleStartMfaEnroll = async () => {
+    if (!supabase) return;
+    setMfaLoading(true);
+    setMfaMsg("");
+    try {
+      const { data: existing } = await supabase.auth.mfa.listFactors();
+      for (const f of existing?.totp ?? []) {
+        if (f.status !== "verified") {
+          await supabase.auth.mfa.unenroll({ factorId: f.id }).catch(() => undefined);
+        }
+      }
+      const { data, error } = await supabase.auth.mfa.enroll({
+        factorType: "totp",
+        friendlyName: "MMBS Admin Authenticator",
+      });
+      if (error || !data) {
+        setMfaMsg(error?.message || "Enable MFA in Supabase Auth Settings to enroll.");
+        return;
+      }
+      setPendingFactorId(data.id);
+      setQrSvgUrl(data.totp.qr_code);
+      setTotpSecret(data.totp.secret);
+      setMfaEnrolling(true);
+    } catch (err) {
+      setMfaMsg(err instanceof Error ? err.message : "Could not start 2FA setup");
+    } finally {
+      setMfaLoading(false);
+    }
+  };
+
+  const handleVerifyMfaEnroll = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase || !pendingFactorId || totpCode.trim().length !== 6) return;
+    setMfaLoading(true);
+    setMfaMsg("");
+    try {
+      const { error } = await supabase.auth.mfa.challengeAndVerify({
+        factorId: pendingFactorId,
+        code: totpCode.trim(),
+      });
+      if (error) {
+        setMfaMsg(error.message || "Invalid 6-digit verification code.");
+        return;
+      }
+      setMfaEnrolling(false);
+      setPendingFactorId("");
+      setQrSvgUrl("");
+      setTotpSecret("");
+      setTotpCode("");
+      setMfaMsg("Two-factor authentication is now enabled for your account.");
+      await loadMfaFactors();
+    } catch {
+      setMfaMsg("Failed to verify authenticator code.");
+    } finally {
+      setMfaLoading(false);
+    }
+  };
+
+  const handleDisableMfa = async () => {
+    if (!supabase || !mfaFactorId) return;
+    setMfaLoading(true);
+    setMfaMsg("");
+    try {
+      const { error } = await supabase.auth.mfa.unenroll({ factorId: mfaFactorId });
+      if (error) {
+        setMfaMsg(error.message || "Failed to disable 2FA.");
+        return;
+      }
+      setMfaFactorId(null);
+      setMfaMsg("Two-factor authentication has been removed from your account.");
+    } finally {
+      setMfaLoading(false);
+    }
+  };
+
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
     setTeamMsg("");
-    if (!fullName.trim() || !email.trim() || tempPassword.length < 6) {
-      setTeamMsg("Enter full name, email, and a temporary password (6+ characters).");
+    if (!fullName.trim() || !email.trim()) {
+      setTeamMsg("Enter full name and email address.");
+      return;
+    }
+    const pwErr = getPasswordStrengthError(tempPassword);
+    if (pwErr) {
+      setTeamMsg(pwErr);
       return;
     }
     setCreating(true);
@@ -196,7 +316,12 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
 
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!resetTarget || resetTempPass.length < 6) return;
+    if (!resetTarget) return;
+    const pwErr = getPasswordStrengthError(resetTempPass);
+    if (pwErr) {
+      setTeamMsg(pwErr);
+      return;
+    }
     setResetting(true);
     try {
       await resetStaffUserPassword(resetTarget.id, resetTempPass);
@@ -386,7 +511,7 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
                     type={showOwnPass ? "text" : "password"}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="At least 6 characters"
+                    placeholder="8+ chars, upper, lower & number"
                     className="w-full rounded-md border bg-background px-3 py-2 pr-9 text-sm"
                     required
                   />
@@ -427,6 +552,123 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
               </button>
             </div>
           </form>
+
+          {/* Two-Factor Authentication (TOTP MFA) */}
+          <div className="rounded-lg border bg-card p-6 lg:col-span-12 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/15 text-foreground">
+                  <Smartphone size={18} />
+                </div>
+                <div>
+                  <h3 className="text-base font-semibold">Two-Factor Authentication (2FA)</h3>
+                  <p className="text-xs text-muted-foreground">
+                    Protect your account with a 6-digit code from Google Authenticator, Authy, or 1Password on every sign-in.
+                  </p>
+                </div>
+              </div>
+
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+                  mfaFactorId
+                    ? "bg-emerald-100 text-emerald-800"
+                    : "bg-slate-100 text-slate-600"
+                }`}
+              >
+                {mfaFactorId && <ShieldCheck size={13} />}
+                <span>{mfaFactorId ? "Enabled" : "Not Enabled"}</span>
+              </span>
+            </div>
+
+            {mfaMsg && (
+              <div className="rounded-md border bg-muted/40 px-3 py-2 text-xs text-foreground">
+                {mfaMsg}
+              </div>
+            )}
+
+            {mfaEnrolling ? (
+              <form
+                onSubmit={handleVerifyMfaEnroll}
+                className="grid gap-5 rounded-lg border bg-muted/20 p-4 sm:grid-cols-12"
+              >
+                <div className="flex flex-col items-center justify-center sm:col-span-4">
+                  {qrSvgUrl && (
+                    <img
+                      src={qrSvgUrl}
+                      alt="Scan this QR code in your authenticator app"
+                      className="h-40 w-40 rounded-lg border bg-white p-2"
+                    />
+                  )}
+                </div>
+                <div className="space-y-3 sm:col-span-8">
+                  <div className="text-xs text-muted-foreground">
+                    Scan the QR code in your authenticator app or enter this setup key manually:
+                  </div>
+                  <code className="block break-all rounded bg-muted px-2.5 py-1.5 text-xs font-mono text-foreground">
+                    {totpSecret}
+                  </code>
+                  <div>
+                    <label className="block text-xs font-semibold uppercase text-muted-foreground">
+                      Enter 6-Digit Verification Code
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]{6}"
+                      maxLength={6}
+                      value={totpCode}
+                      onChange={(e) => setTotpCode(e.target.value.replace(/\D/g, ""))}
+                      placeholder="123456"
+                      className="mt-1.5 w-44 rounded-md border bg-background px-3 py-2 text-center font-mono text-base tracking-[0.3em]"
+                      required
+                    />
+                  </div>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <button
+                      type="submit"
+                      disabled={mfaLoading || totpCode.length !== 6}
+                      className="rounded-md bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50"
+                    >
+                      {mfaLoading ? "Verifying..." : "Verify & Enable 2FA"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMfaEnrolling(false);
+                        setTotpCode("");
+                      }}
+                      className="rounded-md border px-3 py-1.5 text-xs font-medium hover:bg-muted"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              </form>
+            ) : mfaFactorId ? (
+              <div className="flex justify-end border-t pt-3">
+                <button
+                  type="button"
+                  onClick={handleDisableMfa}
+                  disabled={mfaLoading}
+                  className="rounded-md border border-red-200 bg-red-50 px-4 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50"
+                >
+                  {mfaLoading ? "Removing..." : "Disable 2FA"}
+                </button>
+              </div>
+            ) : (
+              <div className="flex justify-end border-t pt-3">
+                <button
+                  type="button"
+                  onClick={handleStartMfaEnroll}
+                  disabled={mfaLoading}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground disabled:opacity-50"
+                >
+                  <ShieldCheck size={14} />
+                  <span>{mfaLoading ? "Setting up..." : "Enable 2FA Authenticator"}</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       )}
 

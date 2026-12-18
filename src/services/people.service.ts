@@ -1,5 +1,5 @@
+import { adminFetch } from "@/lib/adminApi";
 import { supabase } from "@/lib/supabase";
-import { recordAuditLog } from "./audit.service";
 
 export type PersonCategory = "leadership" | "advisory" | "faculty";
 
@@ -38,26 +38,13 @@ export async function listPeople(category: PersonCategory): Promise<PersonRecord
 export async function upsertPerson(
   person: Omit<PersonRecord, "id"> & { id?: string }
 ): Promise<PersonRecord> {
-  if (!supabase) throw new Error("Supabase is not configured");
-  const { data, error } = await supabase
-    .from("school_people")
-    .upsert(person)
-    .select()
-    .single();
-  if (error) throw error;
-  void recordAuditLog("SAVED_PERSON", { category: person.category, name: person.name });
-  return data as PersonRecord;
+  const { person: saved } = await adminFetch<{ person: PersonRecord }>(
+    "/api/admin/people/save",
+    { body: person }
+  );
+  return saved;
 }
 
 export async function deletePerson(id: string): Promise<void> {
-  if (!supabase) throw new Error("Supabase is not configured");
-  const { error } = await supabase
-    .from("school_people")
-    .update({ deleted_at: new Date().toISOString() })
-    .eq("id", id);
-  if (error && (error.code === "42703" || error.message.includes("deleted_at"))) {
-    throw new Error("Soft delete requires adding the deleted_at column in Supabase first.");
-  }
-  if (error) throw error;
-  void recordAuditLog("SOFT_DELETED_PERSON", { id });
+  await adminFetch("/api/admin/people/delete", { body: { id } });
 }

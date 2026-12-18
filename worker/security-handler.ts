@@ -2,7 +2,22 @@ export interface SecurityEnv {
   SUPABASE_URL?: string;
   SUPABASE_ANON_KEY?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
+  TURNSTILE_SECRET_KEY?: string;
 }
+
+const WEB_CSP_BASE = [
+  "default-src 'self'",
+  "script-src 'self' https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline' https://api.fontshare.com https://cdn.fontshare.com https://fonts.googleapis.com",
+  "font-src 'self' data: https://api.fontshare.com https://cdn.fontshare.com https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https://yixnayqptywjslypfygy.supabase.co https://res.cloudinary.com https://mmbs.com.ng",
+  "connect-src 'self' https://yixnayqptywjslypfygy.supabase.co wss://yixnayqptywjslypfygy.supabase.co https://challenges.cloudflare.com https://api.fontshare.com",
+  "frame-src 'self' https://www.google.com https://challenges.cloudflare.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+];
 
 const MAX_FAILED_ATTEMPTS = 4;
 const LOCKOUT_MINUTES = 15;
@@ -62,9 +77,16 @@ export function applySecurityHeaders(
   headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
 
   const url = new URL(request.url);
-  if (url.protocol === "https:") {
+  const isHttps = url.protocol === "https:";
+  if (isHttps) {
     headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   }
+  headers.set(
+    "Content-Security-Policy",
+    isApi
+      ? "default-src 'none'; frame-ancestors 'none'"
+      : [...WEB_CSP_BASE, ...(isHttps ? ["upgrade-insecure-requests"] : [])].join("; ")
+  );
   if (isApi || url.pathname.startsWith("/admin")) {
     headers.set("Cache-Control", "no-store, max-age=0");
   }
@@ -118,17 +140,31 @@ export function checkRateLimit(
   return { ok: true, retryAfterSec: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)) };
 }
 
-export function extractJwtIatMs(token: string): number | null {
+export function extractJwtClaims(token: string): { iat?: number; aal?: string } | null {
   try {
     const parts = token.split(".");
     if (parts.length !== 3) return null;
     const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
     const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
-    const payload = JSON.parse(atob(padded)) as { iat?: number };
-    return typeof payload.iat === "number" ? payload.iat * 1000 : null;
+    return JSON.parse(atob(padded)) as { iat?: number; aal?: string };
   } catch {
     return null;
   }
+}
+
+export function extractJwtIatMs(token: string): number | null {
+  const payload = extractJwtClaims(token);
+  return payload && typeof payload.iat === "number" ? payload.iat * 1000 : null;
+}
+
+export function validateStrongPassword(password: string): string | null {
+  if (password.length < 8) {
+    return "Password must be at least 8 characters long.";
+  }
+  if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/\d/.test(password)) {
+    return "Password must include uppercase, lowercase, and at least one number.";
+  }
+  return null;
 }
 
 export async function isTokenRevokedOnServer(
@@ -465,4 +501,85 @@ export async function handleAuthApiRequest(
   }
 
   return json({ error: "Unknown auth route" }, 404);
+}
+
+export async function handleContactSubmitRequest(
+  request: Request,
+  rawEnv: SecurityEnv
+): Promise<Response> {
+  if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  if (!rawEnv.SUPABASE_URL || !rawEnv.SUPABASE_SERVICE_ROLE_KEY) {
+    return json({ error: "Server mail storage configuration missing" }, 500);
+  }
+
+  const ip = getClientIp(request);
+  const burst = checkRateLimit(`contact:${ip}`, 5, 10 * 60_000);
+  if (!burst.ok) {
+    return json(
+      { error: "Too many submissions sent recently. Please try again in a few minutes." },
+      429,
+      { "Retry-After": String(burst.retryAfterSec) }
+    );
+  }
+
+  const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+  // Honeypot trap for bots
+  if (String(body.companyWebsite || "").trim().length > 0) {
+    return json({ success: true }, 200);
+  }
+
+  const sender_name = String(body.sender_name || "").trim().slice(0, 120);
+  const email = String(body.email || "").trim().toLowerCase().slice(0, 160);
+  const phone = String(body.phone || "").trim().slice(0, 40);
+  const subject = String(body.subject || "").trim().slice(0, 140);
+  const message = String(body.message || "").trim().slice(0, 5000);
+
+  if (sender_name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return json({ error: "Please provide a valid name and email address." }, 400);
+  }
+  if (subject.length < 2 || message.length < 5) {
+    return json({ error: "Subject and message are required." }, 400);
+  }
+
+  if (rawEnv.TURNSTILE_SECRET_KEY) {
+    const token = String(body.turnstileToken || "").trim();
+    if (!token) {
+      return json({ error: "Please complete the human verification challenge." }, 400);
+    }
+    const verifyRes = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        secret: rawEnv.TURNSTILE_SECRET_KEY,
+        response: token,
+        remoteip: ip,
+      }),
+    });
+    const verifyData = (await verifyRes.json().catch(() => ({}))) as { success?: boolean };
+    if (!verifyData.success) {
+      return json({ error: "Verification check failed. Please retry." }, 400);
+    }
+  }
+
+  const insertRes = await fetch(`${rawEnv.SUPABASE_URL}/rest/v1/contact_messages`, {
+    method: "POST",
+    headers: {
+      apikey: rawEnv.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${rawEnv.SUPABASE_SERVICE_ROLE_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      sender_name,
+      email,
+      phone,
+      subject,
+      message,
+      status: "unread",
+    }),
+  });
+
+  if (!insertRes.ok) {
+    return json({ error: "Unable to record your message right now." }, 500);
+  }
+  return json({ success: true }, 200);
 }

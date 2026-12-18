@@ -1,3 +1,4 @@
+import { handleAdminApiRequest } from "./admin-handler";
 import {
   handleHealthApiRequest,
   runHealthAndSyncChecks,
@@ -8,6 +9,7 @@ import {
   checkRateLimit,
   getClientIp,
   handleAuthApiRequest,
+  handleContactSubmitRequest,
   handleCorsPreflight,
   isOriginAllowed,
   type SecurityEnv,
@@ -41,6 +43,7 @@ export async function handleWorkerHttpRequest(
     }
 
     if (
+      url.pathname.startsWith("/api/admin/") ||
       url.pathname.startsWith("/api/staff/") ||
       url.pathname.startsWith("/api/storage/") ||
       url.pathname.startsWith("/api/developer/")
@@ -66,6 +69,10 @@ export async function handleWorkerHttpRequest(
   let response: Response;
   if (url.pathname.startsWith("/api/auth/")) {
     response = await handleAuthApiRequest(request, env);
+  } else if (url.pathname === "/api/contact") {
+    response = await handleContactSubmitRequest(request, env);
+  } else if (url.pathname.startsWith("/api/admin/")) {
+    response = await handleAdminApiRequest(request, env);
   } else if (url.pathname.startsWith("/api/staff/")) {
     response = await handleStaffApiRequest(request, env);
   } else if (url.pathname.startsWith("/api/storage/")) {

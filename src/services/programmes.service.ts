@@ -1,5 +1,5 @@
+import { adminFetch } from "@/lib/adminApi";
 import { supabase } from "@/lib/supabase";
-import { recordAuditLog } from "./audit.service";
 import { uploadPublicImageAtPath } from "./images.service";
 
 const BUCKET = "site-images";
@@ -71,27 +71,14 @@ export async function uploadProgrammeImage(
 export async function upsertProgramme(
   programme: Omit<ProgrammeRecord, "id"> & { id?: string }
 ): Promise<ProgrammeRecord> {
-  if (!supabase) throw new Error("Supabase is not configured");
   const { image_url: _omit, ...dbPayload } = programme;
-  const { data, error } = await supabase
-    .from("programmes")
-    .upsert(dbPayload)
-    .select()
-    .single();
-  if (error) throw error;
-  void recordAuditLog("SAVED_PROGRAMME", { title: programme.title });
-  return data as ProgrammeRecord;
+  const { programme: saved } = await adminFetch<{ programme: ProgrammeRecord }>(
+    "/api/admin/programmes/save",
+    { body: dbPayload }
+  );
+  return saved;
 }
 
 export async function deleteProgramme(id: string): Promise<void> {
-  if (!supabase) throw new Error("Supabase is not configured");
-  const { error } = await supabase
-    .from("programmes")
-    .update({ deleted_at: new Date().toISOString() })
-    .eq("id", id);
-  if (error && (error.code === "42703" || error.message.includes("deleted_at"))) {
-    throw new Error("Soft delete requires adding the deleted_at column in Supabase first.");
-  }
-  if (error) throw error;
-  void recordAuditLog("SOFT_DELETED_PROGRAMME", { id });
+  await adminFetch("/api/admin/programmes/delete", { body: { id } });
 }

@@ -7,17 +7,25 @@ import { FAQSection } from "@/components/home/FAQSection";
 import { NewsSection } from "@/components/home/NewsSection";
 import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { Phone, Mail, Clock, MapPin, Facebook, Twitter, Instagram, ExternalLink, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
-import { useState } from "react";
-import { supabase } from "@/lib/supabase";
-import emailjs from "@emailjs/browser";
+import { useEffect, useRef, useState } from "react";
 
-// ─── EmailJS config ───────────────────────────────────────────────────────────
-// Replace these with your real EmailJS credentials from https://emailjs.com
-// Store them in a .env file as VITE_EMAILJS_SERVICE_ID, etc.
-const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID || "YOUR_SERVICE_ID";
-const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || "YOUR_TEMPLATE_ID";
-const EMAILJS_PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || "YOUR_PUBLIC_KEY";
-// ─────────────────────────────────────────────────────────────────────────────
+const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || "";
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        container: HTMLElement,
+        options: {
+          sitekey: string;
+          callback: (token: string) => void;
+          "expired-callback"?: () => void;
+        }
+      ) => string;
+      reset: (widgetId?: string) => void;
+    };
+  }
+}
 
 type FormState = {
   firstName: string;
@@ -26,6 +34,7 @@ type FormState = {
   phone: string;
   subject: string;
   message: string;
+  companyWebsite: string;
 };
 
 type Status = "idle" | "sending" | "success" | "error";
@@ -34,6 +43,10 @@ const Contact = () => {
   const [socialClicked, setSocialClicked] = useState<string | null>(null);
   const [directionClicked, setDirectionClicked] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
+  const [errorMsg, setErrorMsg] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const turnstileRef = useRef<HTMLDivElement | null>(null);
+  const widgetIdRef = useRef<string | undefined>(undefined);
 
   const [form, setForm] = useState<FormState>({
     firstName: "",
@@ -42,7 +55,38 @@ const Contact = () => {
     phone: "",
     subject: "",
     message: "",
+    companyWebsite: "",
   });
+
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY || !turnstileRef.current) return;
+    const renderWidget = () => {
+      if (!window.turnstile || !turnstileRef.current || widgetIdRef.current) return;
+      widgetIdRef.current = window.turnstile.render(turnstileRef.current, {
+        sitekey: TURNSTILE_SITE_KEY,
+        callback: (token) => setTurnstileToken(token),
+        "expired-callback": () => setTurnstileToken(""),
+      });
+    };
+
+    if (window.turnstile) {
+      renderWidget();
+      return;
+    }
+
+    const scriptId = "cf-turnstile-script";
+    let script = document.getElementById(scriptId) as HTMLScriptElement | null;
+    if (!script) {
+      script = document.createElement("script");
+      script.id = scriptId;
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.defer = true;
+      document.head.appendChild(script);
+    }
+    script.addEventListener("load", renderWidget);
+    return () => script?.removeEventListener("load", renderWidget);
+  }, []);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -53,21 +97,43 @@ const Contact = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus("sending");
+    setErrorMsg("");
 
     try {
-      if (supabase) {
-        const { error } = await supabase.from("contact_messages").insert({
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
           sender_name: `${form.firstName} ${form.lastName}`.trim(),
           email: form.email,
           phone: form.phone,
           subject: form.subject,
           message: form.message,
-          status: "unread",
-        });
-        if (error) throw error;
+          companyWebsite: form.companyWebsite,
+          turnstileToken,
+        }),
+      });
+      const payload = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setErrorMsg(payload.error || "Something went wrong.");
+        setStatus("error");
+        return;
       }
+
       setStatus("success");
-      setForm({ firstName: "", lastName: "", email: "", phone: "", subject: "", message: "" });
+      setTurnstileToken("");
+      if (widgetIdRef.current && window.turnstile) {
+        window.turnstile.reset(widgetIdRef.current);
+      }
+      setForm({
+        firstName: "",
+        lastName: "",
+        email: "",
+        phone: "",
+        subject: "",
+        message: "",
+        companyWebsite: "",
+      });
     } catch {
       setStatus("error");
     }
@@ -171,6 +237,20 @@ const Contact = () => {
                   />
                 </div>
 
+                {/* Honeypot anti-bot field */}
+                <input
+                  type="text"
+                  name="companyWebsite"
+                  value={form.companyWebsite}
+                  onChange={handleChange}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  className="sr-only"
+                  aria-hidden="true"
+                />
+
+                {TURNSTILE_SITE_KEY && <div ref={turnstileRef} />}
+
                 {/* Status feedback */}
                 {status === "success" && (
                   <div className="flex items-center gap-3 p-4 rounded-lg bg-green-50 border border-green-200 text-green-800">
@@ -184,11 +264,15 @@ const Contact = () => {
                   <div className="flex items-center gap-3 p-4 rounded-lg bg-red-50 border border-red-200 text-red-800">
                     <AlertCircle className="h-5 w-5 shrink-0" />
                     <p className="text-sm font-medium">
-                      Something went wrong. Please try again or email us directly at{" "}
-                      <a href="mailto:info@mmbs.com.ng" className="underline">
-                        info@mmbs.com.ng
-                      </a>
-                      .
+                      {errorMsg || "Something went wrong. Please try again or email us directly at "}
+                      {!errorMsg && (
+                        <>
+                          <a href="mailto:info@mmbs.com.ng" className="underline">
+                            info@mmbs.com.ng
+                          </a>
+                          .
+                        </>
+                      )}
                     </p>
                   </div>
                 )}

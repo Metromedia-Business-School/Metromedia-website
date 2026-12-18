@@ -2,8 +2,12 @@
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import { handleAdminApiRequest } from "./worker/admin-handler";
 import { handleHealthApiRequest } from "./worker/health-handler";
-import { handleAuthApiRequest } from "./worker/security-handler";
+import {
+  handleAuthApiRequest,
+  handleContactSubmitRequest,
+} from "./worker/security-handler";
 import {
   handleStaffApiRequest,
   handleStorageApiRequest,
@@ -17,6 +21,8 @@ function localStaffApiPlugin(env: Record<string, string>): Plugin {
         if (
           !req.url ||
           (!req.url.startsWith("/api/auth/") &&
+            req.url !== "/api/contact" &&
+            !req.url.startsWith("/api/admin/") &&
             !req.url.startsWith("/api/staff/") &&
             !req.url.startsWith("/api/storage/") &&
             req.url !== "/api/cron/heartbeat" &&
@@ -47,15 +53,20 @@ function localStaffApiPlugin(env: Record<string, string>): Plugin {
             SUPABASE_ANON_KEY: env.VITE_SUPABASE_ANON_KEY,
             SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY,
             CRON_SECRET: env.CRON_SECRET,
+            TURNSTILE_SECRET_KEY: env.TURNSTILE_SECRET_KEY,
           };
           const webRes = req.url.startsWith("/api/auth/")
             ? await handleAuthApiRequest(webReq, apiEnv)
-            : req.url.startsWith("/api/storage/")
-              ? await handleStorageApiRequest(webReq, apiEnv)
-              : req.url === "/api/cron/heartbeat" ||
-                  req.url === "/api/developer/health-check"
-                ? await handleHealthApiRequest(webReq, apiEnv)
-                : await handleStaffApiRequest(webReq, apiEnv);
+            : req.url === "/api/contact"
+              ? await handleContactSubmitRequest(webReq, apiEnv)
+              : req.url.startsWith("/api/admin/")
+                ? await handleAdminApiRequest(webReq, apiEnv)
+                : req.url.startsWith("/api/storage/")
+                  ? await handleStorageApiRequest(webReq, apiEnv)
+                  : req.url === "/api/cron/heartbeat" ||
+                      req.url === "/api/developer/health-check"
+                    ? await handleHealthApiRequest(webReq, apiEnv)
+                    : await handleStaffApiRequest(webReq, apiEnv);
           res.statusCode = webRes.status;
           webRes.headers.forEach((value, key) => res.setHeader(key, value));
           res.end(await webRes.text());

@@ -1,5 +1,5 @@
+import { adminFetch } from "@/lib/adminApi";
 import { supabase } from "@/lib/supabase";
-import { recordAuditLog } from "./audit.service";
 
 export interface BannerSettings {
   id: string;
@@ -33,13 +33,9 @@ export async function getBannerSettings(): Promise<BannerSettings> {
 export async function saveBannerSettings(
   settings: Omit<BannerSettings, "id">
 ): Promise<BannerSettings> {
-  if (!supabase) throw new Error("Supabase is not configured");
-  const { data, error } = await supabase
-    .from("site_banner")
-    .upsert({ id: "main", ...settings })
-    .select()
-    .single();
-  if (error) throw error;
-  void recordAuditLog("UPDATED_BANNER_SETTINGS", { enabled: settings.enabled, text: settings.text });
-  return data as BannerSettings;
+  const { settings: saved } = await adminFetch<{ settings: BannerSettings }>(
+    "/api/admin/banner/save",
+    { body: settings }
+  );
+  return saved;
 }

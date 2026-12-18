@@ -58,25 +58,63 @@ interface DashboardSnapshot {
   bannerText: string;
 }
 
+type ActivityRange = "this_month" | "3m" | "6m" | "12m";
+type TrafficRange = 7 | 14 | 30;
+
 const EMPTY_ANALYTICS: WebsiteAnalyticsSummary = {
   tableReady: true,
   totalViews: 0,
   viewsToday: 0,
   viewsLast7Days: 0,
+  viewsInRange: 0,
   uniqueVisitors: 0,
   dailyTraffic: [],
   topPages: [],
 };
 
-function buildMonthlyActivity(news: NewsArticleRecord[], messages: ContactMessageRecord[]) {
+function buildContentActivity(
+  news: NewsArticleRecord[],
+  messages: ContactMessageRecord[],
+  range: ActivityRange
+) {
   const now = new Date();
-  const buckets: { key: string; month: string; published: number; inquiries: number }[] = [];
+  const buckets: { key: string; label: string; published: number; inquiries: number }[] = [];
 
-  for (let i = 5; i >= 0; i -= 1) {
+  if (range === "this_month") {
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const totalWeeks = Math.ceil(daysInMonth / 7);
+    for (let w = 1; w <= totalWeeks; w += 1) {
+      buckets.push({ key: `w${w}`, label: `Week ${w}`, published: 0, inquiries: 0 });
+    }
+    for (const item of news) {
+      if (!item.published_at) continue;
+      const d = new Date(item.published_at);
+      if (d.getFullYear() === year && d.getMonth() === month) {
+        const w = Math.min(totalWeeks, Math.floor((d.getDate() - 1) / 7) + 1);
+        const b = buckets[w - 1];
+        if (b) b.published += 1;
+      }
+    }
+    for (const msg of messages) {
+      if (!msg.created_at) continue;
+      const d = new Date(msg.created_at);
+      if (d.getFullYear() === year && d.getMonth() === month) {
+        const w = Math.min(totalWeeks, Math.floor((d.getDate() - 1) / 7) + 1);
+        const b = buckets[w - 1];
+        if (b) b.inquiries += 1;
+      }
+    }
+    return buckets;
+  }
+
+  const count = range === "3m" ? 3 : range === "12m" ? 12 : 6;
+  for (let i = count - 1; i >= 0; i -= 1) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    const month = d.toLocaleDateString("en-US", { month: "short" });
-    buckets.push({ key, month, published: 0, inquiries: 0 });
+    const label = d.toLocaleDateString("en-US", { month: "short" });
+    buckets.push({ key, label, published: 0, inquiries: 0 });
   }
 
   for (const item of news) {
@@ -102,9 +140,13 @@ export function AdminDashboard() {
   const [tab, setTab] = useState<AdminTab>("overview");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
+  const [authChecking, setAuthChecking] = useState(Boolean(isSupabaseConfigured));
+  const [mfaRequired, setMfaRequired] = useState(false);
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<CurrentUserContext | null>(null);
   const [analytics, setAnalytics] = useState<WebsiteAnalyticsSummary>(EMPTY_ANALYTICS);
+  const [trafficDays, setTrafficDays] = useState<TrafficRange>(14);
+  const [activityRange, setActivityRange] = useState<ActivityRange>("6m");
   const [copiedSql, setCopiedSql] = useState(false);
   const [snapshot, setSnapshot] = useState<DashboardSnapshot>({
     news: [],
@@ -118,13 +160,62 @@ export function AdminDashboard() {
     bannerText: "",
   });
 
+  const resolveSession = useCallback(async () => {
+    if (!supabase || !isSupabaseConfigured) {
+      setAuthChecking(false);
+      return;
+    }
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session) {
+        setAuthenticated(false);
+        setMfaRequired(false);
+        setCurrentUser(null);
+        return;
+      }
+
+      const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aalData?.nextLevel === "aal2" && aalData.currentLevel !== "aal2") {
+        setAuthenticated(false);
+        setMfaRequired(true);
+        setCurrentUser(null);
+        return;
+      }
+
+      const ctx = await getCurrentUserContext();
+      if (!ctx) {
+        setAuthenticated(false);
+        setMfaRequired(false);
+        setCurrentUser(null);
+        return;
+      }
+      setCurrentUser(ctx);
+      setMfaRequired(false);
+      setAuthenticated(true);
+    } finally {
+      setAuthChecking(false);
+    }
+  }, []);
+
   const refreshUser = useCallback(async () => {
     if (!authenticated || !isSupabaseConfigured) return;
-    setCurrentUser(await getCurrentUserContext());
+    const ctx = await getCurrentUserContext();
+    if (ctx) setCurrentUser(ctx);
   }, [authenticated]);
 
+  const userRole = currentUser?.role;
+  const userEmail = currentUser?.email;
+
+  const allowedTabs = useMemo(() => {
+    if (!currentUser) return [];
+    return getAllowedTabs(userRole, userEmail);
+  }, [currentUser, userRole, userEmail]);
+
   const loadSnapshot = useCallback(async () => {
-    if (!authenticated || !isSupabaseConfigured) return;
+    if (!authenticated || !currentUser || !isSupabaseConfigured) return;
+    const tabs = getAllowedTabs(currentUser.role, currentUser.email);
     try {
       const [
         news,
@@ -143,9 +234,9 @@ export function AdminDashboard() {
         listPeople("faculty"),
         listProgrammes(),
         listFaqs().catch(() => []),
-        listContactMessages(),
+        tabs.includes("messages") ? listContactMessages().catch(() => []) : Promise.resolve([]),
         getBannerSettings(),
-        fetchAnalyticsSummary(14),
+        fetchAnalyticsSummary(trafficDays),
       ]);
       setSnapshot({
         news,
@@ -162,25 +253,30 @@ export function AdminDashboard() {
     } catch {
       // Keep previous snapshot when transient error occurs
     }
-  }, [authenticated]);
+  }, [authenticated, currentUser, trafficDays]);
 
+  // Initial load once when signed-in user is verified (does NOT re-run on tab switches)
   useEffect(() => {
+    if (!authenticated || !currentUser) return;
     loadSnapshot();
-    refreshUser();
-  }, [loadSnapshot, refreshUser, tab]);
+  }, [authenticated, currentUser?.id, trafficDays, loadSnapshot]);
 
   useEffect(() => {
+    resolveSession();
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => {
-      setAuthenticated(Boolean(data.session));
-    });
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setAuthenticated(Boolean(session));
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") {
+        setAuthenticated(false);
+        setMfaRequired(false);
+        setCurrentUser(null);
+      } else if (event === "SIGNED_IN" || event === "MFA_CHALLENGE_VERIFIED") {
+        resolveSession();
+      }
     });
     return () => subscription.unsubscribe();
-  }, []);
+  }, [resolveSession]);
 
   const unreadMessages = useMemo(
     () => snapshot.messages.filter((m) => m.status === "unread").length,
@@ -203,15 +299,15 @@ export function AdminDashboard() {
     [snapshot.news]
   );
 
-  const monthlyActivity = useMemo(
-    () => buildMonthlyActivity(snapshot.news, snapshot.messages),
-    [snapshot.news, snapshot.messages]
+  const activitySeries = useMemo(
+    () => buildContentActivity(snapshot.news, snapshot.messages, activityRange),
+    [snapshot.news, snapshot.messages, activityRange]
   );
 
-  const thisMonthActivity = useMemo(() => {
-    const current = monthlyActivity[monthlyActivity.length - 1];
-    return current ? current.published + current.inquiries : 0;
-  }, [monthlyActivity]);
+  const selectedActivityTotal = useMemo(
+    () => activitySeries.reduce((sum, b) => sum + b.published + b.inquiries, 0),
+    [activitySeries]
+  );
 
   const mixRows = [
     { label: "Faculty", count: snapshot.facultyCount, color: "bg-secondary" },
@@ -223,13 +319,8 @@ export function AdminDashboard() {
   ];
   const maxMix = Math.max(1, ...mixRows.map((r) => r.count));
 
-  const allowedTabs = useMemo(
-    () => getAllowedTabs(currentUser?.role, currentUser?.email),
-    [currentUser?.role, currentUser?.email]
-  );
-
   useEffect(() => {
-    if (!allowedTabs.includes(tab)) {
+    if (allowedTabs.length > 0 && !allowedTabs.includes(tab)) {
       setTab("overview");
     }
   }, [allowedTabs, tab]);
@@ -280,8 +371,38 @@ export function AdminDashboard() {
     };
   }, [authenticated, handleSignOut]);
 
+  if (authChecking) {
+    return (
+      <div className="flex h-dvh items-center justify-center bg-background">
+        <div className="text-center space-y-2">
+          <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+          <p className="text-xs text-muted-foreground">Verifying session &amp; permissions...</p>
+        </div>
+      </div>
+    );
+  }
+
   if (!authenticated) {
-    return <AdminLogin onDevBypass={() => setAuthenticated(true)} />;
+    return (
+      <AdminLogin
+        mfaRequired={mfaRequired}
+        onMfaVerified={resolveSession}
+        onDevBypass={() => {
+          setCurrentUser({
+            id: "dev-preview",
+            email: "preview@mmbs.com.ng",
+            fullName: "Local Preview",
+            role: "admin",
+            mustChangePassword: false,
+            isAdmin: true,
+            isDeveloper: false,
+            canManageTeam: true,
+            canViewAudit: false,
+          });
+          setAuthenticated(true);
+        }}
+      />
+    );
   }
 
   const handleCopySql = async () => {
@@ -456,15 +577,22 @@ export function AdminDashboard() {
                   <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h2 className="text-base font-semibold text-foreground">
-                        Website Traffic (Last 14 Days)
+                        Website Traffic
                       </h2>
                       <p className="text-xs text-muted-foreground">
-                        Daily public page views vs unique visitor sessions
+                        Daily public page views vs unique sessions ({(analytics.viewsInRange ?? analytics.viewsLast7Days).toLocaleString()} views)
                       </p>
                     </div>
-                    <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-foreground tabular-nums">
-                      7d: {analytics.viewsLast7Days.toLocaleString()} views
-                    </span>
+                    <select
+                      aria-label="Website traffic period"
+                      value={trafficDays}
+                      onChange={(e) => setTrafficDays(Number(e.target.value) as TrafficRange)}
+                      className="rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                    >
+                      <option value={7}>Last 7 days ({analytics.viewsLast7Days.toLocaleString()})</option>
+                      <option value={14}>Last 14 days</option>
+                      <option value={30}>Last 30 days</option>
+                    </select>
                   </div>
 
                   <div className="h-64 w-full">
@@ -558,20 +686,28 @@ export function AdminDashboard() {
                           Content Activity
                         </h2>
                         <p className="text-xs text-muted-foreground">
-                          Monthly published articles vs incoming contact inquiries
+                          Published articles vs contact inquiries ({selectedActivityTotal} events)
                         </p>
                       </div>
                     </div>
-                    <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-foreground tabular-nums">
-                      This month: {thisMonthActivity} events
-                    </span>
+                    <select
+                      aria-label="Content activity timeframe"
+                      value={activityRange}
+                      onChange={(e) => setActivityRange(e.target.value as ActivityRange)}
+                      className="rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                    >
+                      <option value="this_month">This month</option>
+                      <option value="3m">Last 3 months</option>
+                      <option value="6m">Last 6 months</option>
+                      <option value="12m">Last 12 months</option>
+                    </select>
                   </div>
 
                   <div className="h-56 w-full">
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={monthlyActivity} barGap={6}>
+                      <BarChart data={activitySeries} barGap={6}>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eee" />
-                        <XAxis dataKey="month" fontSize={12} tickLine={false} axisLine={false} />
+                        <XAxis dataKey="label" fontSize={12} tickLine={false} axisLine={false} />
                         <YAxis
                           fontSize={12}
                           tickLine={false}

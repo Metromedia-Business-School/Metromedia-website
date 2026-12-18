@@ -1,9 +1,19 @@
-import { isTokenRevokedOnServer } from "./security-handler";
+import {
+  extractJwtClaims,
+  isTokenRevokedOnServer,
+  validateStrongPassword,
+} from "./security-handler";
 
 export interface StaffEnv {
   SUPABASE_URL?: string;
   SUPABASE_SERVICE_ROLE_KEY?: string;
 }
+
+export type ServerStaffRole =
+  | "developer"
+  | "admin"
+  | "programme_director"
+  | "content_editor";
 
 const DEVELOPER_EMAIL = "dipedeji@gmail.com";
 const MANAGER_ROLES = new Set([
@@ -19,14 +29,37 @@ const ASSIGNABLE_ROLES = new Set([
   "content_editor",
 ]);
 
-function json(data: unknown, status = 200): Response {
+export function normalizeServerRole(rawRole?: string, email?: string): ServerStaffRole {
+  const cleanEmail = (email || "").trim().toLowerCase();
+  const cleanRole = (rawRole || "").trim().toLowerCase();
+
+  if (cleanEmail === DEVELOPER_EMAIL || cleanRole === "developer") {
+    return "developer";
+  }
+  if (
+    cleanRole === "admin" ||
+    cleanRole === "super_admin" ||
+    cleanRole === "superadmin" ||
+    cleanRole === "owner"
+  ) {
+    return "admin";
+  }
+  if (cleanRole === "programme_director") {
+    return "programme_director";
+  }
+  return "content_editor";
+}
+
+export function jsonResponse(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
     headers: { "Content-Type": "application/json" },
   });
 }
 
-async function sbRest(
+const json = jsonResponse;
+
+export async function sbRest(
   env: Required<StaffEnv>,
   path: string,
   init: RequestInit = {}
@@ -40,15 +73,16 @@ async function sbRest(
   return fetch(`${env.SUPABASE_URL}${path}`, { ...init, headers });
 }
 
-async function verifyAuthenticatedUser(
+export async function verifyAuthenticatedUser(
   request: Request,
   env: Required<StaffEnv>
 ): Promise<
   | {
       ok: true;
       user: { id: string; email: string };
-      role: string;
+      role: ServerStaffRole;
       fullName: string;
+      mustChangePassword: boolean;
       isDeveloper: boolean;
       isManager: boolean;
     }
@@ -71,6 +105,7 @@ async function verifyAuthenticatedUser(
     id: string;
     email?: string;
     user_metadata?: Record<string, unknown>;
+    factors?: Array<{ status?: string }>;
   };
   if (await isTokenRevokedOnServer(env, user.id, token)) {
     return {
@@ -78,12 +113,27 @@ async function verifyAuthenticatedUser(
       response: json({ error: "Session has been signed out. Please log in again." }, 401),
     };
   }
+  const hasVerifiedMfa =
+    Array.isArray(user.factors) && user.factors.some((f) => f.status === "verified");
+  if (hasVerifiedMfa) {
+    const claims = extractJwtClaims(token);
+    if (claims?.aal !== "aal2") {
+      return {
+        ok: false,
+        response: json(
+          { error: "Two-factor authentication code required.", code: "MFA_REQUIRED" },
+          401
+        ),
+      };
+    }
+  }
   const email = (user.email || "").toLowerCase();
   const isDeveloper = email === DEVELOPER_EMAIL;
+  const metaMustChange = Boolean(user.user_metadata?.must_change_password);
 
   const profileRes = await sbRest(
     env,
-    `/rest/v1/staff_accounts?id=eq.${encodeURIComponent(user.id)}&select=id,full_name,email,role,status`
+    `/rest/v1/staff_accounts?id=eq.${encodeURIComponent(user.id)}&select=id,full_name,email,role,status,must_change_password`
   );
 
   if (profileRes.ok) {
@@ -92,20 +142,22 @@ async function verifyAuthenticatedUser(
       full_name: string;
       role: string;
       status: string;
+      must_change_password?: boolean;
     }>;
     if (rows.length > 0) {
       const profile = rows[0];
       if (profile.status !== "active") {
         return { ok: false, response: json({ error: "Account is deactivated" }, 403) };
       }
-      const role = isDeveloper ? "developer" : profile.role;
+      const role = normalizeServerRole(profile.role, email);
       return {
         ok: true,
         user: { id: user.id, email },
         role,
-        fullName: profile.full_name || email,
-        isDeveloper: isDeveloper || role.toLowerCase() === "developer",
-        isManager: isDeveloper || MANAGER_ROLES.has(role.toLowerCase()),
+        fullName: profile.full_name || (role === "developer" ? "Developer" : email),
+        mustChangePassword: Boolean(profile.must_change_password ?? metaMustChange),
+        isDeveloper: role === "developer",
+        isManager: role === "developer" || MANAGER_ROLES.has(role),
       };
     }
   } else {
@@ -125,14 +177,15 @@ async function verifyAuthenticatedUser(
   }
 
   const metaRole = String(user.user_metadata?.role || "").toLowerCase();
-  const assignedRole = isDeveloper ? "developer" : metaRole || "content_editor";
+  const assignedRole = normalizeServerRole(metaRole, email);
   return {
     ok: true,
     user: { id: user.id, email },
     role: assignedRole,
     fullName: String(user.user_metadata?.full_name || (isDeveloper ? "Developer" : email)),
-    isDeveloper,
-    isManager: isDeveloper || MANAGER_ROLES.has(assignedRole),
+    mustChangePassword: metaMustChange,
+    isDeveloper: assignedRole === "developer",
+    isManager: assignedRole === "developer" || MANAGER_ROLES.has(assignedRole),
   };
 }
 
@@ -191,6 +244,15 @@ export async function handleStorageApiRequest(
       ? customPath.replace(/^\/+/, "")
       : `${prefix}/${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
 
+    const folder = objectPath.split("/")[0]?.toLowerCase() || "";
+    const canManageDirectory = auth.isManager || auth.role === "programme_director";
+    if ((folder === "people" || folder === "programmes") && !canManageDirectory) {
+      return json({ error: "Your role cannot upload photos to this folder." }, 403);
+    }
+    if (folder !== "news" && folder !== "people" && folder !== "programmes" && !auth.isManager) {
+      return json({ error: "Admin permission required for this storage folder." }, 403);
+    }
+
     const bytes = new Uint8Array(await file.arrayBuffer());
     const uploadRes = await fetch(
       `${env.SUPABASE_URL}/storage/v1/object/site-images/${objectPath}`,
@@ -227,6 +289,12 @@ export async function handleStorageApiRequest(
     const objectPath = decodeURIComponent(imageUrl.slice(prefixUrl.length));
     if (!objectPath || objectPath === PLACEHOLDER_FILENAME) {
       return json({ skipped: true, reason: "protected" });
+    }
+
+    const folder = objectPath.split("/")[0]?.toLowerCase() || "";
+    const canManageDirectory = auth.isManager || auth.role === "programme_director";
+    if (!canManageDirectory && folder !== "news") {
+      return json({ error: "Permission denied for deleting this asset." }, 403);
     }
 
     // Do not remove shared images still referenced by other active profiles
@@ -286,7 +354,7 @@ function isProtectedDeveloperTarget(target: { email?: string; role?: string } | 
   );
 }
 
-async function writeAudit(
+export async function writeAudit(
   env: Required<StaffEnv>,
   actor: { id: string; email: string; fullName: string },
   action: string,
@@ -319,8 +387,69 @@ export async function handleStaffApiRequest(
   const url = new URL(request.url);
   const path = url.pathname;
 
+  if (path === "/api/staff/me") {
+    if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
+    const me = await verifyAuthenticatedUser(request, env);
+    if (!me.ok) return me.response;
+    return json({
+      user: {
+        id: me.user.id,
+        email: me.user.email,
+        fullName: me.fullName,
+        role: me.role,
+        mustChangePassword: me.mustChangePassword,
+        isAdmin: me.role === "admin" || me.role === "developer",
+        isDeveloper: me.isDeveloper,
+        canManageTeam: me.isManager,
+        canViewAudit: me.isDeveloper,
+      },
+    });
+  }
+
+  if (path === "/api/staff/list") {
+    if (request.method !== "GET") return json({ error: "Method not allowed" }, 405);
+    const caller = await verifyCaller(request, env);
+    if (!caller.ok) return caller.response;
+    const listRes = await sbRest(
+      env,
+      "/rest/v1/staff_accounts?select=id,full_name,email,role,status,must_change_password,created_at&order=created_at.desc"
+    );
+    if (!listRes.ok) {
+      const errText = await listRes.text();
+      if (errText.includes("PGRST205") || errText.includes("staff_accounts")) {
+        return json({ tableReady: false, users: [] });
+      }
+      return json({ error: "Failed to load team directory" }, 500);
+    }
+    const rows = (await listRes.json()) as Array<{ email?: string; role?: string }>;
+    const users = caller.isDeveloper
+      ? rows
+      : rows.filter(
+          (u) =>
+            (u.email || "").toLowerCase() !== DEVELOPER_EMAIL &&
+            (u.role || "").toLowerCase() !== "developer"
+        );
+    return json({ tableReady: true, users });
+  }
+
   if (request.method !== "POST") {
     return json({ error: "Method not allowed" }, 405);
+  }
+
+  if (path === "/api/staff/clear-temp-password") {
+    const me = await verifyAuthenticatedUser(request, env);
+    if (!me.ok) return me.response;
+    await sbRest(env, `/rest/v1/staff_accounts?id=eq.${encodeURIComponent(me.user.id)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ must_change_password: false }),
+    });
+    await writeAudit(
+      env,
+      { id: me.user.id, email: me.user.email, fullName: me.fullName },
+      "CHANGED_OWN_PASSWORD",
+      {}
+    );
+    return json({ success: true });
   }
 
   const auth = await verifyCaller(request, env);
@@ -341,11 +470,12 @@ export async function handleStaffApiRequest(
     if (email === DEVELOPER_EMAIL) {
       return json({ error: "Email not available." }, 400);
     }
-    if (!full_name || !email || password.length < 6) {
-      return json(
-        { error: "Full name, valid email, and temporary password (6+ chars) are required." },
-        400
-      );
+    if (!full_name || !email) {
+      return json({ error: "Full name and valid email are required." }, 400);
+    }
+    const passErr = validateStrongPassword(password);
+    if (passErr) {
+      return json({ error: passErr }, 400);
     }
 
     const createRes = await sbRest(env, "/auth/v1/admin/users", {
@@ -414,8 +544,12 @@ export async function handleStaffApiRequest(
   if (path === "/api/staff/update-password") {
     const staffId = String(body.staffId || "");
     const newPassword = String(body.newPassword || "");
-    if (!staffId || newPassword.length < 6) {
-      return json({ error: "Valid user ID and 6+ character password required." }, 400);
+    if (!staffId) {
+      return json({ error: "Valid user ID is required." }, 400);
+    }
+    const passErr = validateStrongPassword(newPassword);
+    if (passErr) {
+      return json({ error: passErr }, 400);
     }
 
     const target = await getTargetUser(env, staffId);

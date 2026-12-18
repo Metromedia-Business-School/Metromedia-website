@@ -9,12 +9,16 @@ import {
   isHiddenDeveloperAccount,
 } from "@/lib/rbac";
 import type { NewsArticleRecord } from "@/services/news.service";
+import { handleAdminApiRequest } from "../../worker/admin-handler";
 import { handleHealthApiRequest } from "../../worker/health-handler";
 import { handleWorkerHttpRequest } from "../../worker/index";
 import {
+  applySecurityHeaders,
   checkRateLimit,
   handleAuthApiRequest,
+  handleContactSubmitRequest,
   isOriginAllowed,
+  validateStrongPassword,
 } from "../../worker/security-handler";
 import { handleStaffApiRequest } from "../../worker/staff-handler";
 
@@ -207,5 +211,58 @@ describe("API hardening: CORS, security headers, auth validation & rate limiting
     const blocked = checkRateLimit(bucket, 2, 60_000);
     expect(blocked.ok).toBe(false);
     expect(blocked.retryAfterSec).toBeGreaterThan(0);
+  });
+
+  it("rejects unauthenticated /api/admin/* calls and attaches CSP headers", async () => {
+    const adminRes = await handleAdminApiRequest(
+      new Request("https://metromedia-website.dipedeji.workers.dev/api/admin/banner/save", {
+        method: "POST",
+        body: JSON.stringify({ enabled: true }),
+      }),
+      env
+    );
+    expect(adminRes.status).toBe(401);
+
+    const webRes = applySecurityHeaders(
+      new Response("<html></html>", { status: 200 }),
+      new Request("https://mmbs.com.ng/"),
+      false
+    );
+    const csp = webRes.headers.get("Content-Security-Policy") || "";
+    expect(csp).toContain("script-src 'self' https://challenges.cloudflare.com");
+    expect(csp).toContain("https://yixnayqptywjslypfygy.supabase.co");
+    expect(csp).toContain("frame-ancestors 'none'");
+  });
+
+  it("validates strong passwords and protects /api/contact from invalid/bot posts", async () => {
+    expect(validateStrongPassword("short")).not.toBeNull();
+    expect(validateStrongPassword("alllowercase1")).not.toBeNull();
+    expect(validateStrongPassword("MmbsSecure9")).toBeNull();
+
+    const invalidContact = await handleContactSubmitRequest(
+      new Request("https://mmbs.com.ng/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sender_name: "A", email: "bad", subject: "Hi", message: "Test msg" }),
+      }),
+      env
+    );
+    expect(invalidContact.status).toBe(400);
+
+    const honeypotRes = await handleContactSubmitRequest(
+      new Request("https://mmbs.com.ng/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sender_name: "Bot",
+          email: "bot@example.com",
+          subject: "Spam",
+          message: "Buy now",
+          companyWebsite: "http://spam.example",
+        }),
+      }),
+      env
+    );
+    expect(honeypotRes.status).toBe(200);
   });
 });

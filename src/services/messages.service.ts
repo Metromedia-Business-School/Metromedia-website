@@ -1,5 +1,4 @@
-import { supabase } from "@/lib/supabase";
-import { recordAuditLog } from "./audit.service";
+import { adminFetch } from "@/lib/adminApi";
 
 export interface ContactMessageRecord {
   id: string;
@@ -13,28 +12,16 @@ export interface ContactMessageRecord {
 }
 
 export async function listContactMessages(): Promise<ContactMessageRecord[]> {
-  if (!supabase) return [];
-  const { data, error } = await supabase
-    .from("contact_messages")
-    .select("*")
-    .order("created_at", { ascending: false });
-  if (error) throw error;
-  return (data ?? []) as ContactMessageRecord[];
+  const { messages } = await adminFetch<{ messages: ContactMessageRecord[] }>(
+    "/api/admin/messages/list"
+  );
+  return messages ?? [];
 }
 
 export async function markMessageRead(id: string): Promise<void> {
-  if (!supabase) return;
-  const { error } = await supabase
-    .from("contact_messages")
-    .update({ status: "read" })
-    .eq("id", id);
-  if (error) throw error;
-  void recordAuditLog("MARKED_MESSAGE_READ", { id });
+  await adminFetch("/api/admin/messages/read", { body: { id } });
 }
 
 export async function deleteContactMessage(id: string): Promise<void> {
-  if (!supabase) return;
-  const { error } = await supabase.from("contact_messages").delete().eq("id", id);
-  if (error) throw error;
-  void recordAuditLog("DELETED_MESSAGE", { id });
+  await adminFetch("/api/admin/messages/delete", { body: { id } });
 }

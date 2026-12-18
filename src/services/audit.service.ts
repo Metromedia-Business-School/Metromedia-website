@@ -1,3 +1,4 @@
+import { adminFetch } from "@/lib/adminApi";
 import { supabase } from "@/lib/supabase";
 
 export interface AuditLogRecord {
@@ -80,13 +81,14 @@ export async function listAuditLogs(
     (viewerRole || "").toLowerCase() === "developer";
   if (!isDev) return [];
 
-  const { data, error } = await supabase
-    .from("staff_audit_logs")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(limit);
-  if (error) return [];
-  return (data ?? []) as AuditLogRecord[];
+  try {
+    const { logs } = await adminFetch<{ logs: AuditLogRecord[] }>(
+      `/api/admin/audit-logs?limit=${encodeURIComponent(String(limit))}`
+    );
+    return logs ?? [];
+  } catch {
+    return [];
+  }
 }
 
 export function formatAuditDetails(log: AuditLogRecord): string {

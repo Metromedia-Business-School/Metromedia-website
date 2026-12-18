@@ -33,7 +33,13 @@ async function uploadViaApi(
     headers: { Authorization: `Bearer ${session.access_token}` },
     body: form,
   });
-  if (!res.ok) return null;
+  if (!res.ok) {
+    const errPayload = (await res.json().catch(() => ({}))) as { error?: string };
+    if (res.status === 401 || res.status === 403 || res.status === 400) {
+      throw new Error(errPayload.error || "Upload not permitted");
+    }
+    return null;
+  }
   const data = (await res.json().catch(() => ({}))) as { publicUrl?: string };
   return data.publicUrl ?? null;
 }
