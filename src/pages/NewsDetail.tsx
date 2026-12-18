@@ -11,14 +11,18 @@ import {
     getRelatedArticles,
     type ContentBlock,
 } from "@/data/newsData";
+import { useNewsArticles } from "@/hooks/useNewsArticles";
 
 const NewsDetail = () => {
     const { slug } = useParams<{ slug: string }>();
-    const article = slug ? getArticleBySlug(slug) : undefined;
+    const allArticles = useNewsArticles();
+    const article = slug
+      ? allArticles.find((a) => a.slug === slug) ?? getArticleBySlug(slug)
+      : undefined;
 
     if (!article) return <Navigate to="/news" replace />;
 
-    const related = getRelatedArticles(article.slug, 3);
+    const related = allArticles.filter((a) => a.slug !== article.slug).slice(0, 3);
 
     return (
         <Layout>
