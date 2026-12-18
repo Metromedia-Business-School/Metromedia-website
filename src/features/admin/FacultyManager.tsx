@@ -17,6 +17,7 @@ const FALLBACK_FACULTY: PersonRecord[] = [
 export function FacultyManager() {
   const [items, setItems] = useState<PersonRecord[]>(FALLBACK_FACULTY);
   const [editing, setEditing] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [role, setRole] = useState("");
   const [bio, setBio] = useState("");
@@ -37,6 +38,7 @@ export function FacultyManager() {
   }, []);
 
   const openForm = (person?: PersonRecord) => {
+    setEditingId(person?.id && !person.id.startsWith("f") ? person.id : null);
     setName(person?.name ?? "");
     setRole(person?.role ?? "Faculty Member");
     setBio(person?.bio ?? "");
@@ -50,6 +52,7 @@ export function FacultyManager() {
     setStatus("Saving...");
     try {
       await upsertPerson({
+        ...(editingId ? { id: editingId } : {}),
         category: "faculty",
         name,
         role: role || "Faculty Member",

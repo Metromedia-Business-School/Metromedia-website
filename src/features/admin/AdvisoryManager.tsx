@@ -18,6 +18,7 @@ const FALLBACK_ADVISORY: PersonRecord[] = [
 export function AdvisoryManager() {
   const [items, setItems] = useState<PersonRecord[]>(FALLBACK_ADVISORY);
   const [editing, setEditing] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [bio, setBio] = useState("");
   const [imagePreview, setImagePreview] = useState("");
@@ -37,6 +38,7 @@ export function AdvisoryManager() {
   }, []);
 
   const openForm = (person?: PersonRecord) => {
+    setEditingId(person?.id && !person.id.startsWith("a") ? person.id : null);
     setName(person?.name ?? "");
     setBio(person?.bio ?? "");
     setImagePreview(person?.image_url ?? "");
@@ -49,6 +51,7 @@ export function AdvisoryManager() {
     setStatus("Saving...");
     try {
       await upsertPerson({
+        ...(editingId ? { id: editingId } : {}),
         category: "advisory",
         name,
         role: "Advisory Board Member",

@@ -19,6 +19,7 @@ const FALLBACK_PROGRAMMES: ProgrammeRecord[] = [
 export function ProgrammesManager() {
   const [items, setItems] = useState<ProgrammeRecord[]>(FALLBACK_PROGRAMMES);
   const [editing, setEditing] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [description, setDescription] = useState("");
@@ -43,6 +44,7 @@ export function ProgrammesManager() {
   }, []);
 
   const openForm = (prog?: ProgrammeRecord) => {
+    setEditingId(prog?.id && !prog.id.startsWith("p") ? prog.id : null);
     setTitle(prog?.title ?? "");
     setSubtitle(prog?.subtitle ?? "");
     setDescription(prog?.description ?? "");
@@ -60,6 +62,7 @@ export function ProgrammesManager() {
     setStatus("Saving...");
     try {
       await upsertProgramme({
+        ...(editingId ? { id: editingId } : {}),
         title,
         subtitle,
         description,
