@@ -28,7 +28,7 @@ const NewsDetail = () => {
         <Layout>
             <SEO
                 title={article.title}
-                description={article.body[0]?.text?.slice(0, 155) || article.title}
+                description={article.body?.[0]?.text?.slice(0, 155) || article.description || article.title}
                 path={`/news/${article.slug}`}
                 image={article.heroImage}
                 type="article"
@@ -36,7 +36,7 @@ const NewsDetail = () => {
             />
             <ArticleJsonLd
                 title={article.title}
-                description={article.body[0]?.text?.slice(0, 155) || article.title}
+                description={article.body?.[0]?.text?.slice(0, 155) || article.description || article.title}
                 datePublished={article.date}
                 image={article.heroImage}
                 url={`/news/${article.slug}`}

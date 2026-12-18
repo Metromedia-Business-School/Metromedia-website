@@ -21,7 +21,12 @@ export function useNewsArticles(): NewsArticle[] {
           category: "News",
           readTime: "3 min read",
           heroImage: r.image_url || newsArticles[0]?.heroImage || "",
-          content: [],
+          body: [
+            {
+              type: "paragraph",
+              text: r.content.replace(/<[^>]+>/g, " ").trim() || r.summary,
+            },
+          ],
         }));
         setArticles(mapped);
       }
