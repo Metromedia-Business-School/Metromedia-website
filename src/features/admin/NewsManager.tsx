@@ -294,6 +294,7 @@ export function NewsManager() {
                 </button>
                 <button
                   type="button"
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={() => {
                     const url = window.prompt("Enter link URL (https://...)");
                     if (url) execFormat("createLink", url);
