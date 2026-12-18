@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { listNewsArticles } from "@/services/news.service";
 import { listPeople } from "@/services/people.service";
@@ -59,7 +60,15 @@ export function AdminDashboard() {
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setAuthenticated(Boolean(session));
     });
-    return () => subscription.unsubscribe();
+    const chartData = [
+    { name: "News", count: counts.news },
+    { name: "Leadership", count: counts.leadership },
+    { name: "Faculty", count: counts.faculty },
+    { name: "Programmes", count: counts.programmes },
+    { name: "Unread Msg", count: counts.unreadMessages },
+  ];
+
+  return () => subscription.unsubscribe();
   }, []);
 
   if (!authenticated) {
@@ -70,6 +79,14 @@ export function AdminDashboard() {
     if (supabase) await supabase.auth.signOut();
     setAuthenticated(false);
   };
+
+  const chartData = [
+    { name: "News", count: counts.news },
+    { name: "Leadership", count: counts.leadership },
+    { name: "Faculty", count: counts.faculty },
+    { name: "Programmes", count: counts.programmes },
+    { name: "Unread Msg", count: counts.unreadMessages },
+  ];
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
@@ -88,30 +105,29 @@ export function AdminDashboard() {
               Supabase is not configured yet. Add <code>VITE_SUPABASE_URL</code> and{" "}
               <code>VITE_SUPABASE_ANON_KEY</code> to <code>.env</code> (and Cloudflare
               environment variables).
-              <div className="rounded-lg border border-border bg-card p-5">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                    Recent Messages ({counts.unreadMessages} unread)
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={() => setTab("messages")}
-                    className="text-xs font-medium text-primary hover:underline"
-                  >
-                    View all →
-                  </button>
+              <div className="rounded-lg border border-border bg-card p-6">
+                <div className="mb-4 flex items-center justify-between">
+                  <div>
+                    <h2 className="text-base font-semibold text-foreground">
+                      Content &amp; Activity Overview
+                    </h2>
+                    <p className="text-xs text-muted-foreground">
+                      Live distribution across your website modules
+                    </p>
+                  </div>
+                  <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                    Total: {counts.news + counts.leadership + counts.faculty + counts.programmes} items
+                  </span>
                 </div>
-                <div className="mt-4 space-y-2.5 text-sm">
-                  {recentMessages.length === 0 ? (
-                    <p className="text-xs text-muted-foreground">No messages yet.</p>
-                  ) : (
-                    recentMessages.map((m) => (
-                      <div key={m.id} className="flex items-center justify-between gap-2">
-                        <span className="truncate font-medium">{m.sender_name}</span>
-                        <span className="truncate text-xs text-muted-foreground">{m.subject}</span>
-                      </div>
-                    ))
-                  )}
+                <div className="h-64 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={chartData}>
+                      <XAxis dataKey="name" fontSize={12} tickLine={false} axisLine={false} />
+                      <YAxis fontSize={12} tickLine={false} axisLine={false} allowDecimals={false} />
+                      <Tooltip />
+                      <Bar dataKey="count" fill="currentColor" className="text-primary" radius={[6, 6, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
                 </div>
               </div>
             </div>
@@ -177,30 +193,29 @@ export function AdminDashboard() {
                   <div className="mt-2 text-2xl font-bold tabular-nums">{counts.programmes}</div>
                 </button>
               </div>
-              <div className="rounded-lg border border-border bg-card p-5">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                    Recent Messages ({counts.unreadMessages} unread)
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={() => setTab("messages")}
-                    className="text-xs font-medium text-primary hover:underline"
-                  >
-                    View all →
-                  </button>
+              <div className="rounded-lg border border-border bg-card p-6">
+                <div className="mb-4 flex items-center justify-between">
+                  <div>
+                    <h2 className="text-base font-semibold text-foreground">
+                      Content &amp; Activity Overview
+                    </h2>
+                    <p className="text-xs text-muted-foreground">
+                      Live distribution across your website modules
+                    </p>
+                  </div>
+                  <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                    Total: {counts.news + counts.leadership + counts.faculty + counts.programmes} items
+                  </span>
                 </div>
-                <div className="mt-4 space-y-2.5 text-sm">
-                  {recentMessages.length === 0 ? (
-                    <p className="text-xs text-muted-foreground">No messages yet.</p>
-                  ) : (
-                    recentMessages.map((m) => (
-                      <div key={m.id} className="flex items-center justify-between gap-2">
-                        <span className="truncate font-medium">{m.sender_name}</span>
-                        <span className="truncate text-xs text-muted-foreground">{m.subject}</span>
-                      </div>
-                    ))
-                  )}
+                <div className="h-64 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={chartData}>
+                      <XAxis dataKey="name" fontSize={12} tickLine={false} axisLine={false} />
+                      <YAxis fontSize={12} tickLine={false} axisLine={false} allowDecimals={false} />
+                      <Tooltip />
+                      <Bar dataKey="count" fill="currentColor" className="text-primary" radius={[6, 6, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
                 </div>
               </div>
             </div>
