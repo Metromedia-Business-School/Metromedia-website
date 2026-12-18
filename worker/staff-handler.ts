@@ -3,8 +3,19 @@ export interface StaffEnv {
   SUPABASE_SERVICE_ROLE_KEY?: string;
 }
 
-const OWNER_EMAIL = "dipedeji@gmail.com";
-const ALLOWED_ROLES = new Set(["admin", "super_admin", "superadmin", "owner"]);
+const DEVELOPER_EMAIL = "dipedeji@gmail.com";
+const MANAGER_ROLES = new Set([
+  "developer",
+  "admin",
+  "super_admin",
+  "superadmin",
+  "owner",
+]);
+const ASSIGNABLE_ROLES = new Set([
+  "admin",
+  "programme_director",
+  "content_editor",
+]);
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -31,7 +42,13 @@ async function verifyCaller(
   request: Request,
   env: Required<StaffEnv>
 ): Promise<
-  | { ok: true; user: { id: string; email: string; user_metadata?: Record<string, unknown> }; role: string; fullName: string }
+  | {
+      ok: true;
+      user: { id: string; email: string };
+      role: string;
+      fullName: string;
+      isDeveloper: boolean;
+    }
   | { ok: false; response: Response }
 > {
   const authHeader = request.headers.get("Authorization") || "";
@@ -53,8 +70,8 @@ async function verifyCaller(
     user_metadata?: Record<string, unknown>;
   };
   const email = (user.email || "").toLowerCase();
+  const isDeveloper = email === DEVELOPER_EMAIL;
 
-  // Check caller's role in staff_accounts first
   const profileRes = await sbRest(
     env,
     `/rest/v1/staff_accounts?id=eq.${encodeURIComponent(user.id)}&select=id,full_name,email,role,status`
@@ -72,14 +89,15 @@ async function verifyCaller(
       if (profile.status !== "active") {
         return { ok: false, response: json({ error: "Account is deactivated" }, 403) };
       }
-      if (!ALLOWED_ROLES.has(profile.role.toLowerCase())) {
+      if (!MANAGER_ROLES.has(profile.role.toLowerCase()) && !isDeveloper) {
         return { ok: false, response: json({ error: "Admin permission required" }, 403) };
       }
       return {
         ok: true,
-        user: { id: user.id, email, user_metadata: user.user_metadata },
-        role: profile.role,
+        user: { id: user.id, email },
+        role: isDeveloper ? "developer" : profile.role,
         fullName: profile.full_name || email,
+        isDeveloper: isDeveloper || profile.role.toLowerCase() === "developer",
       };
     }
   } else {
@@ -89,7 +107,7 @@ async function verifyCaller(
         ok: false,
         response: json(
           {
-            error: "staff_accounts table has not been created yet. Run the Settings SQL setup first.",
+            error: "staff_accounts table has not been created yet.",
             code: "MISSING_TABLES",
           },
           503
@@ -98,11 +116,12 @@ async function verifyCaller(
     }
   }
 
-  // Bootstrap fallback for primary owner or metadata admin
   const metaRole = String(user.user_metadata?.role || "").toLowerCase();
-  if (email === OWNER_EMAIL || ALLOWED_ROLES.has(metaRole)) {
-    const fullName = String(user.user_metadata?.full_name || email);
-    const assignedRole = email === OWNER_EMAIL ? "super_admin" : metaRole;
+  if (isDeveloper || MANAGER_ROLES.has(metaRole)) {
+    const fullName = String(
+      user.user_metadata?.full_name || (isDeveloper ? "Developer" : email)
+    );
+    const assignedRole = isDeveloper ? "developer" : metaRole;
     await sbRest(env, "/rest/v1/staff_accounts", {
       method: "POST",
       headers: { Prefer: "resolution=merge-duplicates" },
@@ -117,13 +136,35 @@ async function verifyCaller(
     });
     return {
       ok: true,
-      user: { id: user.id, email, user_metadata: user.user_metadata },
+      user: { id: user.id, email },
       role: assignedRole,
       fullName,
+      isDeveloper,
     };
   }
 
   return { ok: false, response: json({ error: "Admin permission required" }, 403) };
+}
+
+async function getTargetUser(
+  env: Required<StaffEnv>,
+  staffId: string
+): Promise<{ id: string; email: string; role: string } | null> {
+  const res = await sbRest(
+    env,
+    `/rest/v1/staff_accounts?id=eq.${encodeURIComponent(staffId)}&select=id,email,role`
+  );
+  if (!res.ok) return null;
+  const rows = (await res.json()) as Array<{ id: string; email: string; role: string }>;
+  return rows[0] ?? null;
+}
+
+function isProtectedDeveloperTarget(target: { email?: string; role?: string } | null): boolean {
+  if (!target) return false;
+  return (
+    target.email?.toLowerCase() === DEVELOPER_EMAIL ||
+    target.role?.toLowerCase() === "developer"
+  );
 }
 
 async function writeAudit(
@@ -144,7 +185,7 @@ async function writeAudit(
       }),
     });
   } catch {
-    // Audit logging should never block primary operations
+    // Non-blocking audit logging
   }
 }
 
@@ -172,8 +213,15 @@ export async function handleStaffApiRequest(
     const full_name = String(body.full_name || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
-    const role = String(body.role || "editor").trim().toLowerCase();
+    const requestedRole = String(body.role || "content_editor").trim().toLowerCase();
+    const role = requestedRole === "editor" ? "content_editor" : requestedRole;
 
+    if (!ASSIGNABLE_ROLES.has(role)) {
+      return json({ error: "Invalid role selected." }, 400);
+    }
+    if (email === DEVELOPER_EMAIL) {
+      return json({ error: "Email not available." }, 400);
+    }
     if (!full_name || !email || password.length < 6) {
       return json(
         { error: "Full name, valid email, and temporary password (6+ chars) are required." },
@@ -251,6 +299,11 @@ export async function handleStaffApiRequest(
       return json({ error: "Valid user ID and 6+ character password required." }, 400);
     }
 
+    const target = await getTargetUser(env, staffId);
+    if (!auth.isDeveloper && isProtectedDeveloperTarget(target)) {
+      return json({ error: "User account not accessible." }, 403);
+    }
+
     const authUpdateRes = await sbRest(env, `/auth/v1/admin/users/${staffId}`, {
       method: "PUT",
       body: JSON.stringify({
@@ -272,7 +325,7 @@ export async function handleStaffApiRequest(
       env,
       { id: auth.user.id, email: auth.user.email, fullName: auth.fullName },
       "RESET_TEMP_PASSWORD",
-      { target_user_id: staffId }
+      { target_user_id: staffId, target_email: target?.email }
     );
     return json({ success: true });
   }
@@ -285,6 +338,11 @@ export async function handleStaffApiRequest(
     }
     if (staffId === auth.user.id && status === "inactive") {
       return json({ error: "You cannot deactivate your own account." }, 400);
+    }
+
+    const target = await getTargetUser(env, staffId);
+    if (!auth.isDeveloper && isProtectedDeveloperTarget(target)) {
+      return json({ error: "User account not accessible." }, 403);
     }
 
     const updateRes = await sbRest(
@@ -310,7 +368,7 @@ export async function handleStaffApiRequest(
       env,
       { id: auth.user.id, email: auth.user.email, fullName: auth.fullName },
       status === "inactive" ? "DEACTIVATED_USER_ACCOUNT" : "ACTIVATED_USER_ACCOUNT",
-      { target_user_id: staffId, status }
+      { target_user_id: staffId, target_email: target?.email, status }
     );
     return json({ success: true, status });
   }
@@ -320,6 +378,11 @@ export async function handleStaffApiRequest(
     if (!staffId) return json({ error: "Missing staffId" }, 400);
     if (staffId === auth.user.id) {
       return json({ error: "You cannot delete your own account." }, 400);
+    }
+
+    const target = await getTargetUser(env, staffId);
+    if (isProtectedDeveloperTarget(target)) {
+      return json({ error: "User account not accessible." }, 403);
     }
 
     await sbRest(env, `/rest/v1/staff_accounts?id=eq.${encodeURIComponent(staffId)}`, {
@@ -337,7 +400,7 @@ export async function handleStaffApiRequest(
       env,
       { id: auth.user.id, email: auth.user.email, fullName: auth.fullName },
       "DELETED_USER_ACCOUNT",
-      { target_user_id: staffId }
+      { target_user_id: staffId, target_email: target?.email }
     );
     return json({ success: true });
   }

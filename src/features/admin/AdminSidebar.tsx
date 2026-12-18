@@ -32,6 +32,7 @@ interface AdminSidebarProps {
   setMobileOpen: (open: boolean) => void;
   onSignOut: () => void;
   unreadCount?: number;
+  allowedTabs?: AdminTab[];
 }
 
 const NAV_ITEMS: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[] = [
@@ -52,7 +53,12 @@ export function AdminSidebar({
   setMobileOpen,
   onSignOut,
   unreadCount = 0,
+  allowedTabs,
 }: AdminSidebarProps) {
+  const visibleItems = allowedTabs
+    ? NAV_ITEMS.filter((item) => allowedTabs.includes(item.id))
+    : NAV_ITEMS;
+
   const navContent = (
     <div className="flex h-full flex-col justify-between p-4">
       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 pb-4">
@@ -74,7 +80,7 @@ export function AdminSidebar({
       </div>
 
       <nav className="flex-1 space-y-1.5 overflow-y-auto py-4 pr-1">
-        {NAV_ITEMS.map((item) => {
+        {visibleItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
           return (

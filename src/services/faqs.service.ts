@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { recordAuditLog } from "./audit.service";
 
 export interface FaqRecord {
   id: string;
@@ -29,6 +30,7 @@ export async function upsertFaq(
     .select()
     .single();
   if (error) throw error;
+  void recordAuditLog("SAVED_FAQ", { question: faq.question });
   return data as FaqRecord;
 }
 
@@ -36,4 +38,5 @@ export async function deleteFaq(id: string): Promise<void> {
   if (!supabase) throw new Error("Supabase is not configured");
   const { error } = await supabase.from("faqs").delete().eq("id", id);
   if (error) throw error;
+  void recordAuditLog("DELETED_FAQ", { id });
 }

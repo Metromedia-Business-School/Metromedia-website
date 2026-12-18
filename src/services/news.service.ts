@@ -1,4 +1,6 @@
+import { isHiddenDeveloperAccount } from "@/lib/rbac";
 import { supabase } from "@/lib/supabase";
+import { recordAuditLog } from "./audit.service";
 
 export interface NewsArticleRecord {
   id: string;
@@ -36,8 +38,9 @@ async function resolveCurrentAuthor(): Promise<{
         .maybeSingle();
       if (data?.full_name) fullName = data.full_name;
     }
+    const isDev = isHiddenDeveloperAccount({ email, role: String(user.user_metadata?.role || "") });
     return {
-      author_name: fullName || email,
+      author_name: isDev ? "Metromedia Editorial" : fullName || email,
       author_email: email,
     };
   } catch {
@@ -92,10 +95,12 @@ export async function createNewsArticle(
       .select()
       .single();
     if (fallbackError) throw fallbackError;
+    void recordAuditLog("PUBLISHED_NEWS_ARTICLE", { title: payload.title });
     return fallbackData as NewsArticleRecord;
   }
 
   if (error) throw error;
+  void recordAuditLog("PUBLISHED_NEWS_ARTICLE", { title: payload.title });
   return data as NewsArticleRecord;
 }
 
@@ -111,6 +116,7 @@ export async function updateNewsArticle(
     .select()
     .single();
   if (error) throw error;
+  void recordAuditLog("UPDATED_NEWS_ARTICLE", { id, title: payload.title });
   return data as NewsArticleRecord;
 }
 
@@ -118,4 +124,5 @@ export async function deleteNewsArticle(id: string): Promise<void> {
   if (!supabase) throw new Error("Supabase is not configured");
   const { error } = await supabase.from("news_articles").delete().eq("id", id);
   if (error) throw error;
+  void recordAuditLog("DELETED_NEWS_ARTICLE", { id });
 }

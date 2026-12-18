@@ -1,24 +1,23 @@
+import {
+  canManageUsers,
+  canViewAuditLogs,
+  DEVELOPER_EMAIL,
+  isHiddenDeveloperAccount,
+  normalizeRole,
+  type UserRole,
+} from "@/lib/rbac";
 import { supabase } from "@/lib/supabase";
+import { clearAuditActorCache, recordAuditLog } from "./audit.service";
 
-export type StaffRole = "super_admin" | "admin" | "editor";
+export type StaffRole = "admin" | "programme_director" | "content_editor";
 
 export interface StaffAccountRecord {
   id: string;
   full_name: string;
   email: string;
-  role: StaffRole | string;
+  role: string;
   status: "active" | "inactive";
   must_change_password?: boolean;
-  created_at: string;
-}
-
-export interface AuditLogRecord {
-  id: string;
-  staff_id?: string;
-  staff_name?: string;
-  staff_email?: string;
-  action: string;
-  details?: Record<string, unknown>;
   created_at: string;
 }
 
@@ -26,13 +25,13 @@ export interface CurrentUserContext {
   id: string;
   email: string;
   fullName: string;
-  role: string;
+  role: UserRole;
   mustChangePassword: boolean;
   isAdmin: boolean;
+  isDeveloper: boolean;
+  canManageTeam: boolean;
+  canViewAudit: boolean;
 }
-
-const ADMIN_ROLES = new Set(["admin", "super_admin", "superadmin", "owner"]);
-const OWNER_EMAIL = "dipedeji@gmail.com";
 
 async function getBearerHeaders(): Promise<Record<string, string>> {
   if (!supabase) throw new Error("Supabase is not configured");
@@ -58,40 +57,40 @@ export async function getCurrentUserContext(): Promise<CurrentUserContext | null
   const metaRole = String(user.user_metadata?.role || "");
   const metaMustChange = Boolean(user.user_metadata?.must_change_password);
 
+  let dbRole = metaRole;
+  let dbName = metaName;
+  let dbMustChange = metaMustChange;
+
   try {
     const { data } = await supabase
       .from("staff_accounts")
-      .select("full_name,role,must_change_password,status")
+      .select("full_name,role,must_change_password")
       .eq("id", user.id)
       .maybeSingle();
-
     if (data) {
-      const role = data.role || metaRole || (email === OWNER_EMAIL ? "super_admin" : "editor");
-      return {
-        id: user.id,
-        email,
-        fullName: data.full_name || metaName || email,
-        role,
-        mustChangePassword: Boolean(data.must_change_password ?? metaMustChange),
-        isAdmin: ADMIN_ROLES.has(role.toLowerCase()),
-      };
+      dbRole = data.role || dbRole;
+      dbName = data.full_name || dbName;
+      dbMustChange = Boolean(data.must_change_password ?? dbMustChange);
     }
   } catch {
-    // Table might not exist yet; fall back cleanly to auth metadata
+    // Fallback cleanly to auth metadata
   }
 
-  const fallbackRole = email === OWNER_EMAIL ? "super_admin" : metaRole || "admin";
+  const role = normalizeRole(dbRole, email);
   return {
     id: user.id,
     email,
-    fullName: metaName || email,
-    role: fallbackRole,
-    mustChangePassword: metaMustChange,
-    isAdmin: email === OWNER_EMAIL || ADMIN_ROLES.has(fallbackRole.toLowerCase()),
+    fullName: dbName || (email === DEVELOPER_EMAIL ? "Developer" : email),
+    role,
+    mustChangePassword: dbMustChange,
+    isAdmin: role === "admin" || role === "developer",
+    isDeveloper: role === "developer",
+    canManageTeam: canManageUsers(role, email),
+    canViewAudit: canViewAuditLogs(role, email),
   };
 }
 
-export async function listStaffUsers(): Promise<{
+export async function listStaffUsers(viewer?: CurrentUserContext | null): Promise<{
   tableReady: boolean;
   users: StaffAccountRecord[];
 }> {
@@ -108,39 +107,11 @@ export async function listStaffUsers(): Promise<{
     throw error;
   }
 
-  const users = (data ?? []) as StaffAccountRecord[];
-  return { tableReady: true, users };
-}
-
-export async function listAuditLogs(limit = 40): Promise<AuditLogRecord[]> {
-  if (!supabase) return [];
-  const { data, error } = await supabase
-    .from("staff_audit_logs")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(limit);
-  if (error) return [];
-  return (data ?? []) as AuditLogRecord[];
-}
-
-export async function recordAuditLog(
-  action: string,
-  details?: Record<string, unknown>
-): Promise<void> {
-  if (!supabase) return;
-  try {
-    const ctx = await getCurrentUserContext();
-    if (!ctx) return;
-    await supabase.from("staff_audit_logs").insert({
-      staff_id: ctx.id,
-      staff_name: ctx.fullName,
-      staff_email: ctx.email,
-      action,
-      details: details ?? {},
-    });
-  } catch {
-    // Ignore when audit table does not exist yet
-  }
+  const rows = (data ?? []) as StaffAccountRecord[];
+  const visible = viewer?.isDeveloper
+    ? rows
+    : rows.filter((u) => !isHiddenDeveloperAccount(u));
+  return { tableReady: true, users: visible };
 }
 
 export async function createStaffUser(input: {
@@ -228,4 +199,6 @@ export async function updateOwnPassword(newPassword: string): Promise<void> {
       .eq("id", user.id)
       .then(() => undefined);
   }
+  clearAuditActorCache();
+  void recordAuditLog("CHANGED_OWN_PASSWORD");
 }

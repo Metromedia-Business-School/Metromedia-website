@@ -16,16 +16,20 @@ import {
   UserX,
   X,
 } from "lucide-react";
+import { canManageUsers, canViewAuditLogs, getRoleLabel } from "@/lib/rbac";
 import { FULL_ADMIN_UPGRADE_SQL } from "@/services/analytics.service";
+import {
+  formatAuditDetails,
+  listAuditLogs,
+  type AuditLogRecord,
+} from "@/services/audit.service";
 import {
   createStaffUser,
   deleteStaffUser,
-  listAuditLogs,
   listStaffUsers,
   resetStaffUserPassword,
   updateOwnPassword,
   updateStaffUserStatus,
-  type AuditLogRecord,
   type CurrentUserContext,
   type StaffAccountRecord,
   type StaffRole,
@@ -48,8 +52,11 @@ function generateTempPassword(): string {
 }
 
 export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerProps) {
+  const canTeam = canManageUsers(currentUser?.role, currentUser?.email);
+  const canAudit = canViewAuditLogs(currentUser?.role, currentUser?.email);
+
   const [subTab, setSubTab] = useState<SettingsSubTab>(
-    currentUser?.mustChangePassword ? "account" : currentUser?.isAdmin ? "team" : "account"
+    currentUser?.mustChangePassword ? "account" : canTeam ? "team" : "account"
   );
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -66,7 +73,7 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [tempPassword, setTempPassword] = useState("");
-  const [role, setRole] = useState<StaffRole>("editor");
+  const [role, setRole] = useState<StaffRole>("content_editor");
   const [creating, setCreating] = useState(false);
   const [teamMsg, setTeamMsg] = useState("");
 
@@ -78,12 +85,12 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
   const [deleting, setDeleting] = useState(false);
 
   const loadTeam = useCallback(async () => {
-    if (!currentUser?.isAdmin) return;
+    if (!canTeam) return;
     setLoadingTeam(true);
     try {
       const [staffRes, auditRes] = await Promise.all([
-        listStaffUsers(),
-        listAuditLogs(40),
+        listStaffUsers(currentUser),
+        canAudit ? listAuditLogs(currentUser?.email, currentUser?.role, 60) : Promise.resolve([]),
       ]);
       setTableReady(staffRes.tableReady);
       setUsers(staffRes.users);
@@ -93,7 +100,7 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
     } finally {
       setLoadingTeam(false);
     }
-  }, [currentUser?.isAdmin]);
+  }, [canTeam, canAudit, currentUser]);
 
   useEffect(() => {
     loadTeam();
@@ -251,36 +258,36 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
           <span>Account &amp; Password</span>
         </button>
 
-        {currentUser?.isAdmin && (
-          <>
-            <button
-              type="button"
-              onClick={() => setSubTab("team")}
-              className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                subTab === "team"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Users size={14} />
-              <span>Team &amp; Users</span>
-              <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] tabular-nums">
-                {users.length}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setSubTab("logs")}
-              className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                subTab === "logs"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <History size={14} />
-              <span>Activity Logs</span>
-            </button>
-          </>
+        {canTeam && (
+          <button
+            type="button"
+            onClick={() => setSubTab("team")}
+            className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+              subTab === "team"
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Users size={14} />
+            <span>Team &amp; Users</span>
+            <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] tabular-nums">
+              {users.length}
+            </span>
+          </button>
+        )}
+        {canAudit && (
+          <button
+            type="button"
+            onClick={() => setSubTab("logs")}
+            className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+              subTab === "logs"
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <History size={14} />
+            <span>Activity Logs</span>
+          </button>
         )}
       </div>
 
@@ -300,7 +307,7 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
               <div>
                 <div className="text-xs font-semibold uppercase text-muted-foreground">Role</div>
                 <span className="mt-1 inline-block rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-semibold uppercase text-foreground">
-                  {currentUser?.role || "admin"}
+                  {getRoleLabel(currentUser?.role, currentUser?.email)}
                 </span>
               </div>
             </div>
@@ -377,7 +384,7 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
         </div>
       )}
 
-      {subTab === "team" && currentUser?.isAdmin && (
+      {subTab === "team" && canTeam && (
         <div className="space-y-6">
           {!tableReady && (
             <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 space-y-3">
@@ -490,8 +497,9 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
                   onChange={(e) => setRole(e.target.value as StaffRole)}
                   className="mt-1.5 w-full rounded-md border bg-background px-3 py-2 text-sm"
                 >
-                  <option value="editor">Content Editor</option>
-                  <option value="admin">Admin</option>
+                  <option value="content_editor">Content Editor (Own News Only)</option>
+                  <option value="programme_director">Programme Director (People, Courses &amp; Own News)</option>
+                  <option value="admin">Admin (Full Website &amp; Team Access)</option>
                 </select>
               </div>
             </div>
@@ -555,8 +563,8 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
                           </div>
                           <div className="text-xs text-muted-foreground">{u.email}</div>
                         </td>
-                        <td className="px-4 py-3 text-xs font-medium uppercase text-muted-foreground">
-                          {u.role.replace("_", " ")}
+                        <td className="px-4 py-3 text-xs font-medium text-muted-foreground">
+                          {getRoleLabel(u.role, u.email)}
                         </td>
                         <td className="px-4 py-3">
                           <span
@@ -631,7 +639,7 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
         </div>
       )}
 
-      {subTab === "logs" && currentUser?.isAdmin && (
+      {subTab === "logs" && canAudit && (
         <div className="overflow-x-auto rounded-lg border bg-card">
           <div className="flex items-center justify-between border-b px-4 py-3">
             <h3 className="text-sm font-semibold">Admin &amp; Staff Activity Logs</h3>
@@ -673,7 +681,7 @@ export function SettingsManager({ currentUser, onUserUpdated }: SettingsManagerP
                       {log.action.replace(/_/g, " ")}
                     </td>
                     <td className="px-4 py-3 text-xs text-muted-foreground">
-                      {log.details ? JSON.stringify(log.details) : "-"}
+                      {formatAuditDetails(log)}
                     </td>
                   </tr>
                 ))

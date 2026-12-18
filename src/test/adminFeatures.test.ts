@@ -1,6 +1,13 @@
 import { describe, it, expect } from "vitest";
 import { newsArticles } from "@/data/newsData";
 import { mergeProgressiveArticles } from "@/hooks/useNewsArticles";
+import {
+  canEditNewsArticle,
+  canManageUsers,
+  canViewAuditLogs,
+  getAllowedTabs,
+  isHiddenDeveloperAccount,
+} from "@/lib/rbac";
 import type { NewsArticleRecord } from "@/services/news.service";
 import { handleStaffApiRequest } from "../../worker/staff-handler";
 
@@ -69,5 +76,44 @@ describe("staff API security guards", () => {
       env
     );
     expect(res.status).toBe(401);
+  });
+});
+
+describe("RBAC roles and ownership permissions", () => {
+  it("scopes tabs cleanly per role", () => {
+    expect(getAllowedTabs("content_editor")).toEqual(["overview", "news", "settings"]);
+    expect(getAllowedTabs("programme_director")).toEqual([
+      "overview",
+      "news",
+      "people",
+      "programmes",
+      "settings",
+    ]);
+    expect(getAllowedTabs("admin")).toContain("messages");
+    expect(getAllowedTabs("admin")).toContain("banner");
+  });
+
+  it("hides audit logs from admin and non-developer roles", () => {
+    expect(canViewAuditLogs("developer", "dipedeji@gmail.com")).toBe(true);
+    expect(canViewAuditLogs("admin", "manager@mmbs.com.ng")).toBe(false);
+    expect(canViewAuditLogs("programme_director", "dir@mmbs.com.ng")).toBe(false);
+    expect(canViewAuditLogs("content_editor", "editor@mmbs.com.ng")).toBe(false);
+    expect(canManageUsers("admin", "manager@mmbs.com.ng")).toBe(true);
+    expect(canManageUsers("programme_director", "dir@mmbs.com.ng")).toBe(false);
+  });
+
+  it("restricts news editing by authorship for non-admins and hides developer", () => {
+    const editor = { email: "editor@mmbs.com.ng", role: "content_editor" };
+    const director = { email: "director@mmbs.com.ng", role: "programme_director" };
+    const admin = { email: "boss@mmbs.com.ng", role: "admin" };
+
+    const ownPost = { author_email: "editor@mmbs.com.ng" };
+    const adminPost = { author_email: "boss@mmbs.com.ng" };
+
+    expect(canEditNewsArticle(editor, ownPost)).toBe(true);
+    expect(canEditNewsArticle(editor, adminPost)).toBe(false);
+    expect(canEditNewsArticle(director, adminPost)).toBe(false);
+    expect(canEditNewsArticle(admin, ownPost)).toBe(true);
+    expect(isHiddenDeveloperAccount({ email: "dipedeji@gmail.com", role: "developer" })).toBe(true);
   });
 });

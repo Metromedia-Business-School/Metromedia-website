@@ -21,7 +21,9 @@ import {
   Newspaper,
   Users,
 } from "lucide-react";
+import { getAllowedTabs } from "@/lib/rbac";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+import { clearAuditActorCache } from "@/services/audit.service";
 import { listNewsArticles, type NewsArticleRecord } from "@/services/news.service";
 import { listPeople } from "@/services/people.service";
 import { listProgrammes } from "@/services/programmes.service";
@@ -221,11 +223,23 @@ export function AdminDashboard() {
   ];
   const maxMix = Math.max(1, ...mixRows.map((r) => r.count));
 
+  const allowedTabs = useMemo(
+    () => getAllowedTabs(currentUser?.role, currentUser?.email),
+    [currentUser?.role, currentUser?.email]
+  );
+
+  useEffect(() => {
+    if (!allowedTabs.includes(tab)) {
+      setTab("overview");
+    }
+  }, [allowedTabs, tab]);
+
   if (!authenticated) {
     return <AdminLogin onDevBypass={() => setAuthenticated(true)} />;
   }
 
   const handleSignOut = async () => {
+    clearAuditActorCache();
     if (supabase) await supabase.auth.signOut();
     setAuthenticated(false);
   };
@@ -244,7 +258,8 @@ export function AdminDashboard() {
         mobileOpen={mobileOpen}
         setMobileOpen={setMobileOpen}
         onSignOut={() => setLogoutModalOpen(true)}
-        unreadCount={unreadMessages}
+        unreadCount={allowedTabs.includes("messages") ? unreadMessages : 0}
+        allowedTabs={allowedTabs}
       />
 
       <div className="h-[57px] shrink-0 lg:hidden" />
@@ -362,8 +377,8 @@ export function AdminDashboard() {
 
                 <button
                   type="button"
-                  onClick={() => setTab("people")}
-                  className="rounded-lg border border-border bg-card p-5 text-left transition-shadow hover:shadow-sm"
+                  onClick={() => allowedTabs.includes("people") && setTab("people")}
+                  className={`rounded-lg border border-border bg-card p-5 text-left ${allowedTabs.includes("people") ? "transition-shadow hover:shadow-sm" : "cursor-default"}`}
                 >
                   <div className="flex items-center justify-between text-xs font-semibold uppercase text-muted-foreground">
                     <span>People &amp; Courses</span>
@@ -379,8 +394,8 @@ export function AdminDashboard() {
 
                 <button
                   type="button"
-                  onClick={() => setTab("messages")}
-                  className="rounded-lg border border-border bg-card p-5 text-left transition-shadow hover:shadow-sm"
+                  onClick={() => allowedTabs.includes("messages") && setTab("messages")}
+                  className={`rounded-lg border border-border bg-card p-5 text-left ${allowedTabs.includes("messages") ? "transition-shadow hover:shadow-sm" : "cursor-default"}`}
                 >
                   <div className="flex items-center justify-between text-xs font-semibold uppercase text-muted-foreground">
                     <span>Unread Inquiries</span>
@@ -576,8 +591,8 @@ export function AdminDashboard() {
 
                   <button
                     type="button"
-                    onClick={() => setTab("banner")}
-                    className="flex items-center justify-between rounded-md border bg-muted/30 p-3 text-left transition-colors hover:bg-muted/60"
+                    onClick={() => allowedTabs.includes("banner") && setTab("banner")}
+                    className={`flex items-center justify-between rounded-md border bg-muted/30 p-3 text-left transition-colors ${allowedTabs.includes("banner") ? "hover:bg-muted/60" : "cursor-default"}`}
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
                       <Megaphone size={16} className="shrink-0 text-primary" />
@@ -605,12 +620,22 @@ export function AdminDashboard() {
             </div>
           )}
 
-          {tab === "news" && <NewsManager />}
-          {tab === "people" && <PeopleManager onCountChange={loadSnapshot} />}
-          {tab === "programmes" && <ProgrammesManager />}
-          {tab === "faqs" && <FaqManager onCountChange={loadSnapshot} />}
-          {tab === "messages" && <MessagesManager />}
-          {tab === "banner" && <BannerManager />}
+          {tab === "news" && <NewsManager currentUser={currentUser} />}
+          {tab === "people" && allowedTabs.includes("people") && (
+            <PeopleManager onCountChange={loadSnapshot} />
+          )}
+          {tab === "programmes" && allowedTabs.includes("programmes") && (
+            <ProgrammesManager />
+          )}
+          {tab === "faqs" && allowedTabs.includes("faqs") && (
+            <FaqManager onCountChange={loadSnapshot} />
+          )}
+          {tab === "messages" && allowedTabs.includes("messages") && (
+            <MessagesManager />
+          )}
+          {tab === "banner" && allowedTabs.includes("banner") && (
+            <BannerManager />
+          )}
           {tab === "settings" && (
             <SettingsManager currentUser={currentUser} onUserUpdated={refreshUser} />
           )}

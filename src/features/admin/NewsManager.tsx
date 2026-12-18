@@ -13,10 +13,12 @@ import {
   X,
   Pencil,
   ExternalLink,
+  Lock,
 } from "lucide-react";
 import { invalidateCache } from "@/lib/cache";
+import { canEditNewsArticle, isHiddenDeveloperAccount } from "@/lib/rbac";
 import { uploadPublicImage } from "@/services/images.service";
-import { recordAuditLog } from "@/services/users.service";
+import type { CurrentUserContext } from "@/services/users.service";
 import {
   createNewsArticle,
   deleteNewsArticle,
@@ -30,7 +32,24 @@ interface StagedInsideImage {
   file?: File;
 }
 
-export function NewsManager() {
+interface NewsManagerProps {
+  currentUser?: CurrentUserContext | null;
+}
+
+function formatAuthorLabel(
+  article: { author_name?: string; author_email?: string },
+  viewerIsDeveloper?: boolean
+): string {
+  if (!viewerIsDeveloper && isHiddenDeveloperAccount({ email: article.author_email })) {
+    return "Metromedia Editorial";
+  }
+  if (!viewerIsDeveloper && article.author_name?.toLowerCase() === "developer") {
+    return "Metromedia Editorial";
+  }
+  return article.author_name || article.author_email || "Admin";
+}
+
+export function NewsManager({ currentUser = null }: NewsManagerProps) {
   const [articles, setArticles] = useState<NewsArticleRecord[]>([]);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingArticle, setEditingArticle] = useState<NewsArticleRecord | null>(null);
@@ -118,6 +137,10 @@ export function NewsManager() {
   };
 
   const openEdit = (article: NewsArticleRecord) => {
+    if (!canEditNewsArticle(currentUser, article)) {
+      setStatus("Read-only: only the author or an Admin can edit articles posted by someone else.");
+      return;
+    }
     setEditingArticle(article);
     setTitle(article.title);
     setSummary(article.summary);
@@ -170,6 +193,9 @@ export function NewsManager() {
       const content = editorRef.current?.innerHTML || "";
 
       if (editingArticle) {
+        if (!canEditNewsArticle(currentUser, editingArticle)) {
+          throw new Error("You do not have permission to edit this article.");
+        }
         await updateNewsArticle(editingArticle.id, {
           title: title.trim(),
           summary: summary.trim(),
@@ -178,7 +204,6 @@ export function NewsManager() {
           thumbnail_url: uploadedThumb || uploadedHeader || undefined,
           inside_images: finalInsideUrls,
         });
-        recordAuditLog("UPDATED_NEWS_ARTICLE", { title: title.trim() });
         setStatus("Article updated.");
       } else {
         const baseSlug =
@@ -196,7 +221,6 @@ export function NewsManager() {
           thumbnail_url: uploadedThumb || uploadedHeader || undefined,
           inside_images: finalInsideUrls.length > 0 ? finalInsideUrls : [],
         });
-        recordAuditLog("PUBLISHED_NEWS_ARTICLE", { title: title.trim() });
         setStatus("News published.");
       }
 
@@ -211,12 +235,15 @@ export function NewsManager() {
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (article: NewsArticleRecord) => {
+    if (!canEditNewsArticle(currentUser, article)) {
+      setStatus("Read-only: only the author or an Admin can delete articles posted by someone else.");
+      return;
+    }
     try {
-      await deleteNewsArticle(id);
-      recordAuditLog("DELETED_NEWS_ARTICLE", { id });
+      await deleteNewsArticle(article.id);
       invalidateCache("news_articles");
-      if (editingArticle?.id === id) {
+      if (editingArticle?.id === article.id) {
         setEditorOpen(false);
         setEditingArticle(null);
       }
@@ -248,7 +275,7 @@ export function NewsManager() {
               </span>
               {editingArticle && (
                 <span className="ml-2 rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-                  Posted by {editingArticle.author_name || editingArticle.author_email || "Admin"} ·{" "}
+                  Posted by {formatAuthorLabel(editingArticle, currentUser?.isDeveloper)} ·{" "}
                   {(editingArticle.views ?? 0).toLocaleString()} views
                 </span>
               )}
@@ -268,7 +295,7 @@ export function NewsManager() {
                 </Link>
                 <button
                   type="button"
-                  onClick={() => handleDelete(editingArticle.id)}
+                  onClick={() => handleDelete(editingArticle)}
                   className="inline-flex items-center gap-1 rounded-md border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
                 >
                   <Trash2 size={12} />
@@ -674,11 +701,16 @@ export function NewsManager() {
                 const insideCount = Array.isArray(item.inside_images)
                   ? item.inside_images.length
                   : 0;
+                const canEdit = canEditNewsArticle(currentUser, item);
                 return (
                   <tr
                     key={item.id}
-                    onClick={() => openEdit(item)}
-                    className="cursor-pointer transition-colors hover:bg-muted/30"
+                    onClick={() => (canEdit ? openEdit(item) : undefined)}
+                    className={
+                      canEdit
+                        ? "cursor-pointer transition-colors hover:bg-muted/30"
+                        : "bg-muted/10"
+                    }
                   >
                     <td className="px-4 py-3 font-medium">
                       <div className="flex items-center gap-3">
@@ -698,7 +730,7 @@ export function NewsManager() {
                       </div>
                     </td>
                     <td className="px-4 py-3 text-xs text-muted-foreground">
-                      {item.author_name || item.author_email || "Admin"}
+                      {formatAuthorLabel(item, currentUser?.isDeveloper)}
                     </td>
                     <td className="px-4 py-3 text-xs font-semibold tabular-nums">
                       {(item.views ?? 0).toLocaleString()}
@@ -720,22 +752,45 @@ export function NewsManager() {
                         className="inline-flex items-center gap-1"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <button
-                          type="button"
-                          onClick={() => openEdit(item)}
-                          className="rounded p-1.5 text-primary hover:bg-muted"
-                          title="View & edit article"
-                        >
-                          <Pencil size={15} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(item.id)}
-                          className="rounded p-1.5 text-red-600 hover:bg-red-50"
-                          title="Delete article"
-                        >
-                          <Trash2 size={15} />
-                        </button>
+                        {canEdit ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => openEdit(item)}
+                              className="rounded p-1.5 text-primary hover:bg-muted"
+                              title="View & edit article"
+                            >
+                              <Pencil size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(item)}
+                              className="rounded p-1.5 text-red-600 hover:bg-red-50"
+                              title="Delete article"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <Link
+                              to={`/news/${item.slug}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                              title="Read live article"
+                            >
+                              <ExternalLink size={14} />
+                            </Link>
+                            <span
+                              className="inline-flex items-center gap-1 rounded bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground"
+                              title="Only the author or an Admin can edit"
+                            >
+                              <Lock size={10} />
+                              Read-only
+                            </span>
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>

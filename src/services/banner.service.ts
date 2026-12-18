@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { recordAuditLog } from "./audit.service";
 
 export interface BannerSettings {
   id: string;
@@ -39,5 +40,6 @@ export async function saveBannerSettings(
     .select()
     .single();
   if (error) throw error;
+  void recordAuditLog("UPDATED_BANNER_SETTINGS", { enabled: settings.enabled, text: settings.text });
   return data as BannerSettings;
 }

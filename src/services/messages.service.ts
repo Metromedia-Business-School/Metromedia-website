@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { recordAuditLog } from "./audit.service";
 
 export interface ContactMessageRecord {
   id: string;
@@ -28,10 +29,12 @@ export async function markMessageRead(id: string): Promise<void> {
     .update({ status: "read" })
     .eq("id", id);
   if (error) throw error;
+  void recordAuditLog("MARKED_MESSAGE_READ", { id });
 }
 
 export async function deleteContactMessage(id: string): Promise<void> {
   if (!supabase) return;
   const { error } = await supabase.from("contact_messages").delete().eq("id", id);
   if (error) throw error;
+  void recordAuditLog("DELETED_MESSAGE", { id });
 }

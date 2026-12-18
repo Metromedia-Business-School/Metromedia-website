@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { recordAuditLog } from "./audit.service";
 
 export type PersonCategory = "leadership" | "advisory" | "faculty";
 
@@ -33,6 +34,7 @@ export async function upsertPerson(
     .select()
     .single();
   if (error) throw error;
+  void recordAuditLog("SAVED_PERSON", { category: person.category, name: person.name });
   return data as PersonRecord;
 }
 
@@ -40,4 +42,5 @@ export async function deletePerson(id: string): Promise<void> {
   if (!supabase) throw new Error("Supabase is not configured");
   const { error } = await supabase.from("school_people").delete().eq("id", id);
   if (error) throw error;
+  void recordAuditLog("DELETED_PERSON", { id });
 }

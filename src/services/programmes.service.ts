@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { recordAuditLog } from "./audit.service";
 
 const BUCKET = "site-images";
 const PROG_FOLDER = "programmes";
@@ -75,6 +76,7 @@ export async function upsertProgramme(
     .select()
     .single();
   if (error) throw error;
+  void recordAuditLog("SAVED_PROGRAMME", { title: programme.title });
   return data as ProgrammeRecord;
 }
 
@@ -82,4 +84,5 @@ export async function deleteProgramme(id: string): Promise<void> {
   if (!supabase) throw new Error("Supabase is not configured");
   const { error } = await supabase.from("programmes").delete().eq("id", id);
   if (error) throw error;
+  void recordAuditLog("DELETED_PROGRAMME", { id });
 }

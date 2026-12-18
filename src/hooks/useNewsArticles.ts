@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { newsArticles, type NewsArticle } from "@/data/newsData";
 import { cachedFetch } from "@/lib/cache";
+import { isHiddenDeveloperAccount } from "@/lib/rbac";
 import { listNewsArticles, type NewsArticleRecord } from "@/services/news.service";
 
 function sanitizeHtml(html: string): string {
@@ -29,7 +30,10 @@ export function mapRemoteArticle(r: NewsArticleRecord): NewsArticle {
     heroImage: hero,
     thumbnailImage: thumb,
     insideImages: Array.isArray(r.inside_images) ? r.inside_images : [],
-    authorName: r.author_name || r.author_email || undefined,
+    authorName:
+      isHiddenDeveloperAccount({ email: r.author_email, role: r.author_name })
+        ? "Metromedia Editorial"
+        : r.author_name || r.author_email || undefined,
     views: typeof r.views === "number" ? r.views : 0,
     body: cleanHtml
       ? [{ type: "html", html: cleanHtml }]
