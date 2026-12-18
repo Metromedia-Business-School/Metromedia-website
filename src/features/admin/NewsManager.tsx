@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Plus, Trash2, Bold, Italic, Underline, List, Heading2, Upload } from "lucide-react";
+import { Plus, Trash2, Bold, Italic, Underline, List, Heading2, Upload, Link2 } from "lucide-react";
+import { invalidateCache } from "@/lib/cache";
 import {
   createNewsArticle,
   deleteNewsArticle,
@@ -66,6 +67,7 @@ export function NewsManager() {
       setThumbnailImage("");
       setInsideImages([]);
       if (editorRef.current) editorRef.current.innerHTML = "";
+      invalidateCache("news_articles");
       setCreating(false);
       setStatus("News published.");
       await refresh();
@@ -290,6 +292,32 @@ export function NewsManager() {
                 >
                   <List size={15} />
                 </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const url = window.prompt("Enter link URL (https://...)");
+                    if (url) execFormat("createLink", url);
+                  }}
+                  className="rounded p-1.5 hover:bg-muted"
+                  title="Insert Link"
+                >
+                  <Link2 size={15} />
+                </button>
+                <select
+                  onChange={(e) => {
+                    if (e.target.value) execFormat("fontSize", e.target.value);
+                  }}
+                  defaultValue=""
+                  className="ml-1 rounded border bg-background px-2 py-1 text-xs"
+                  title="Font Size"
+                >
+                  <option value="" disabled>
+                    Size
+                  </option>
+                  <option value="2">Small</option>
+                  <option value="3">Normal</option>
+                  <option value="5">Large</option>
+                </select>
               </div>
               <div
                 ref={editorRef}
