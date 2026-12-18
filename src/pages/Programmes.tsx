@@ -6,6 +6,8 @@ import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useBannerSettings } from "@/hooks/useBannerSettings";
+import { useRemoteProgrammes } from "@/hooks/useProgrammes";
+import { PLACEHOLDER_PERSON_IMAGE } from "@/services/images.service";
 import { CheckCircle, Clock, MapPin, Award, Users, BookOpen, Briefcase, TrendingUp, Star, GraduationCap } from "lucide-react";
 import { getCloudinaryUrl, IMAGES } from "@/lib/cloudinary";
 
@@ -158,6 +160,32 @@ const ApplyButton = () => {
 
 const Programmes = () => {
   const { request_fees_url, admissions_url } = useBannerSettings();
+  const remoteProgrammes = useRemoteProgrammes();
+
+  const displayProgrammes =
+    remoteProgrammes.length > 0
+      ? remoteProgrammes.map((rp, idx) => {
+          const base = programmes[idx % programmes.length];
+          return {
+            bg: base.bg,
+            cardBg: base.cardBg,
+            title: rp.title || base.title,
+            subtitle: rp.subtitle || base.subtitle,
+            body: rp.description || base.body,
+            image:
+              rp.image_url && !rp.image_url.startsWith("blob:")
+                ? rp.image_url
+                : PLACEHOLDER_PERSON_IMAGE,
+            imageRight: idx % 2 === 0,
+            essentials: [
+              { icon: Clock, label: "Duration", description: rp.duration || base.essentials[0].description },
+              { icon: MapPin, label: "Delivery", description: rp.delivery || base.essentials[1].description },
+              { icon: Award, label: "Certification", description: rp.certification || base.essentials[2].description },
+              { icon: Users, label: "Ideal For", description: rp.ideal_for || base.essentials[3].description },
+            ],
+          };
+        })
+      : programmes;
   return (
     <Layout>
       <SEO
@@ -214,7 +242,7 @@ const Programmes = () => {
         }}
         className="pb-8"
       >
-        {programmes.map((prog, idx) => (
+        {displayProgrammes.map((prog, idx) => (
           <div key={idx} className="pb-8">
             <div className="container">
               <div
@@ -285,6 +313,9 @@ const Programmes = () => {
                     <img
                       src={prog.image}
                       alt={prog.title}
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = PLACEHOLDER_PERSON_IMAGE;
+                      }}
                       className="w-full h-full object-cover"
                       loading="lazy"
                       decoding="async"

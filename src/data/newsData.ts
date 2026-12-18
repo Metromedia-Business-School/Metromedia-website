@@ -2,9 +2,11 @@ import { getCloudinaryUrl, IMAGES } from "@/lib/cloudinary";
 
 
 export interface ContentBlock {
-    type: "paragraph" | "image-pair";
+    type: "paragraph" | "image-pair" | "html";
     /** For paragraph blocks */
     text?: string;
+    /** For rich HTML blocks */
+    html?: string;
     /** For image-pair blocks */
     images?: { src: string; alt: string }[];
 }
@@ -16,6 +18,8 @@ export interface NewsArticle {
     category: string;
     description: string;
     heroImage: string;
+    thumbnailImage?: string;
+    insideImages?: string[];
     body: ContentBlock[];
     relatedSlugs: string[];
 }

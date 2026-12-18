@@ -62,7 +62,7 @@ export const NewsSection = () => {
                   <motion.img
                     whileHover={{ scale: 1.05 }}
                     transition={{ duration: 0.3 }}
-                    src={item.heroImage}
+                    src={item.thumbnailImage || item.heroImage}
                     alt={item.title}
                     className="w-full h-full object-cover"
                     loading="lazy"

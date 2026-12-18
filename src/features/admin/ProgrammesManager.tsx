@@ -1,25 +1,29 @@
 import { useEffect, useState } from "react";
 import { Pencil, Plus, Trash2, Upload } from "lucide-react";
+import { invalidateCache } from "@/lib/cache";
+import { PLACEHOLDER_PERSON_IMAGE } from "@/services/images.service";
 import {
   deleteProgramme,
   listProgrammes,
+  uploadProgrammeImage,
   upsertProgramme,
   type ProgrammeRecord,
 } from "@/services/programmes.service";
 
 const FALLBACK_PROGRAMMES: ProgrammeRecord[] = [
-  { id: "p1", title: "Management Development Programme (MDP)", subtitle: "For senior executives, directors, and business leaders", description: "", duration: "Short term executive format", delivery: "In person, hybrid, or executive sessions", certification: "Certificate of Completion", ideal_for: "CEOs, senior managers, founders" },
-  { id: "p2", title: "Management Skills Programme (MSP)", subtitle: "For middle level managers and growth focused entrepreneurs", description: "", duration: "Modular short course", delivery: "Classroom, hybrid, or weekend format", certification: "Certificate of Completion", ideal_for: "Middle managers, unit heads, supervisors" },
-  { id: "p3", title: "Business Skills Programme (BSP)", subtitle: "For young professionals and small business owners", description: "", duration: "Short term foundational programme", delivery: "In person or blended learning", certification: "Certificate of Completion", ideal_for: "Early career professionals, freelancers" },
-  { id: "p4", title: "Executive and Corporate Training", subtitle: "Customized Training Programmes", description: "", duration: "Short term training", delivery: "On site, off site, or hybrid", certification: "Certificate of Completion", ideal_for: "Private & public organisations" },
-  { id: "p5", title: "Executive Masterclasses", subtitle: "Fast track insights for senior leaders", description: "", duration: "1–3 days", delivery: "In person or hybrid", certification: "Certificate of Participation", ideal_for: "Senior executives & business owners" },
-  { id: "p6", title: "Premium Webinars", subtitle: "Learn anytime, anywhere", description: "", duration: "60–90 minutes", delivery: "Online, live with Q&A", certification: "Certificate of Participation", ideal_for: "Busy executives & managers" },
+  { id: "fallback-p1", title: "Management Development Programme (MDP)", subtitle: "For senior executives, directors, and business leaders", description: "", duration: "Short term executive format", delivery: "In person, hybrid, or executive sessions", certification: "Certificate of Completion", ideal_for: "CEOs, senior managers, founders", image_url: PLACEHOLDER_PERSON_IMAGE, sort_order: 1 },
+  { id: "fallback-p2", title: "Management Skills Programme (MSP)", subtitle: "For middle level managers and growth focused entrepreneurs", description: "", duration: "Modular short course", delivery: "Classroom, hybrid, or weekend format", certification: "Certificate of Completion", ideal_for: "Middle managers, unit heads, supervisors", image_url: PLACEHOLDER_PERSON_IMAGE, sort_order: 2 },
+  { id: "fallback-p3", title: "Business Skills Programme (BSP)", subtitle: "For young professionals and small business owners", description: "", duration: "Short term foundational programme", delivery: "In person or blended learning", certification: "Certificate of Completion", ideal_for: "Early career professionals, freelancers", image_url: PLACEHOLDER_PERSON_IMAGE, sort_order: 3 },
+  { id: "fallback-p4", title: "Executive and Corporate Training", subtitle: "Customized Training Programmes", description: "", duration: "Short term training", delivery: "On site, off site, or hybrid", certification: "Certificate of Completion", ideal_for: "Private & public organisations", image_url: PLACEHOLDER_PERSON_IMAGE, sort_order: 4 },
+  { id: "fallback-p5", title: "Executive Masterclasses", subtitle: "Fast track insights for senior leaders", description: "", duration: "1–3 days", delivery: "In person or hybrid", certification: "Certificate of Participation", ideal_for: "Senior executives & business owners", image_url: PLACEHOLDER_PERSON_IMAGE, sort_order: 5 },
+  { id: "fallback-p6", title: "Premium Webinars", subtitle: "Learn anytime, anywhere", description: "", duration: "60–90 minutes", delivery: "Online, live with Q&A", certification: "Certificate of Participation", ideal_for: "Busy executives & managers", image_url: PLACEHOLDER_PERSON_IMAGE, sort_order: 6 },
 ];
 
 export function ProgrammesManager() {
   const [items, setItems] = useState<ProgrammeRecord[]>(FALLBACK_PROGRAMMES);
   const [editing, setEditing] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [sortOrder, setSortOrder] = useState<number | undefined>(undefined);
   const [title, setTitle] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [description, setDescription] = useState("");
@@ -28,6 +32,8 @@ export function ProgrammesManager() {
   const [certification, setCertification] = useState("");
   const [idealFor, setIdealFor] = useState("");
   const [imagePreview, setImagePreview] = useState("");
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
 
   const refresh = async () => {
@@ -35,7 +41,7 @@ export function ProgrammesManager() {
       const data = await listProgrammes();
       if (data.length > 0) setItems(data);
     } catch {
-      // Keep fallback list when Supabase is not yet connected
+      // Keep fallback list when Supabase is offline
     }
   };
 
@@ -44,7 +50,9 @@ export function ProgrammesManager() {
   }, []);
 
   const openForm = (prog?: ProgrammeRecord) => {
-    setEditingId(prog?.id && !prog.id.startsWith("p") ? prog.id : null);
+    const isFallback = !prog?.id || prog.id.startsWith("fallback-");
+    setEditingId(isFallback ? null : prog.id);
+    setSortOrder(prog?.sort_order ?? (prog ? items.indexOf(prog) + 1 : items.length + 1));
     setTitle(prog?.title ?? "");
     setSubtitle(prog?.subtitle ?? "");
     setDescription(prog?.description ?? "");
@@ -52,38 +60,52 @@ export function ProgrammesManager() {
     setDelivery(prog?.delivery ?? "");
     setCertification(prog?.certification ?? "");
     setIdealFor(prog?.ideal_for ?? "");
-    setImagePreview(prog?.image_url ?? "");
+    setImagePreview(prog?.image_url || PLACEHOLDER_PERSON_IMAGE);
+    setPendingFile(null);
+    setStatus("");
     setEditing(true);
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    setStatus("Saving...");
+    setSaving(true);
+    setStatus(pendingFile ? "Uploading programme image and saving..." : "Saving programme...");
     try {
-      await upsertProgramme({
+      const saved = await upsertProgramme({
         ...(editingId ? { id: editingId } : {}),
-        title,
-        subtitle,
-        description,
-        duration,
-        delivery,
-        certification,
-        ideal_for: idealFor,
-        image_url: imagePreview || undefined,
+        title: title.trim(),
+        subtitle: subtitle.trim(),
+        description: description.trim(),
+        duration: duration.trim(),
+        delivery: delivery.trim(),
+        certification: certification.trim(),
+        ideal_for: idealFor.trim(),
+        ...(sortOrder !== undefined ? { sort_order: sortOrder } : {}),
       });
+
+      if (pendingFile) {
+        await uploadProgrammeImage(saved.id, pendingFile);
+      }
+      invalidateCache("programmes");
       setEditing(false);
+      setPendingFile(null);
       setStatus("Programme saved.");
       await refresh();
     } catch (err) {
       setStatus(err instanceof Error ? err.message : "Save failed");
+    } finally {
+      setSaving(false);
     }
   };
 
   const handleDelete = async (id: string) => {
+    if (id.startsWith("fallback-")) return;
     try {
       await deleteProgramme(id);
+      invalidateCache("programmes");
       setItems((prev) => prev.filter((p) => p.id !== id));
+      setStatus("Programme deleted.");
     } catch (err) {
       setStatus(err instanceof Error ? err.message : "Delete failed");
     }
@@ -91,8 +113,8 @@ export function ProgrammesManager() {
 
   if (editing) {
     return (
-      <section className="space-y-6 rounded-lg border bg-card p-6">
-        <div className="flex items-center justify-between border-b pb-4">
+      <section className="space-y-6">
+        <div className="sticky top-0 z-20 -mx-4 flex items-center justify-between border-b bg-background px-4 pt-6 pb-4 sm:-mx-8 sm:px-8">
           <div className="flex items-center gap-2 text-sm">
             <button
               type="button"
@@ -107,20 +129,20 @@ export function ProgrammesManager() {
           <button
             type="button"
             onClick={() => setEditing(false)}
-            className="rounded-md border px-3 py-1.5 text-xs font-medium"
+            className="rounded-md border px-3 py-1.5 text-xs font-medium hover:bg-muted"
           >
             Cancel
           </button>
         </div>
 
-        <form onSubmit={handleSave} className="space-y-3">
+        <form onSubmit={handleSave} className="space-y-4 rounded-lg border bg-card p-6">
           <div className="grid gap-3 sm:grid-cols-2">
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Programme title"
-              className="rounded-md border px-3 py-2 text-sm"
+              className="rounded-md border bg-background px-3 py-2 text-sm"
               required
             />
             <input
@@ -128,44 +150,52 @@ export function ProgrammesManager() {
               value={subtitle}
               onChange={(e) => setSubtitle(e.target.value)}
               placeholder="Subtitle"
-              className="rounded-md border px-3 py-2 text-sm"
+              className="rounded-md border bg-background px-3 py-2 text-sm"
             />
             <input
               type="text"
               value={duration}
               onChange={(e) => setDuration(e.target.value)}
               placeholder="Duration"
-              className="rounded-md border px-3 py-2 text-sm"
+              className="rounded-md border bg-background px-3 py-2 text-sm"
             />
             <input
               type="text"
               value={delivery}
               onChange={(e) => setDelivery(e.target.value)}
               placeholder="Delivery format"
-              className="rounded-md border px-3 py-2 text-sm"
+              className="rounded-md border bg-background px-3 py-2 text-sm"
             />
             <input
               type="text"
               value={certification}
               onChange={(e) => setCertification(e.target.value)}
               placeholder="Certification"
-              className="rounded-md border px-3 py-2 text-sm"
+              className="rounded-md border bg-background px-3 py-2 text-sm"
             />
             <input
               type="text"
               value={idealFor}
               onChange={(e) => setIdealFor(e.target.value)}
               placeholder="Ideal for"
-              className="rounded-md border px-3 py-2 text-sm"
+              className="rounded-md border bg-background px-3 py-2 text-sm"
             />
           </div>
+
           <div>
             <label className="block text-xs font-semibold uppercase text-muted-foreground">
               Programme Image (16:9)
             </label>
-            <label className="mt-1.5 flex aspect-[16/9] max-h-44 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-lg border-2 border-dashed border-border bg-muted/20 hover:bg-muted/40">
+            <label className="mt-1.5 flex aspect-[16/9] max-h-48 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-lg border-2 border-dashed border-border bg-muted/20 hover:bg-muted/40">
               {imagePreview ? (
-                <img src={imagePreview} alt="Programme preview" className="h-full w-full object-cover" />
+                <img
+                  src={imagePreview}
+                  alt="Programme preview"
+                  onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).src = PLACEHOLDER_PERSON_IMAGE;
+                  }}
+                  className="h-full w-full object-cover"
+                />
               ) : (
                 <div className="flex flex-col items-center gap-1.5 text-muted-foreground">
                   <Upload size={20} />
@@ -177,25 +207,41 @@ export function ProgrammesManager() {
                 accept="image/*"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
-                  if (file) setImagePreview(URL.createObjectURL(file));
+                  if (!file) return;
+                  setPendingFile(file);
+                  setImagePreview(URL.createObjectURL(file));
                 }}
                 className="hidden"
               />
             </label>
           </div>
+
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Programme description"
             rows={4}
-            className="w-full rounded-md border px-3 py-2 text-sm"
+            className="w-full rounded-md border bg-background px-3 py-2 text-sm"
           />
-          <button
-            type="submit"
-            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
-          >
-            Save Programme
-          </button>
+
+          {status && <p className="text-sm text-muted-foreground">{status}</p>}
+
+          <div className="flex justify-end gap-3 border-t pt-4">
+            <button
+              type="button"
+              onClick={() => setEditing(false)}
+              className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="rounded-md bg-primary px-5 py-2 text-sm font-medium text-primary-foreground disabled:opacity-60"
+            >
+              {saving ? "Saving..." : "Save Programme"}
+            </button>
+          </div>
         </form>
       </section>
     );
@@ -203,7 +249,7 @@ export function ProgrammesManager() {
 
   return (
     <section className="space-y-6">
-      <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b bg-background pt-2 pb-4">
+      <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center justify-between gap-4 border-b bg-background px-4 pt-6 pb-4 sm:-mx-8 sm:px-8">
         <div>
           <h2 className="text-xl font-semibold">Programmes</h2>
           <p className="text-sm text-muted-foreground">
@@ -229,13 +275,14 @@ export function ProgrammesManager() {
             className="flex flex-col justify-between rounded-lg border bg-card p-5"
           >
             <div>
-              {prog.image_url && (
-                <img
-                  src={prog.image_url}
-                  alt={prog.title}
-                  className="mb-3 aspect-[16/9] w-full rounded-md border object-cover"
-                />
-              )}
+              <img
+                src={prog.image_url || PLACEHOLDER_PERSON_IMAGE}
+                alt={prog.title}
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src = PLACEHOLDER_PERSON_IMAGE;
+                }}
+                className="mb-3 aspect-[16/9] w-full rounded-md border object-cover"
+              />
               <div className="font-semibold">{prog.title}</div>
               <div className="mt-0.5 text-xs text-muted-foreground">
                 {prog.subtitle}
@@ -244,7 +291,7 @@ export function ProgrammesManager() {
                 {prog.duration} · {prog.delivery}
               </div>
             </div>
-            <div className="mt-4 flex items-center gap-3 border-t pt-3">
+            <div className="mt-4 flex items-center justify-between border-t pt-3">
               <button
                 type="button"
                 onClick={() => openForm(prog)}
@@ -253,14 +300,16 @@ export function ProgrammesManager() {
                 <Pencil size={12} />
                 <span>Edit Programme</span>
               </button>
-              <button
-                type="button"
-                onClick={() => handleDelete(prog.id)}
-                className="rounded p-1 text-red-600 hover:bg-red-50"
-                title="Delete"
-              >
-                <Trash2 size={14} />
-              </button>
+              {!prog.id.startsWith("fallback-") && (
+                <button
+                  type="button"
+                  onClick={() => handleDelete(prog.id)}
+                  className="rounded p-1 text-red-600 hover:bg-red-50"
+                  title="Delete programme"
+                >
+                  <Trash2 size={14} />
+                </button>
+              )}
             </div>
           </div>
         ))}

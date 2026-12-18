@@ -3,11 +3,9 @@ import {
   LayoutDashboard,
   Newspaper,
   Users,
-  GraduationCap,
   Megaphone,
   BookOpen,
   MessageSquare,
-  Award,
   LogOut,
   Menu,
   X,
@@ -15,7 +13,13 @@ import {
 } from "lucide-react";
 import logoImg from "@/assets/images/logo.webp";
 
-export type AdminTab = "overview" | "news" | "leadership" | "advisory" | "faculty" | "programmes" | "messages" | "banner";
+export type AdminTab =
+  | "overview"
+  | "news"
+  | "people"
+  | "programmes"
+  | "messages"
+  | "banner";
 
 interface AdminSidebarProps {
   activeTab: AdminTab;
@@ -23,17 +27,16 @@ interface AdminSidebarProps {
   mobileOpen: boolean;
   setMobileOpen: (open: boolean) => void;
   onSignOut: () => void;
+  unreadCount?: number;
 }
 
 const NAV_ITEMS: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "news", label: "News", icon: Newspaper },
-  { id: "leadership", label: "Leadership", icon: Users },
-  { id: "advisory", label: "Advisory Board", icon: Award },
-  { id: "faculty", label: "Faculty", icon: GraduationCap },
+  { id: "people", label: "People", icon: Users },
   { id: "programmes", label: "Programmes", icon: BookOpen },
   { id: "messages", label: "Messages", icon: MessageSquare },
-  { id: "banner", label: "Banner", icon: Megaphone },
+  { id: "banner", label: "Banner & Links", icon: Megaphone },
 ];
 
 export function AdminSidebar({
@@ -42,24 +45,29 @@ export function AdminSidebar({
   mobileOpen,
   setMobileOpen,
   onSignOut,
+  unreadCount = 0,
 }: AdminSidebarProps) {
   const navContent = (
-    <div className="flex h-full flex-col p-4">
-      <div className="flex shrink-0 items-center justify-between border-b border-slate-200 pb-4">
-        <div className="flex w-full items-center">
-          <img src={logoImg} alt="Metromedia Business School" className="h-auto max-h-14 w-full object-contain object-left" />
+    <div className="flex h-full flex-col justify-between p-4">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-200 pb-4">
+        <div className="w-full">
+          <img
+            src={logoImg}
+            alt="Metromedia Business School"
+            className="h-auto max-h-14 w-full object-contain object-left"
+          />
         </div>
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
-          className="rounded p-1 text-slate-500 hover:bg-slate-100 lg:hidden"
+          className="shrink-0 rounded p-1 text-slate-500 hover:bg-slate-100 lg:hidden"
           aria-label="Close menu"
         >
           <X size={18} />
         </button>
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto py-4 pr-1">
+      <nav className="flex-1 space-y-1.5 overflow-y-auto py-4 pr-1">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = activeTab === item.id;
@@ -71,20 +79,33 @@ export function AdminSidebar({
                 setActiveTab(item.id);
                 setMobileOpen(false);
               }}
-              className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
+              className={`flex w-full items-center justify-between rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
                 isActive
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
-              <Icon size={18} />
-              <span>{item.label}</span>
+              <span className="flex items-center gap-3">
+                <Icon size={18} />
+                <span>{item.label}</span>
+              </span>
+              {item.id === "messages" && unreadCount > 0 && (
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
+                    isActive
+                      ? "bg-primary-foreground/20 text-primary-foreground"
+                      : "bg-primary/10 text-primary"
+                  }`}
+                >
+                  {unreadCount}
+                </span>
+              )}
             </button>
           );
         })}
       </nav>
 
-      <div className="shrink-0 space-y-2 border-t border-slate-200 pt-4">
+      <div className="shrink-0 space-y-1.5 border-t border-slate-200 pt-4">
         <Link
           to="/"
           className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
@@ -116,7 +137,11 @@ export function AdminSidebar({
         >
           <Menu size={18} />
         </button>
-        <img src={logoImg} alt="Metromedia Business School" className="h-7 w-auto object-contain" />
+        <img
+          src={logoImg}
+          alt="Metromedia Business School"
+          className="h-7 w-auto object-contain"
+        />
         <button
           type="button"
           onClick={onSignOut}
@@ -134,14 +159,14 @@ export function AdminSidebar({
             className="fixed inset-0 bg-black/50"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 h-full w-64 bg-white shadow-xl">
+          <aside className="relative z-10 h-dvh w-64 bg-white shadow-xl">
             {navContent}
           </aside>
         </div>
       )}
 
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white lg:block">
+      <aside className="hidden h-dvh w-64 shrink-0 border-r border-slate-200 bg-white lg:block">
         {navContent}
       </aside>
     </>

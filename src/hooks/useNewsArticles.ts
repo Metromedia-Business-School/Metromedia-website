@@ -1,37 +1,91 @@
 import { useEffect, useState } from "react";
 import { newsArticles, type NewsArticle } from "@/data/newsData";
 import { cachedFetch } from "@/lib/cache";
-import { listNewsArticles } from "@/services/news.service";
+import { listNewsArticles, type NewsArticleRecord } from "@/services/news.service";
 
-export function useNewsArticles(): NewsArticle[] {
-  const [articles, setArticles] = useState<NewsArticle[]>(newsArticles);
+function sanitizeHtml(html: string): string {
+  return html
+    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
+    .replace(/<iframe[\s\S]*?>[\s\S]*?<\/iframe>/gi, "")
+    .replace(/\son\w+=(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/href\s*=\s*(["'])\s*javascript:[^"']*\1/gi, 'href="#"');
+}
+
+function mapRemoteArticles(remote: NewsArticleRecord[]): NewsArticle[] {
+  return remote.map((r) => {
+    const hero = r.image_url || r.thumbnail_url || newsArticles[0]?.heroImage || "";
+    const thumb = r.thumbnail_url || r.image_url || newsArticles[0]?.heroImage || "";
+    const cleanHtml = r.content ? sanitizeHtml(r.content).trim() : "";
+
+    return {
+      slug: r.slug,
+      title: r.title,
+      description: r.summary,
+      date: new Date(r.published_at).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }),
+      category: "News",
+      heroImage: hero,
+      thumbnailImage: thumb,
+      insideImages: Array.isArray(r.inside_images) ? r.inside_images : [],
+      body: cleanHtml
+        ? [{ type: "html", html: cleanHtml }]
+        : [{ type: "paragraph", text: r.summary }],
+      relatedSlugs: [],
+    };
+  });
+}
+
+function readSyncCachedArticles(): NewsArticle[] | null {
+  try {
+    const raw = localStorage.getItem("mmbs_cache_news_articles");
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { data?: NewsArticleRecord[]; expiresAt?: number };
+    if (
+      Array.isArray(parsed.data) &&
+      parsed.data.length > 0 &&
+      typeof parsed.expiresAt === "number" &&
+      Date.now() < parsed.expiresAt
+    ) {
+      return mapRemoteArticles(parsed.data);
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return null;
+}
+
+export function useNewsArticlesWithStatus(): {
+  articles: NewsArticle[];
+  loading: boolean;
+} {
+  const [articles, setArticles] = useState<NewsArticle[]>(
+    () => readSyncCachedArticles() ?? newsArticles
+  );
+  const [loading, setLoading] = useState<boolean>(() => readSyncCachedArticles() === null);
 
   useEffect(() => {
-    cachedFetch("news_articles", listNewsArticles, [], 15_000).then((remote) => {
-      if (remote.length > 0) {
-        const mapped: NewsArticle[] = remote.map((r) => ({
-          slug: r.slug,
-          title: r.title,
-          description: r.summary,
-          date: new Date(r.published_at).toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-          }),
-          category: "News",
-          readTime: "3 min read",
-          heroImage: r.image_url || newsArticles[0]?.heroImage || "",
-          body: [
-            {
-              type: "paragraph",
-              text: r.content.replace(/<[^>]+>/g, " ").trim() || r.summary,
-            },
-          ],
-        }));
-        setArticles(mapped);
-      }
-    });
+    let active = true;
+    cachedFetch("news_articles", listNewsArticles, [], 15_000)
+      .then((remote) => {
+        if (!active) return;
+        if (remote.length > 0) {
+          setArticles(mapRemoteArticles(remote));
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  return articles;
+  return { articles, loading };
+}
+
+export function useNewsArticles(): NewsArticle[] {
+  return useNewsArticlesWithStatus().articles;
 }

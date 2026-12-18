@@ -7,6 +7,9 @@ export interface NewsArticleRecord {
   summary: string;
   content: string;
   image_url?: string;
+  thumbnail_url?: string;
+  inside_images?: string[];
+  status?: string;
   published_at: string;
 }
 
@@ -27,6 +30,21 @@ export async function createNewsArticle(
   const { data, error } = await supabase
     .from("news_articles")
     .insert({ ...payload, published_at: new Date().toISOString() })
+    .select()
+    .single();
+  if (error) throw error;
+  return data as NewsArticleRecord;
+}
+
+export async function updateNewsArticle(
+  id: string,
+  payload: Partial<Omit<NewsArticleRecord, "id" | "published_at">>
+): Promise<NewsArticleRecord> {
+  if (!supabase) throw new Error("Supabase is not configured");
+  const { data, error } = await supabase
+    .from("news_articles")
+    .update(payload)
+    .eq("id", id)
     .select()
     .single();
   if (error) throw error;

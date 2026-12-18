@@ -11,24 +11,44 @@ import {
     getRelatedArticles,
     type ContentBlock,
 } from "@/data/newsData";
-import { useNewsArticles } from "@/hooks/useNewsArticles";
+import { useNewsArticlesWithStatus } from "@/hooks/useNewsArticles";
 
 const NewsDetail = () => {
     const { slug } = useParams<{ slug: string }>();
-    const allArticles = useNewsArticles();
+    const { articles: allArticles, loading } = useNewsArticlesWithStatus();
     const article = slug
       ? allArticles.find((a) => a.slug === slug) ?? getArticleBySlug(slug)
       : undefined;
 
+    if (!article && loading) {
+        return (
+            <Layout>
+                <section className="py-20 bg-background">
+                    <div className="container max-w-4xl space-y-6">
+                        <div className="h-6 w-48 rounded bg-muted animate-pulse" />
+                        <div className="h-10 w-3/4 mx-auto rounded bg-muted animate-pulse" />
+                        <div className="aspect-[16/9] w-full rounded-xl bg-muted animate-pulse" />
+                        <div className="space-y-3">
+                            <div className="h-4 w-full rounded bg-muted animate-pulse" />
+                            <div className="h-4 w-5/6 rounded bg-muted animate-pulse" />
+                        </div>
+                    </div>
+                </section>
+            </Layout>
+        );
+    }
+
     if (!article) return <Navigate to="/news" replace />;
 
     const related = allArticles.filter((a) => a.slug !== article.slug).slice(0, 3);
+    const seoDescription =
+      article.description || article.body?.[0]?.text?.slice(0, 155) || article.title;
 
     return (
         <Layout>
             <SEO
                 title={article.title}
-                description={article.body?.[0]?.text?.slice(0, 155) || article.description || article.title}
+                description={seoDescription}
                 path={`/news/${article.slug}`}
                 image={article.heroImage}
                 type="article"
@@ -36,7 +56,7 @@ const NewsDetail = () => {
             />
             <ArticleJsonLd
                 title={article.title}
-                description={article.body?.[0]?.text?.slice(0, 155) || article.description || article.title}
+                description={seoDescription}
                 datePublished={article.date}
                 image={article.heroImage}
                 url={`/news/${article.slug}`}
@@ -80,6 +100,16 @@ const NewsDetail = () => {
                 <div className="container">
                     <div className="flex flex-col gap-8">
                         {article.body.map((block: ContentBlock, i: number) => {
+                            if (block.type === "html" && block.html) {
+                                return (
+                                    <div
+                                        key={i}
+                                        className="text-muted-foreground leading-relaxed text-base md:text-lg space-y-4 [&_h2]:font-heading [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-foreground [&_a]:text-primary [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5"
+                                        dangerouslySetInnerHTML={{ __html: block.html }}
+                                    />
+                                );
+                            }
+
                             if (block.type === "paragraph") {
                                 return (
                                     <p
@@ -116,6 +146,21 @@ const NewsDetail = () => {
 
                             return null;
                         })}
+
+                        {article.insideImages && article.insideImages.length > 0 && (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {article.insideImages.map((src, idx) => (
+                                    <div key={idx} className="rounded-xl overflow-hidden">
+                                        <img
+                                            src={src}
+                                            alt={`${article.title} ${idx + 1}`}
+                                            className="w-full h-auto object-cover"
+                                            loading="lazy"
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </div>
             </section>
@@ -140,7 +185,7 @@ const NewsDetail = () => {
                                 <article className="bg-card rounded-lg overflow-hidden shadow-soft card-hover border border-border group h-full">
                                     <div className="relative aspect-[4/5] overflow-hidden">
                                         <img
-                                            src={item.heroImage}
+                                            src={item.thumbnailImage || item.heroImage}
                                             alt={item.title}
                                             className="w-full h-full object-cover md:group-hover:scale-105 transition-transform duration-300"
                                             loading="lazy"

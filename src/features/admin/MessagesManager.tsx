@@ -53,7 +53,7 @@ export function MessagesManager() {
 
   return (
     <section className="space-y-6">
-      <div className="sticky top-0 z-20 border-b bg-background pt-2 pb-4">
+      <div className="sticky top-0 z-20 -mx-4 border-b bg-background px-4 pt-6 pb-4 sm:-mx-8 sm:px-8">
         <h2 className="text-xl font-semibold">Contact Messages</h2>
         <p className="text-sm text-muted-foreground">
           Messages submitted from the website Contact Us form.

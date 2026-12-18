@@ -5,6 +5,8 @@ import { FAQSection } from "@/components/home/FAQSection";
 import { NewsSection } from "@/components/home/NewsSection";
 // Using placeholder for missing team images to ensure build success
 import { getCloudinaryUrl, IMAGES } from "@/lib/cloudinary";
+import { useSchoolPeople } from "@/hooks/useSchoolPeople";
+import { PLACEHOLDER_PERSON_IMAGE } from "@/services/images.service";
 
 import { Target, Eye } from "lucide-react";
 import { motion } from "framer-motion";
@@ -149,6 +151,9 @@ const advisoryBoardMembers = [
 ];
 
 const About = () => {
+  const leadership = useSchoolPeople("leadership", leadershipTeam);
+  const advisory = useSchoolPeople("advisory", advisoryBoardMembers);
+  const faculty = useSchoolPeople("faculty", facultyMembers);
   return (
     <Layout>
       <SEO
@@ -292,11 +297,27 @@ const About = () => {
             <h2 className="section-heading mt-4">Meet Our Advisory Board Members</h2>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6">
-            {advisoryBoardMembers.map((member, index) => (
+          <div
+            className={`grid grid-cols-1 gap-6 ${
+              advisory.length === 5
+                ? "md:grid-cols-3 lg:grid-cols-5"
+                : "md:grid-cols-2 lg:grid-cols-4 gap-8"
+            }`}
+          >
+            {advisory.map((member, index) => (
               <div key={index} style={{ transform: "scale(0.99)", transformOrigin: "top center" }}>
                 <div className="w-full aspect-square mb-4 rounded-sm overflow-hidden shadow-card" style={{ backgroundColor: "#FFFDF1" }}>
-                  <img src={member.image} alt={member.name} className="w-full h-full object-cover" loading="lazy" width="300" height="300" />
+                  <img
+                    src={member.image}
+                    alt={member.name}
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = PLACEHOLDER_PERSON_IMAGE;
+                    }}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                    width="300"
+                    height="300"
+                  />
                 </div>
                 <h3 className="font-semibold text-sm mb-2 text-left">{member.name}</h3>
 
@@ -331,12 +352,15 @@ const About = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {leadershipTeam.map((member, index) => (
+            {leadership.map((member, index) => (
               <div key={index}>
                 <div className="w-full aspect-square mb-4 rounded-sm overflow-hidden shadow-card">
                   <img
                     src={member.image}
                     alt={member.name}
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = PLACEHOLDER_PERSON_IMAGE;
+                    }}
                     className="w-full h-full object-cover"
                     loading="lazy"
                     width="300"
@@ -368,10 +392,20 @@ const About = () => {
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {facultyMembers.map((member, index) => (
+            {faculty.map((member, index) => (
               <div key={index}>
                 <div className="w-full aspect-square mb-4 rounded-sm overflow-hidden shadow-card" style={{ backgroundColor: "#EEF3FE" }}>
-                  <img src={member.image} alt={member.name} className="w-full h-full object-cover" loading="lazy" width="300" height="300" />
+                  <img
+                    src={member.image}
+                    alt={member.name}
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = PLACEHOLDER_PERSON_IMAGE;
+                    }}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                    width="300"
+                    height="300"
+                  />
                 </div>
                 <h3 className="font-semibold text-sm mb-2 text-left">{member.name}</h3>
 
