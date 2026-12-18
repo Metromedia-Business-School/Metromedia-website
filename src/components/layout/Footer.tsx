@@ -249,13 +249,13 @@ export const Footer = () => {
           {/* Bottom Bar */}
           <div className="mt-12 pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="flex gap-6 text-sm text-muted-foreground">
-              <Link to="#" className="md:hover:text-foreground transition-colors">
+              <Link to="/about" className="md:hover:text-foreground transition-colors">
                 Legal Notice
               </Link>
-              <Link to="#" className="md:hover:text-foreground transition-colors">
+              <Link to="/about" className="md:hover:text-foreground transition-colors">
                 Terms of Use
               </Link>
-              <Link to="#" className="md:hover:text-foreground transition-colors">
+              <Link to="/about" className="md:hover:text-foreground transition-colors">
                 Privacy
               </Link>
             </div>

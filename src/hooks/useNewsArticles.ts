@@ -11,33 +11,35 @@ function sanitizeHtml(html: string): string {
     .replace(/href\s*=\s*(["'])\s*javascript:[^"']*\1/gi, 'href="#"');
 }
 
-function mapRemoteArticles(remote: NewsArticleRecord[]): NewsArticle[] {
-  return remote.map((r) => {
-    const hero = r.image_url || r.thumbnail_url || newsArticles[0]?.heroImage || "";
-    const thumb = r.thumbnail_url || r.image_url || newsArticles[0]?.heroImage || "";
-    const cleanHtml = r.content ? sanitizeHtml(r.content).trim() : "";
+export function mapRemoteArticle(r: NewsArticleRecord): NewsArticle {
+  const hero = r.image_url || r.thumbnail_url || newsArticles[0]?.heroImage || "";
+  const thumb = r.thumbnail_url || r.image_url || newsArticles[0]?.heroImage || "";
+  const cleanHtml = r.content ? sanitizeHtml(r.content).trim() : "";
 
-    return {
-      slug: r.slug,
-      title: r.title,
-      description: r.summary,
-      date: new Date(r.published_at).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      }),
-      category: "News",
-      heroImage: hero,
-      thumbnailImage: thumb,
-      insideImages: Array.isArray(r.inside_images) ? r.inside_images : [],
-      authorName: r.author_name || r.author_email || undefined,
-      views: typeof r.views === "number" ? r.views : 0,
-      body: cleanHtml
-        ? [{ type: "html", html: cleanHtml }]
-        : [{ type: "paragraph", text: r.summary }],
-      relatedSlugs: [],
-    };
-  });
+  return {
+    slug: r.slug,
+    title: r.title,
+    description: r.summary,
+    date: new Date(r.published_at).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }),
+    category: "News",
+    heroImage: hero,
+    thumbnailImage: thumb,
+    insideImages: Array.isArray(r.inside_images) ? r.inside_images : [],
+    authorName: r.author_name || r.author_email || undefined,
+    views: typeof r.views === "number" ? r.views : 0,
+    body: cleanHtml
+      ? [{ type: "html", html: cleanHtml }]
+      : [{ type: "paragraph", text: r.summary }],
+    relatedSlugs: [],
+  };
+}
+
+function mapRemoteArticles(remote: NewsArticleRecord[]): NewsArticle[] {
+  return remote.map(mapRemoteArticle);
 }
 
 const PLACEHOLDER_SLOTS = newsArticles.slice(0, 3);

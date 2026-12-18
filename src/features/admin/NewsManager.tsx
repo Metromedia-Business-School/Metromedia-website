@@ -181,10 +181,11 @@ export function NewsManager() {
         recordAuditLog("UPDATED_NEWS_ARTICLE", { title: title.trim() });
         setStatus("Article updated.");
       } else {
-        const baseSlug = title
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/(^-|-$)/g, "");
+        const baseSlug =
+          title
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/(^-|-$)/g, "") || "news";
         const slug = `${baseSlug}-${Date.now().toString(36).slice(-4)}`;
         await createNewsArticle({
           title: title.trim(),

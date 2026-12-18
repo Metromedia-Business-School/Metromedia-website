@@ -55,6 +55,19 @@ export async function listNewsArticles(): Promise<NewsArticleRecord[]> {
   return (data ?? []) as NewsArticleRecord[];
 }
 
+export async function getNewsArticleBySlug(
+  slug: string
+): Promise<NewsArticleRecord | null> {
+  if (!supabase || !slug) return null;
+  const { data, error } = await supabase
+    .from("news_articles")
+    .select("*")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) throw error;
+  return (data as NewsArticleRecord | null) ?? null;
+}
+
 export async function createNewsArticle(
   payload: Omit<NewsArticleRecord, "id" | "published_at">
 ): Promise<NewsArticleRecord> {

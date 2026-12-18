@@ -1,15 +1,11 @@
-const CACHE_NAME = "mmbs-v1";
-const STATIC_ASSETS = ["/", "/index.html"];
+const CACHE_NAME = "mmbs-v3";
 
-// Install — cache shell
-self.addEventListener("install", (e) => {
-    e.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
-    );
+// Install — activate immediately without pinning stale HTML shell
+self.addEventListener("install", () => {
     self.skipWaiting();
 });
 
-// Activate — clean old caches
+// Activate — delete all older caches (including stale mmbs-v1)
 self.addEventListener("activate", (e) => {
     e.waitUntil(
         caches.keys().then((keys) =>
@@ -21,18 +17,17 @@ self.addEventListener("activate", (e) => {
     self.clients.claim();
 });
 
-// Fetch — stale-while-revalidate for assets, network-first for HTML
+// Fetch — network-first for navigation, immutable cache for hashed assets
 self.addEventListener("fetch", (e) => {
     const { request } = e;
     const url = new URL(request.url);
 
-    // Skip non-GET and cross-origin
     if (request.method !== "GET" || url.origin !== location.origin) return;
+    if (url.pathname.startsWith("/api/")) return;
 
-    // HTML pages — network first, fall back to cache
     if (request.mode === "navigate") {
         e.respondWith(
-            fetch(request)
+            fetch(request, { cache: "no-store" })
                 .then((res) => {
                     const clone = res.clone();
                     caches.open(CACHE_NAME).then((c) => c.put(request, clone));
@@ -43,18 +38,17 @@ self.addEventListener("fetch", (e) => {
         return;
     }
 
-    // Static assets — stale-while-revalidate
     if (url.pathname.startsWith("/assets/")) {
         e.respondWith(
-            caches.match(request).then((cached) => {
-                const fetchPromise = fetch(request).then((res) => {
-                    const clone = res.clone();
-                    caches.open(CACHE_NAME).then((c) => c.put(request, clone));
-                    return res;
-                });
-                return cached || fetchPromise;
-            })
+            caches.match(request).then(
+                (cached) =>
+                    cached ||
+                    fetch(request).then((res) => {
+                        const clone = res.clone();
+                        caches.open(CACHE_NAME).then((c) => c.put(request, clone));
+                        return res;
+                    })
+            )
         );
-        return;
     }
 });

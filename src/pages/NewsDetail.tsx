@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { trackNewsView } from "@/services/analytics.service";
+import { getNewsArticleBySlug } from "@/services/news.service";
 import { Layout } from "@/components/layout/Layout";
 import { SEO } from "@/components/SEO";
 import { ArticleJsonLd } from "@/components/JsonLd";
@@ -10,25 +11,54 @@ import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { FAQSection } from "@/components/home/FAQSection";
 import {
     getArticleBySlug,
-    getRelatedArticles,
     type ContentBlock,
+    type NewsArticle,
 } from "@/data/newsData";
-import { useNewsArticlesWithStatus } from "@/hooks/useNewsArticles";
+import {
+    mapRemoteArticle,
+    useNewsArticlesWithStatus,
+} from "@/hooks/useNewsArticles";
 
 const NewsDetail = () => {
     const { slug } = useParams<{ slug: string }>();
     const { articles: allArticles, loading } = useNewsArticlesWithStatus();
-    const article = slug
+    const [directArticle, setDirectArticle] = useState<NewsArticle | null>(null);
+    const [directLoading, setDirectLoading] = useState(false);
+
+    const matchedArticle = slug
       ? allArticles.find((a) => a.slug === slug) ?? getArticleBySlug(slug)
       : undefined;
 
     useEffect(() => {
-        if (article?.slug && !loading) {
+        setDirectArticle(null);
+        if (!slug || matchedArticle) return;
+        let active = true;
+        setDirectLoading(true);
+        getNewsArticleBySlug(slug)
+          .then((record) => {
+            if (!active) return;
+            setDirectArticle(record ? mapRemoteArticle(record) : null);
+          })
+          .catch(() => {
+            if (active) setDirectArticle(null);
+          })
+          .finally(() => {
+            if (active) setDirectLoading(false);
+          });
+        return () => {
+          active = false;
+        };
+    }, [slug, matchedArticle]);
+
+    const article = matchedArticle ?? directArticle ?? undefined;
+
+    useEffect(() => {
+        if (article?.slug && !loading && !directLoading) {
             trackNewsView(article.slug);
         }
-    }, [article?.slug, loading]);
+    }, [article?.slug, loading, directLoading]);
 
-    if (!article && loading) {
+    if (!article && (loading || directLoading)) {
         return (
             <Layout>
                 <section className="py-20 bg-background">
