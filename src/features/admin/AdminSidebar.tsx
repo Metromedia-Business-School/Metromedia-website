@@ -44,8 +44,8 @@ export function AdminSidebar({
   onSignOut,
 }: AdminSidebarProps) {
   const navContent = (
-    <div className="flex h-full flex-col justify-between p-4">
-      <div className="space-y-6">
+    <div className="flex h-full flex-col p-4">
+      <div className="flex-1 space-y-6 overflow-y-auto pr-1">
         <div className="flex items-center justify-between border-b border-slate-200 pb-4">
           <div className="flex w-full items-center">
             <img src={logoImg} alt="Metromedia Business School" className="h-auto max-h-14 w-full object-contain object-left" />
@@ -86,7 +86,7 @@ export function AdminSidebar({
         </nav>
       </div>
 
-      <div className="space-y-2 border-t border-slate-200 pt-4">
+      <div className="shrink-0 space-y-2 border-t border-slate-200 pt-4">
         <Link
           to="/"
           className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
@@ -119,7 +119,14 @@ export function AdminSidebar({
           <Menu size={18} />
         </button>
         <img src={logoImg} alt="Metromedia Business School" className="h-7 w-auto object-contain" />
-        <div className="w-9" />
+        <button
+          type="button"
+          onClick={onSignOut}
+          className="rounded-md p-2 text-red-600 hover:bg-red-50"
+          aria-label="Sign out"
+        >
+          <LogOut size={18} />
+        </button>
       </header>
 
       {/* Mobile Drawer */}
