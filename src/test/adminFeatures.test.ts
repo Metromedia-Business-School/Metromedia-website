@@ -304,4 +304,23 @@ describe("API hardening: CORS, security headers, auth validation & rate limiting
     );
     expect(honeypotRes.status).toBe(200);
   });
+
+  it("injects public Supabase runtime meta tags into HTML pages served by the Worker", async () => {
+    const res = await handleWorkerHttpRequest(
+      new Request("https://mmbs.com.ng/"),
+      {
+        ...env,
+        ASSETS: {
+          fetch: async () =>
+            new Response("<html><head><title>MMBS</title></head><body></body></html>", {
+              status: 200,
+              headers: { "Content-Type": "text/html; charset=utf-8" },
+            }),
+        },
+      }
+    );
+    const html = await res.text();
+    expect(html).toContain('<meta name="mmbs-sb-url" content="https://example.supabase.co" />');
+    expect(html).toContain('<meta name="mmbs-sb-anon" content="anon-key" />');
+  });
 });

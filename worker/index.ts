@@ -18,6 +18,45 @@ import { handleStaffApiRequest, handleStorageApiRequest } from "./staff-handler"
 
 type AppWorkerEnv = HealthEnv & SecurityEnv;
 
+function escapeHtmlAttr(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+async function injectPublicRuntimeMeta(
+  response: Response,
+  env: AppWorkerEnv
+): Promise<Response> {
+  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return response;
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.includes("text/html")) return response;
+
+  const html = await response.text();
+  if (!html.includes("</head>") || html.includes('name="mmbs-sb-url"')) {
+    return new Response(html, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: response.headers,
+    });
+  }
+
+  const metaTags =
+    `<meta name="mmbs-sb-url" content="${escapeHtmlAttr(env.SUPABASE_URL)}" />` +
+    `<meta name="mmbs-sb-anon" content="${escapeHtmlAttr(env.SUPABASE_ANON_KEY)}" />`;
+  const headers = new Headers(response.headers);
+  headers.delete("Content-Length");
+  headers.delete("ETag");
+
+  return new Response(html.replace("</head>", `${metaTags}</head>`), {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export async function handleWorkerHttpRequest(
   request: Request,
   env: AppWorkerEnv
@@ -83,7 +122,7 @@ export async function handleWorkerHttpRequest(
   ) {
     response = await handleHealthApiRequest(request, env);
   } else if (env.ASSETS) {
-    response = await env.ASSETS.fetch(request);
+    response = await injectPublicRuntimeMeta(await env.ASSETS.fetch(request), env);
   } else {
     response = new Response("Not Found", { status: 404 });
   }
