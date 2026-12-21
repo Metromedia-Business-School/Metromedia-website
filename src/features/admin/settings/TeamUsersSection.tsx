@@ -236,7 +236,7 @@ export function TeamUsersSection({
           </div>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="space-y-4">
           <div>
             <label className="block text-xs font-semibold uppercase text-muted-foreground">
               Full Name
