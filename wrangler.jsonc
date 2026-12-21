@@ -2,6 +2,7 @@
   "name": "metromedia-website",
   "compatibility_date": "2026-12-10",
   "main": "worker/index.ts",
+  "workers_dev": true,
   "assets": {
     "directory": "dist",
     "binding": "ASSETS",
@@ -20,5 +21,9 @@
   },
   "triggers": {
     "crons": ["0 */6 * * *"]
-  }
+  },
+  "routes": [
+    { "pattern": "mmbs.com.ng/*", "zone_name": "mmbs.com.ng" },
+    { "pattern": "www.mmbs.com.ng", "custom_domain": true }
+  ]
 }
