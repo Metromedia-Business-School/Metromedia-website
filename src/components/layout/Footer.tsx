@@ -266,14 +266,14 @@ export const Footer = () => {
               </Link>
             </p>
             <a
-              href="https://heritageisaac.xyz"
+              href="https://heritage-portfolio-zeta.vercel.app/"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setDesignerClicked(!designerClicked)}
               className={`text-sm transition-all duration-300 md:hover:text-primary md:hover:underline ${designerClicked ? "text-primary underline" : "text-muted-foreground"
                 }`}
             >
-              Designed by Heritage Isaac
+              Designed and Built by Heritage Isaac
             </a>
           </div>
         </div>
